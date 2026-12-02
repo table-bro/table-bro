@@ -44,17 +44,6 @@ export default defineConfig({
 });
 ```
 
-`vite-plugin-functions-mixins` names Vite 7 as its peer dependency and works with Vite 8: a project of Vite 8 lets npm
-install it by an override in its `package.json`:
-
-```json
-"overrides": {
-  "vite-plugin-functions-mixins": {
-    "vite": "$vite"
-  }
-}
-```
-
 ## Set up
 
 The table reads the colors of the M3 Svelte theme of the application, its CSS variables `--m3c-*`, as the components of

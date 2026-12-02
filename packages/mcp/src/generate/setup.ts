@@ -238,7 +238,7 @@ export function setupSteps(target: BroTarget, skin: BroSpecSkin, extraPackages: 
   } else if (skin === 'm3-svelte') {
     steps.push({
       title: 'Compile M3 Svelte',
-      text: 'M3 Svelte publishes its components as their sources: Vite compiles them with the plugin of Svelte, and the CSS of their styles with `vite-plugin-functions-mixins`. The plugin names Vite 7 as its peer dependency and works with Vite 8: a project of Vite 8 adds `"overrides": {"vite-plugin-functions-mixins": {"vite": "$vite"}}` to its `package.json`. In `vite.config.ts`:',
+      text: 'M3 Svelte publishes its components as their sources: Vite compiles them with the plugin of Svelte, and the CSS of their styles with `vite-plugin-functions-mixins`. In `vite.config.ts`:',
       code: [
         imports({'@sveltejs/vite-plugin-svelte': ['svelte'], vite: ['defineConfig'], 'vite-plugin-functions-mixins': ['functionsMixins']}),
         '',

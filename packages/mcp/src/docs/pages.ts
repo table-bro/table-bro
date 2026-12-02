@@ -2697,8 +2697,6 @@ ${mcpSection('#####', 'Svelte')}
 
    {{vite.config.ts}}
 
-   The plugin names Vite 7 as its peer dependency and works with Vite 8: the \`package.json\` of the sample lets npm install it by \`"overrides": {"vite-plugin-functions-mixins": {"vite": "$vite"}}\`.
-
 3. **Give the skin the theme of the application**
 
    The table and the components of M3 Svelte read the colors of the M3 Svelte theme of the application, its CSS variables \`--m3c-*\`. The theme imports the styles of M3 Svelte and has the function \`--m3-density\` and the colors of the light and the dark scheme, as the theme page of M3 Svelte writes them; the sample takes the colors of the sample of Angular Material, the azure palette of Angular Material in the roles of M3 Svelte, with its font Roboto in a light page, so that both tables look the same. \`src/theme.css\`:
@@ -4204,7 +4202,7 @@ SvelteKit renders a page on the server, or at its build: the load of the page on
 
 2. **Compile M3 Svelte and prerender the pages**
 
-   SvelteKit compiles the components of M3 Svelte for the browser and for the server, and the plugin of M3 Svelte the CSS of their styles; the condition \`svelte\` of the exports of the skin lets SvelteKit bundle the skin with them on the server. The plugin names Vite 7 as its peer dependency and works with Vite 8, by \`"overrides": {"vite-plugin-functions-mixins": {"vite": "$vite"}}\` in \`package.json\`. The sample writes static pages into \`dist\` under the base path of its working page. \`vite.config.ts\`:
+   SvelteKit compiles the components of M3 Svelte for the browser and for the server, and the plugin of M3 Svelte the CSS of their styles; the condition \`svelte\` of the exports of the skin lets SvelteKit bundle the skin with them on the server. The sample writes static pages into \`dist\` under the base path of its working page. \`vite.config.ts\`:
 
    {{vite.config.ts}}
 
