@@ -105,8 +105,11 @@ The subject starts with the part it changes: `Table, Bro:` for the core, the ski
 
 `main` is the only long-lived branch. A pull request comes from a short branch off `main`, named by its kind:
 `feature/…`, `fix/…` or `docs/…`. CI runs on pull requests: a push of a branch without one runs no checks. A pull
-request is merged by rebase or squash, so `main` keeps a linear history without merge commits; bring a branch up to
-date by rebasing it on `main`, not by merging `main` into it.
+request is merged by fast-forward: `main` moves to its last commit, the one on which CI passed, so its commits keep
+their hashes and `main` keeps a linear history without merge commits. Keep the branch on top of `main`: bring it up to
+date by rebasing it on `main`, not by merging `main` into it. A maintainer may rebase it for you, when the pull request
+allows edits by maintainers; you stay the author of your commits. Maintainers merge with `npm run merge:pr -- <number>`,
+which checks the pull request as the rules of `main` ask and pushes its last commit to `main`.
 
 A release is a tag `vX.Y.Z` on `main` and a GitHub Release with the notes of its version from
 [CHANGELOG.md](CHANGELOG.md). A branch `release/x.y.x` appears only when a fix has to reach an older minor version.

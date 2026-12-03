@@ -25,6 +25,7 @@
     "check:pack": "node scripts/check-pack.mjs",
     "check:install": "node scripts/check-install.mjs",
     "publish:packages": "node scripts/publish.mjs",
+    "merge:pr": "node scripts/merge-pr.mjs",
     "build:samples": "node scripts/build-samples.mjs",
     "docs:api": "typedoc",
     "check:mcp": "npm run check -w @table-bro/mcp",
