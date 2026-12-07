@@ -32,7 +32,7 @@ the Material 3 blueprint of Vuetify, which its setup installs.
 
 | Package | What it gives |
 | --- | --- |
-| `@table-bro/angular` | `<table-bro-ng>`, the Angular wrapper of the table |
+| `@table-bro/angular` | `<table-bro-ng>`, the Angular wrapper of the table (Data table Facade): signal inputs and outputs, the server mode as one `query` output, the prerender during Angular SSR, typed contracts for the page and its API service |
 
 ## Install with an AI coding agent
 

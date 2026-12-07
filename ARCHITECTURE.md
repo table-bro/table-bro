@@ -38,7 +38,7 @@ skins only as configs in its registry, by `registerSkin()`.
 
 | Part | Package, folder | What it owns |
 | --- | --- | --- |
-| The wrapper | `@table-bro/angular`, `packages/angular` | `<table-bro-ng>`: signal inputs and outputs over the element, its prerender during Angular server-side rendering, and the contracts of a page and of its service |
+| The wrapper (Data table Facade) | `@table-bro/angular`, `packages/angular` | `<table-bro-ng>`: signal inputs and outputs over the element, its prerender during Angular server-side rendering, and the contracts of a page and of its service |
 
 ### Inside the core
 

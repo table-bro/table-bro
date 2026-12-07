@@ -33,7 +33,7 @@ framework wrappers.
 
 | Folder | Package |
 | --- | --- |
-| `packages/angular` | `@table-bro/angular`, the wrapper `<table-bro-ng>` |
+| `packages/angular` | `@table-bro/angular`, the wrapper `<table-bro-ng>` (Data table Facade) |
 
 ### Other folders
 

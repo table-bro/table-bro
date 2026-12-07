@@ -1,7 +1,23 @@
 # @table-bro/angular
 
-The Angular wrapper of [Table, Bro](https://table-bro.com), pixel-perfect Material data tables for Angular: the
-`<table-bro-ng>` component with signal inputs and outputs over the `<table-bro>` Custom Element.
+The Angular wrapper of [Table, Bro](https://table-bro.com) (Data table Facade), pixel-perfect Material data tables for
+Angular: the `<table-bro-ng>` component with signal inputs and outputs over the `<table-bro>` Custom Element.
+
+The wrapper is a facade: an Angular page gets one typed surface for the whole data table and never calls the element or
+listens to its events itself. What it does besides the binding:
+
+- **The state as inputs.** The page gives the rows, the total, the loading, the failure, the filters of a filter drawer
+  and the theme as signals; the wrapper turns each change into the right call of the element, the rows and the total of
+  one answer as one delivery.
+- **The server mode as one output.** Paging, sorting, the search and the filters reach the page as one `query`, a
+  `BroQuery`; the page answers with the rows, or with `rowsToAppend` for the next page.
+- **No change detection from the table.** The table works outside the Angular zone, so its animation frames start no
+  change detection; the outputs emit inside the zone.
+- **Server-side rendering.** During Angular SSR the wrapper prerenders the table in its loading state, and the browser
+  renders the table in that element.
+- **Contracts of the page.** `BroFacade` and `BroServerFacade` describe the wrapper, `BroContainer` and
+  `BroServerContainer` the page component that feeds it, `BroService` and `BroServerPage` the service that turns a
+  `BroQuery` into a request of your API and its answer into rows with a total.
 
 The wrapper does not depend on a skin. It works with any registered skin of Table, Bro; the skins for Angular are
 Angular Material (`@table-bro/angular-material`), Vanilla Bootstrap (`@table-bro/bootstrap`) and Vanilla HTML
