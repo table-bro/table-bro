@@ -1,0 +1,119 @@
+@use '@table-bro/core/styles/mixins/_text-ellipsis.scss' as *;
+
+// The Features table of the home page of table-bro.com: the icon of the category of a feature and the widths of the
+// columns, as the site gives them to the skin mat
+
+// The cells of the features start with the icon of their category: the padding of the skin and the place of the icon.
+// The header keeps the padding of the skin at the left, so the title starts at the left edge of the icon, and has the
+// place of the icon at the right: the table gives the header and body cells of a column one width of their content, so
+// their paddings have one sum
+td.bro-table-features_name {
+  padding-left: 4rem !important;
+}
+
+@include bro-text-ellipsis-width('app-why-features table-bro .bro-cell-number', 47px);
+
+@include bro-text-ellipsis-width('.bro-table-features_name', 330px);
+
+app-why-features table-bro th.bro-table-features_name {
+  padding-right: 2.5rem !important;
+}
+
+@include bro-text-ellipsis-width('app-why-features table-bro .bro-table-features_category', 280px);
+
+@include bro-text-ellipsis-width('app-why-features table-bro .bro-table-features_status', 65px);
+
+// The icon of the first category of a feature, at the left of its name: the Feature header starts at the left edge of
+// the icon. The value of the cell, or the text ellipsis element of a cut one, carries the category in data-category, and
+// the icon lies in the left padding of the cell, outside of the value that the table measures and of the text of its
+// tooltip. The cell positions the icon: the value hides its overflow. Each icon: the category, its letter, its
+// background and its color
+$bro-category-icons: (
+  ('AI', 'A', #EADDFF, #21005D), // AI takes the colors of Design
+  ('Basics', 'B', #CAEFAC, #0E2004),
+  ('Design', 'D', #EADDFF, #21005D),
+  ('Details', 'D', #F9DDBC, #81541A),
+  ('Filtering', 'F', #D2E4FC, #296198)
+);
+
+app-why-features td.bro-table-features_name {
+  position: relative;
+}
+
+app-why-features td.bro-table-features_name > [data-category] {
+  &::before {
+    position: absolute;
+    top: 50%;
+    left: 1.5rem;
+
+    width: 2rem;
+    height: 2rem;
+
+    border-radius: 50rem;
+
+    font-weight: 700;
+
+    font-size: 1rem;
+    line-height: 2rem;
+    text-align: center;
+    white-space: nowrap;
+
+    translate: 0 -50%;
+  }
+
+  @each $category, $letter, $background-color, $color in $bro-category-icons {
+    &[data-category="#{$category}"]::before {
+      content: $letter;
+
+      background-color: $background-color;
+      color: $color;
+    }
+  }
+}
+
+// The feature names hold <code> and <small class="text-body-secondary">: the home page gives them the styles of
+// Bootstrap 5, which this project does not load
+app-why-features code {
+  font-family: SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+  font-size: .875em;
+  color: #d63384;
+}
+
+app-why-features small {
+  font-size: .875em;
+}
+
+app-why-features .text-body-secondary {
+  color: rgba(33, 37, 41, .75);
+}
+
+/*
+ * The text of the description of a feature in its details, from the docs of table-bro.com: the styles of the reboot of
+ * Bootstrap and of the theme of the home page of table-bro.com for its elements. The description is HTML that the
+ * details render with innerHTML, so these styles are global
+ */
+.feature-details-description > :last-child {
+  margin-bottom: 0;
+}
+
+.feature-details-description p {
+  margin-top: 0;
+  margin-bottom: 1rem;
+}
+
+.feature-details-description code {
+  font-family: SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+  font-size: .875em;
+  color: #D63384;
+}
+
+.feature-details-description a {
+  color: #316CF4;
+}
+
+.feature-details-description mark {
+  padding: .1875em;
+
+  background-color: #E7F5DC;
+  color: #1D1B20;
+}

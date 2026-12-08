@@ -1,0 +1,45 @@
+<form [formGroup]="filtersForm">
+    <div class="mb-2">
+        <mat-form-field style="width: 100%" subscriptSizing="dynamic">
+            <mat-label>
+                Feature
+            </mat-label>
+            <input type="text" matInput
+                   name="featureName" formControlName="featureName" autocomplete="off">
+
+            @if (filtersForm.controls.featureName.value) {
+                <button matIconButton matSuffix type="button" aria-label="Clear"
+                        (click)="onClearFilter('featureName')">
+                    <mat-icon>close</mat-icon>
+                </button>
+            }
+        </mat-form-field>
+    </div>
+
+    <div class="mb-2">
+        <mat-form-field style="width: 100%" subscriptSizing="dynamic">
+            <mat-label>
+                Category
+            </mat-label>
+            <mat-select name="category" formControlName="category">
+                <mat-option [value]="null">Any</mat-option>
+
+                @for (category of categories; track category) {
+                    <mat-option [value]="category">{{category}}</mat-option>
+                }
+            </mat-select>
+        </mat-form-field>
+    </div>
+
+    <div class="mb-2">
+        <mat-checkbox name="serverSide" formControlName="serverSide">
+            Including server-side data loading
+        </mat-checkbox>
+    </div>
+
+    <button matButton type="button" class="bro-feature-filters-clear"
+            (click)="onClearFilters()">
+        <mat-icon>filter_list_off</mat-icon>
+        Clear
+    </button>
+</form>

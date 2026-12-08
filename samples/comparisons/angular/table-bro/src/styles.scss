@@ -1,0 +1,38 @@
+// The theme of table-bro.com for its Material components and the tables of the mat skin, which take the theme of the
+// application: the violet palette of Material, and the white background of the light tables of the home page
+@use '@angular/material' as mat;
+
+html {
+  height: 100%;
+  color-scheme: light;
+
+  @include mat.theme((
+    color: (
+      theme-type: color-scheme,
+      primary: mat.$violet-palette
+    ),
+    typography: (
+      brand-family: 'Roboto, sans-serif',
+      plain-family: 'Roboto, sans-serif',
+    )
+  ));
+
+  // The light tables take the white background of the page, not the tinted surface of the violet theme, and keep the
+  // outlines of the rows lighter than the outline of the theme. The skin reads these tokens for the header, the rows,
+  // the toolbar, the paginator, the row details and the card of the Filter Drawer alike
+  @include mat.table-overrides((
+    background-color: light-dark(#fff, var(--mat-sys-surface-container)),
+    row-item-outline-color: light-dark(rgba(0, 0, 0, .12), #798180)
+  ));
+}
+
+body {
+  // The white page of table-bro.com
+  background-color: #fff;
+  color: var(--mat-sys-on-surface);
+  font: var(--mat-sys-body-medium);
+
+  // Reset the user agent margin.
+  margin: 0;
+  height: 100%;
+}

@@ -1,0 +1,12 @@
+/*
+ * The page around the table, as the home page of table-bro.com shows it: the table takes the width of the content,
+ * up to 1140px with sides of 1.5rem, on the background of the page.
+ */
+app-root {
+  display: block;
+
+  box-sizing: border-box;
+  max-width: 1140px;
+  margin: 0 auto;
+  padding: 1.5rem;
+}
