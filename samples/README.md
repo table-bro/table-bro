@@ -39,6 +39,32 @@ A page installs the packages as its users do: `npm install`, then `npm run build
 publishes them to npm, installs each page from it and builds it into `dist/samples/<name>`, under the base path
 `/samples/<name>/` of table-bro.com; the projects of `frameworks` go to `dist/samples/frameworks/<framework>`.
 
+## The comparison of Angular data tables
+
+`comparisons/angular` holds the four tables of the article
+[Data tables in Angular](https://table-bro.com/blog/angular-data-table): the Features table of the home page of
+table-bro.com built four times, each an Angular project that StackBlitz opens as it is:
+
+- `mat-table`: the [Table](https://material.angular.dev/components/table/overview) of Angular Material, each part from
+  an example of its documentation;
+- `primeng`: the [Table](https://primeng.dev/table) of PrimeNG, each part from an example of its documentation;
+- `primeng-material`: the [Table](https://primeng.dev/table) of PrimeNG with the components of Angular Material around
+  it;
+- `table-bro`: Table, Bro with `@table-bro/angular-material`, with the default row details: Island Details, the paid
+  module that the article also shows, installs from its own registry with a token.
+
+The four projects share one structure on the contracts of `@table-bro/angular`. `WhyFeaturesComponent`, the page,
+implements `BroServerContainer`; `FeaturesService` implements `BroService` and turns a `BroQuery` into the query of the
+emulated server of `features.ts`; the table implements `BroServerFacade`, the inputs and the `query` of `<table-bro-ng>`.
+In the three projects of the libraries the page and the service are the same and only the tag of the table differs: the
+table is a facade over the documented API of its library and renders it as the examples of its documentation do. The
+table of `table-bro` is `<table-bro-filter-drawer-container-ng>`, and its page also gives the Custom Elements of the
+cells, the filters of the drawer and the next pages of a query in `rowsToAppend`.
+
+PrimeNG 22 is under the PrimeUI License: without a license key, the tables of `primeng` and `primeng-material` show a
+license notice. The projects install their packages from npm, and `npm run build:samples` does not build them: it takes
+the folders of `samples/` and the projects one level under them, and these are two levels under `samples/`.
+
 ## Source maps and the readable code of a page
 
 A page built for table-bro.com has source maps, so the Sources of DevTools show the files of the sample and of the
