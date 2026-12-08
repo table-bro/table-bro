@@ -1,0 +1,70 @@
+// Include theming for Angular Material with `mat.theme()`.
+// This Sass mixin will define CSS variables that are used for styling Angular Material
+// components according to the Material 3 design spec.
+// Learn more about theming and how to use it for your application's
+// custom components at https://material.angular.dev/guide/theming
+@use '@angular/material' as mat;
+
+html {
+  height: 100%;
+  @include mat.theme(
+    (
+      color: (
+        primary: mat.$azure-palette,
+        tertiary: mat.$blue-palette,
+      ),
+      typography: Roboto,
+      density: 0,
+    )
+  );
+}
+
+body {
+  // Default the application to a light color theme. This can be changed to
+  // `dark` to enable the dark color theme, or to `light dark` to defer to the
+  // user's system settings.
+  color-scheme: light;
+
+  // Set a default background, font and text colors for the application using
+  // Angular Material's system-level CSS variables. Learn more about these
+  // variables at https://material.angular.dev/guide/system-variables
+  background-color: var(--mat-sys-surface);
+  color: var(--mat-sys-on-surface);
+  font: var(--mat-sys-body-medium);
+
+  // Reset the user agent margin.
+  margin: 0;
+  height: 100%;
+}
+/* You can add global styles to this file, and also import other style files */
+
+/*
+ * The text of the description of a feature in its details, from the docs of table-bro.com: the styles of the reboot of
+ * Bootstrap and of the theme of the home page of table-bro.com for its elements. The description is HTML that the
+ * details render with innerHTML, so these styles are global
+ */
+.feature-details-description > :last-child {
+  margin-bottom: 0;
+}
+
+.feature-details-description p {
+  margin-top: 0;
+  margin-bottom: 1rem;
+}
+
+.feature-details-description code {
+  font-family: SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+  font-size: .875em;
+  color: #D63384;
+}
+
+.feature-details-description a {
+  color: #316CF4;
+}
+
+.feature-details-description mark {
+  padding: .1875em;
+
+  background-color: #E7F5DC;
+  color: #1D1B20;
+}

@@ -1,0 +1,153 @@
+<!--
+    Each part follows an example of the documentation of PrimeNG 22: the global search above the table and the row of
+    column filters of Filter Basic, the sortable headers of Single Column Sort (with the column No. of Table, Bro: the
+    number of the feature), the menu filter of the header of Filter Advanced for the server-side data, with a Checkbox, the
+    default size of Size (its rows come nearest to the 52 px of Angular Material), the minimum width of 50rem of Basic
+    and of nearly every example, under which the table scrolls, with long values that wrap, the cells of Size (Avatar
+    beside a name) and Advanced (Tag), the ToggleSwitch of its Basic example in the column Done, the toggler of Row
+    Expansion with the spinning icon of Tree Lazy while the details load, the paginator of Paginator Programmatic, the
+    mask of Filter Advanced and the empty state of Empty State, whose button clears the search and the filters as the
+    Clear Filters button of Filter Advanced does.
+-->
+<div class="why-primeng-search">
+    <p-iconfield iconPosition="left">
+        <p-inputicon>
+            <svg data-p-icon="search" />
+        </p-inputicon>
+        <input pInputText pSize="small" type="text" [(ngModel)]="searchValue" (input)="dt.filterGlobal($any($event.target).value, 'contains')" placeholder="Search in table" />
+    </p-iconfield>
+</div>
+<p-table #dt [value]="rows() ?? []" dataKey="featureName" [globalFilterFields]="['featureName']" [lazy]="true" (onLazyLoad)="onLazyLoad($event)"
+         [tableStyle]="{ 'min-width': '50rem' }"
+         [totalRecords]="total() ?? 0" [loading]="loading()" [first]="first()" [rows]="pageSize()"
+         [paginator]="true" [rowsPerPageOptions]="pageSizeOptions"
+         [showCurrentPageReport]="true" currentPageReportTemplate="Showing {first} to {last} of {totalRecords} entries"
+         (onRowExpand)="onRowExpand($event.data)" (onRowCollapse)="onRowCollapse($event.data)">
+    <!-- The columns of the facade, as in Dynamic Columns: the header, the filter and the cell of a column by its name -->
+    <ng-template #header>
+        <tr>
+            @for (col of cols(); track col.name) {
+                <th [pSortableColumn]="col.name">
+                    @if (col.name === 'featureName') {
+                        <div class="why-primeng-filter-header">
+                            <div class="why-primeng-sort">
+                                {{ col.title }}
+                                <p-sort-icon [field]="col.name" />
+                            </div>
+                            <p-column-filter field="serverSide" display="menu" [showMatchModes]="false" [showOperator]="false" [showAddButton]="false">
+                                <ng-template #filter let-value let-filter="filterCallback">
+                                    <div class="why-primeng-check">
+                                        <p-checkbox inputId="why-primeng-server-side" [binary]="true" [ngModel]="value !== false" (onChange)="filter($event.checked ? null : false)" />
+                                        <label pLabel for="why-primeng-server-side">Including server-side data loading</label>
+                                    </div>
+                                </ng-template>
+                            </p-column-filter>
+                        </div>
+                    } @else {
+                        <div class="why-primeng-sort">
+                            {{ col.title }}
+                            <p-sort-icon [field]="col.name" />
+                        </div>
+                    }
+                </th>
+            }
+            <th></th>
+        </tr>
+        <tr>
+            @for (col of cols(); track col.name) {
+                <th>
+                    @switch (col.name) {
+                        @case ('featureName') {
+                            <p-column-filter type="text" field="featureName" [showMenu]="false" filterOn="input" [pt]="{ columnFilterFormElement: { class: 'p-fluid' } }">
+                                <ng-template #filter let-value let-filter="filterCallback">
+                                    <input pInputText pSize="small" type="text" [value]="value || ''" (input)="filter($any($event.target).value)" placeholder="Search feature..." />
+                                </ng-template>
+                            </p-column-filter>
+                        }
+                        @case ('category') {
+                            <p-column-filter field="category" matchMode="equals" [showMenu]="false">
+                                <ng-template #filter let-value let-filter="filterCallback">
+                                    <p-select [ngModel]="value" [options]="categories" (onChange)="filter($event.value || null)" placeholder="Any" size="small" style="min-width: 12rem" appendTo="body">
+                                    </p-select>
+                                </ng-template>
+                            </p-column-filter>
+                        }
+                    }
+                </th>
+            }
+            <th></th>
+        </tr>
+    </ng-template>
+
+    <ng-template #body let-feature let-expanded="expanded">
+        <tr>
+            @for (col of cols(); track col.name) {
+                <td>
+                    @switch (col.name) {
+                        @case ('featureName') {
+                            <div class="why-primeng-name">
+                                <p-avatar [label]="categoryLetter(feature)" shape="circle" [attr.data-category]="feature.category[0]" />
+                                <span [innerHTML]="feature.featureName"></span>
+                            </div>
+                        }
+                        @case ('category') {
+                            <div class="why-primeng-tags">
+                                @for (category of feature.category; track category) {
+                                    <p-tag [value]="category" severity="secondary" />
+                                }
+                            </div>
+                        }
+                        @case ('done') {
+                            <p-toggleswitch [ngModel]="feature.done" ariaLabel="Done" />
+                        }
+                        @default {
+                            {{ feature[col.name!] }}
+                        }
+                    }
+                </td>
+            }
+            <td>
+                <button type="button" pButton [pRowToggler]="feature" variant="text" severity="secondary" iconOnly rounded>
+                    @if (detailsLoading(feature)) {
+                        <svg data-p-icon="spinner" [spin]="true" />
+                    } @else if (expanded) {
+                        <svg data-p-icon="chevron-down" />
+                    } @else {
+                        <svg data-p-icon="chevron-right" />
+                    }
+                </button>
+            </td>
+        </tr>
+    </ng-template>
+
+    <ng-template #expandedrow let-feature>
+        <!-- The row of the details shows once they have loaded -->
+        <tr [hidden]="!details()[feature.featureName]">
+            <td class="why-primeng-details-cell" [attr.colspan]="cols().length + 1">
+                <!-- The details of Table, Bro on its home page, the content of the application: it loads its data -->
+                <app-why-feature-details class="why-primeng-details" [feature]="feature" [details]="details()[feature.featureName]"
+                                         (loaded)="onDetailsLoaded($event)"></app-why-feature-details>
+            </td>
+        </tr>
+    </ng-template>
+
+    <ng-template #emptymessage>
+        <tr>
+            <td [attr.colspan]="cols().length + 1">
+                <div class="why-primeng-empty">
+                    <div class="why-primeng-empty-icon">
+                        <svg data-p-icon="inbox" [size]="28" />
+                    </div>
+                    <div>
+                        <p class="why-primeng-empty-title">No records found</p>
+                        <p class="why-primeng-empty-text">No feature matches the search and the filters.</p>
+                    </div>
+                    <button type="button" pButton size="small" (click)="clear(dt)">
+                        <svg data-p-icon="filter-slash" />
+                        Clear Filters
+                    </button>
+                </div>
+            </td>
+        </tr>
+    </ng-template>
+</p-table>

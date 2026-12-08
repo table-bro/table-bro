@@ -1,0 +1,155 @@
+/*
+ * The utility classes of the examples of the documentation of PrimeNG (Tailwind, not a part of PrimeNG) for the markup
+ * the templates take from them: `mb-3 flex justify-end` of the global search of Filter Basic, `flex items-center gap-2`
+ * of the sortable headers (Single Column Sort), `flex items-center justify-between gap-2` of a header with a menu
+ * filter (Filter Advanced), `flex items-center gap-2` of the Checkbox beside its label (Checkbox Filled), of the Avatar
+ * beside a name (Size) and of the tags of a feature, and the classes of Empty State with the colours of the surface
+ * palette of the theme, dark as the theme follows the system. The details keep their row of the name and the link, as
+ * high as the details of Table, Bro: with the padding of 8 px 14 px of the cell of the theme the content starts 26 px
+ * from the edges, as in Table, Bro, and its minimum height of 104 px makes the row 121 px, the height of the details
+ * row of Table, Bro. The Table and the other components of PrimeNG keep the styles of their theme.
+ *
+ * The icon of the search is a block, as the preflight of Tailwind makes every `svg` on the site of the docs: PrimeNG
+ * centres the box of `p-inputicon` in the field and leaves the display of the `svg` inside to the page, and the reboot
+ * of Bootstrap on this site keeps it inline, so its line box drops it 2.8 px below the middle.
+ */
+.why-primeng-search {
+  display: flex;
+
+  margin-bottom: 0.75rem;
+
+  justify-content: flex-end;
+}
+
+.why-primeng-search svg {
+  display: block;
+}
+
+.why-primeng-filter-header {
+  display: flex;
+
+  gap: 0.5rem;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.why-primeng-sort,
+.why-primeng-name,
+.why-primeng-tags,
+.why-primeng-check {
+  display: flex;
+
+  gap: 0.5rem;
+  align-items: center;
+}
+
+// The icon of the category as the icon of Table, Bro beside it: the size, the letter and the colors of the icons of the
+// Features table of Home in the Material skins, through the tokens of Avatar. The theme has no token for the font. A
+// name on two lines does not shrink the icon
+.why-primeng-name p-avatar {
+  --p-avatar-width: 2rem;
+  --p-avatar-height: 2rem;
+  --p-avatar-font-size: 1rem;
+  --p-avatar-font-weight: 700;
+
+  flex-shrink: 0;
+
+  font-family: Roboto, sans-serif;
+
+  &[data-category="AI"],
+  &[data-category="Design"] {
+    --p-avatar-background: #eaddff;
+    --p-avatar-color: #21005d;
+  }
+
+  &[data-category="Basics"] {
+    --p-avatar-background: #caefac;
+    --p-avatar-color: #0e2004;
+  }
+
+  &[data-category="Details"] {
+    --p-avatar-background: #f9ddbc;
+    --p-avatar-color: #81541a;
+  }
+
+  &[data-category="Filtering"] {
+    --p-avatar-background: #d2e4fc;
+    --p-avatar-color: #296198;
+  }
+}
+
+/*
+ * The padding of the details of Table, Bro on this page. The details are as high as their content. The cell has no
+ * padding, so the content starts at its own padding from the edge of the row. The content itself is the one of
+ * Table, Bro on this page, with its classes of Bootstrap
+ */
+.why-primeng-details-cell {
+  padding: 0;
+}
+
+.why-primeng-details {
+  box-sizing: border-box;
+
+  padding: 1.625rem;
+}
+
+.why-primeng-empty {
+  display: flex;
+
+  flex-direction: column;
+  gap: 0.75rem;
+  align-items: center;
+  justify-content: center;
+
+  text-align: center;
+
+  padding-block: 2.5rem;
+}
+
+.why-primeng-empty-icon {
+  display: flex;
+
+  width: 3.5rem;
+  height: 3.5rem;
+
+  align-items: center;
+  justify-content: center;
+
+  border-radius: 50%;
+
+  background: var(--p-surface-100);
+
+  color: var(--p-surface-400);
+}
+
+.why-primeng-empty-title {
+  margin: 0;
+
+  font-weight: 600;
+
+  color: var(--p-surface-900);
+}
+
+.why-primeng-empty-text {
+  margin: 0.25rem 0 0;
+
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+
+  color: var(--p-surface-500);
+}
+
+@media (prefers-color-scheme: dark) {
+  .why-primeng-empty-icon {
+    background: var(--p-surface-800);
+    color: var(--p-surface-500);
+  }
+
+  .why-primeng-empty-title {
+    color: var(--p-surface-0);
+  }
+
+  .why-primeng-empty-text {
+    color: var(--p-surface-400);
+  }
+}
