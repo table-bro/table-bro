@@ -1,0 +1,12 @@
+/*
+ * The page around the table, as the comparison of Angular data tables on table-bro.com shows it: not a part of the
+ * table. The table takes the width of the content of the page, up to 1140px with sides of 1.5rem.
+ */
+app-root {
+  display: block;
+
+  box-sizing: border-box;
+  max-width: 1140px;
+  margin: 0 auto;
+  padding: 1.5rem;
+}

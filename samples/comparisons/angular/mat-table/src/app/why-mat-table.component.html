@@ -1,0 +1,122 @@
+<div class="why-filter-row">
+    <mat-form-field>
+        <input matInput (keyup)="applyFilter($event)" placeholder="Search in table" aria-label="Search in table" #input>
+    </mat-form-field>
+
+    <button matButton="elevated" type="button" (click)="drawer.toggle()">Filters</button>
+</div>
+
+<!-- The table with its paginator: one surface with the shadow of the examples; the drawer covers it -->
+<mat-drawer-container class="mat-shadow-2">
+    <mat-drawer #drawer class="why-filter-drawer" position="end" mode="over">
+        <!-- The header and the form of the Filter Drawer of Table, Bro -->
+        <div class="why-filter-drawer-header">
+            <mat-toolbar>
+                <span class="why-filter-drawer-title">Filters</span>
+
+                <button matIconButton type="button" aria-label="Close" (click)="drawer.close()">
+                    <mat-icon>close</mat-icon>
+                </button>
+            </mat-toolbar>
+        </div>
+
+        <div class="why-filter-drawer-filters">
+            <app-feature-filters (changeFilter)="onFilter($event)"></app-feature-filters>
+        </div>
+    </mat-drawer>
+
+    <mat-drawer-content>
+        <div class="example-container">
+            @if (loading() || failed()) {
+                <div class="example-loading-shade">
+                    @if (loading()) {
+                        <mat-spinner aria-label="Loading"/>
+                    }
+                    @if (failed()) {
+                        <div class="example-rate-limit-reached">Failed</div>
+                    }
+                </div>
+            }
+
+            <div class="example-table-container">
+                <table mat-table [dataSource]="data()" multiTemplateDataRows
+                       matSort (matSortChange)="onSort($event)">
+                    <!-- The columns of the facade, defined in a for loop as in "Table with columns defined using a for loop": the cell by the name -->
+                    @for (col of cols(); track col.name) {
+                        <ng-container [matColumnDef]="col.name!">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header [sortActionDescription]="'Sort by ' + col.title">{{ col.title }}</th>
+                            <td mat-cell *matCellDef="let row">
+                                @switch (col.name) {
+                                    @case ('featureName') {
+                                        <!-- The icon of the first category, as in Table, Bro -->
+                                        <div class="why-feature">
+                                            <span class="why-category-icon" [attr.data-category]="row.category[0]" aria-hidden="true">{{ row.category[0].charAt(0) }}</span>
+                                            <span [innerHTML]="row.featureName"></span>
+                                        </div>
+                                    }
+                                    @case ('category') {
+                                        <mat-chip-set aria-label="Categories">
+                                            @for (category of row.category; track category) {
+                                                <mat-chip>{{ category }}</mat-chip>
+                                            }
+                                        </mat-chip-set>
+                                    }
+                                    @case ('done') {
+                                        <mat-slide-toggle aria-label="Done" [checked]="row.done" [hideIcon]="true"></mat-slide-toggle>
+                                    }
+                                    @default {
+                                        {{ row[col.name!] }}
+                                    }
+                                }
+                            </td>
+                        </ng-container>
+                    }
+
+                    <ng-container matColumnDef="expand">
+                        <th mat-header-cell *matHeaderCellDef aria-label="row actions">&nbsp;</th>
+                        <td mat-cell *matCellDef="let row">
+                            <button matIconButton aria-label="expand row" (click)="toggle(row); $event.stopPropagation()"
+                                    class="example-toggle-button" [class.example-toggle-button-expanded]="isExpanded(row)">
+                                <mat-icon>expand_more</mat-icon>
+                            </button>
+                        </td>
+                    </ng-container>
+
+                    <!-- Expanded Content Column - The detail row is made up of this one column that spans across all columns -->
+                    <ng-container matColumnDef="expandedDetail">
+                        <td mat-cell *matCellDef="let row" [attr.colspan]="displayedColumns().length">
+                            <div class="example-element-detail-wrapper"
+                                 [class.example-element-detail-wrapper-expanded]="isExpanded(row) && loadedDetails(row)">
+                                <div class="example-element-detail">
+                                    <!-- The details of Table, Bro on its home page, the content of the application: it loads its data and stays while they close -->
+                                    @if (isExpanded(row) || loadedDetails(row)) {
+                                        <app-why-feature-details class="why-detail-content" [feature]="row" [details]="loadedDetails(row)"
+                                                                 (loaded)="loadedFeature.set($event)"></app-why-feature-details>
+                                    }
+                                </div>
+                            </div>
+                        </td>
+                    </ng-container>
+
+                    <tr mat-header-row *matHeaderRowDef="displayedColumns()"></tr>
+                    <tr mat-row *matRowDef="let row; columns: displayedColumns();" class="example-element-row"
+                        [class.example-expanded-row]="isExpanded(row)"></tr>
+                    <tr mat-row *matRowDef="let row; columns: ['expandedDetail']" class="example-detail-row"></tr>
+
+                    <!-- Row shown when there is no matching data. -->
+                    <tr class="mat-row" *matNoDataRow>
+                        <td class="mat-cell" [attr.colspan]="displayedColumns().length">
+                            @if (!loading() && !failed()) {
+                                No records found
+                            }
+                        </td>
+                    </tr>
+                </table>
+            </div>
+
+            <mat-paginator [length]="loading() ? 0 : total() ?? 0" [pageIndex]="pageIndex()" [pageSize]="pageSize()"
+                           [pageSizeOptions]="pageSizeOptions" (page)="onPage($event)"
+                           aria-label="Select page of features"></mat-paginator>
+        </div>
+    </mat-drawer-content>
+</mat-drawer-container>

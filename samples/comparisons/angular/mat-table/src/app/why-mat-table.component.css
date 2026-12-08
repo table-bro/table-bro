@@ -1,0 +1,178 @@
+/*
+ * Every rule of this file but the row of the Filter field and the Filter Drawer is copied unchanged from an official
+ * example of Angular Material 22.2
+ */
+
+/* "Table retrieving data through HTTP": the container of the table, the loading shade and the error over the table */
+.example-container {
+  position: relative;
+}
+
+/*
+ * Not from the example: the container takes at least the height of the header and five rows (3.5rem + 5 × 3.25rem)
+ * instead of its fixed height of 400px with scrolling, so the table keeps that height while a page loads and grows with
+ * ten rows and with the details
+ */
+.example-table-container {
+  position: relative;
+  min-height: 19.75rem;
+}
+
+table {
+  width: 100%;
+}
+
+.example-loading-shade {
+  position: absolute;
+  top: 0;
+  left: 0;
+  bottom: 56px;
+  right: 0;
+  background: rgba(0, 0, 0, 0.15);
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.example-rate-limit-reached {
+  max-width: 360px;
+  text-align: center;
+}
+
+/* "Data table with sorting, pagination, and filtering" and "Table with filtering": the Filter field */
+.mat-mdc-form-field {
+  font-size: 14px;
+  width: 100%;
+}
+
+/*
+ * Not from an example: the Filter field and the Filters button of the example "Table example that shows how to wrap a
+ * table component" in one row. The button is centered on the 56px field
+ */
+.why-filter-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.why-filter-row button {
+  margin-top: 8px;
+  /* The right margin of the buttons of that example: the shadow of the button stays inside the table */
+  margin-right: 8px;
+}
+
+/* "Table with expandable rows": the detail row, its animated height and the rotated toggle */
+tr.example-detail-row {
+  height: 0;
+}
+
+.example-element-row td {
+  border-bottom-width: 0;
+}
+
+.example-element-detail-wrapper {
+  overflow: hidden;
+  display: grid;
+  grid-template-rows: 0fr;
+  grid-template-columns: 100%;
+  transition: grid-template-rows 225ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.example-element-detail-wrapper-expanded {
+  grid-template-rows: 1fr;
+}
+
+.example-element-detail {
+  display: flex;
+  min-height: 0;
+}
+
+.example-toggle-button {
+  transition: transform 225ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.example-toggle-button-expanded {
+  transform: rotate(180deg);
+}
+
+/*
+ * Not from an example: the icon of the first category of a feature before its name, as the icon of Table, Bro: its
+ * size, letter, colors and the space to the name
+ */
+.why-feature {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.why-category-icon {
+  flex: none;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50rem;
+  font-weight: 700;
+  font-size: 1rem;
+  line-height: 2rem;
+  text-align: center;
+}
+
+.why-category-icon[data-category="AI"],
+.why-category-icon[data-category="Design"] {
+  background-color: #EADDFF;
+  color: #21005D;
+}
+
+.why-category-icon[data-category="Basics"] {
+  background-color: #CAEFAC;
+  color: #0E2004;
+}
+
+.why-category-icon[data-category="Details"] {
+  background-color: #F9DDBC;
+  color: #81541A;
+}
+
+.why-category-icon[data-category="Filtering"] {
+  background-color: #D2E4FC;
+  color: #296198;
+}
+
+/*
+ * Not from an example: the cell of the details without the padding of a cell, so that the content of the details starts
+ * at its own padding from the edge of the row, as in Table, Bro
+ */
+tr.example-detail-row > td {
+  padding: 0;
+}
+
+/*
+ * Not from an example: the padding of the details of Table, Bro. The details are as high as their content. The padding
+ * lies on an element inside the grid item of the example, which collapses to 0 only without a padding, and it takes the
+ * whole flex row of the item. The content itself is the one of Table, Bro on this page, with its classes of Bootstrap
+ */
+.why-detail-content {
+  flex-grow: 1;
+  box-sizing: border-box;
+  padding: 1.625rem;
+}
+
+/*
+ * Not from an example: the Filter Drawer of Table, Bro. The width of its card, the 64px toolbar of Material with a line
+ * under it, the title that takes the room left of the close button, the padding of the form
+ */
+.why-filter-drawer {
+  width: 320px;
+}
+
+.why-filter-drawer-header .mat-toolbar {
+  border-bottom: 1px solid var(--mat-sys-outline-variant);
+}
+
+.why-filter-drawer-title {
+  flex: 1 1 auto;
+}
+
+.why-filter-drawer-filters {
+  padding: 24px;
+}
