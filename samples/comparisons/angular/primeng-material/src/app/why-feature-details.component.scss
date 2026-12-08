@@ -1,0 +1,72 @@
+/*
+ * The classes of Bootstrap of the home page of Table, Bro and its button .btn-bro that the content of the details uses,
+ * as the sample of Table, Bro gives them. The classes of the layout are on the host of the details
+ */
+/* The reboot of Bootstrap: a paragraph without the top margin of the browser */
+p {
+  margin-top: 0;
+}
+
+:host(.d-flex) {
+  display: flex;
+}
+
+:host(.justify-content-between) {
+  justify-content: space-between;
+}
+
+:host(.align-items-center) {
+  align-items: center;
+}
+
+.mb-0 {
+  margin-bottom: 0;
+}
+
+:host(.gap-2) {
+  gap: 1rem;
+}
+
+.mt-2 {
+  margin-top: 1rem;
+}
+
+.flex-shrink-0 {
+  flex-shrink: 0;
+}
+
+.btn {
+  display: inline-block;
+
+  /* The horizontal padding of the build of Bootstrap of table-bro.com ($btn-padding-x: 1rem), not its default .75rem */
+  padding: .375rem 1rem;
+  border: 1px solid transparent;
+  border-radius: .375rem;
+
+  font-size: 1rem;
+  font-weight: 400;
+  line-height: 1.5;
+  text-align: center;
+  text-decoration: none;
+
+  transition: color .15s ease-in-out, background-color .15s ease-in-out, border-color .15s ease-in-out, box-shadow .15s ease-in-out;
+}
+
+.btn-bro {
+  border-color: #EADDFF;
+
+  background-color: #EADDFF;
+  color: #21005D;
+
+  &:hover {
+    border-color: color-mix(in srgb, #EADDFF 90%, #fff);
+
+    background-color: color-mix(in srgb, #EADDFF 85%, #fff);
+  }
+
+  &:active {
+    border-color: color-mix(in srgb, #EADDFF 90%, #fff);
+
+    background-color: color-mix(in srgb, #EADDFF 80%, #fff);
+  }
+}

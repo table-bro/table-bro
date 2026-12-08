@@ -1,0 +1,114 @@
+<div class="why-primeng-material-filter-row">
+    <mat-form-field>
+        <input matInput placeholder="Search in table" aria-label="Search in table" [formControl]="search">
+    </mat-form-field>
+
+    <button matButton="elevated" type="button" [attr.aria-expanded]="drawer.opened" (click)="drawer.toggle()">Filters</button>
+</div>
+
+<!-- The table with its paginator: one surface with the shadow of the Material examples; the drawer covers it -->
+<mat-drawer-container class="mat-shadow-2">
+    <mat-drawer #drawer class="why-primeng-material-drawer" position="end" mode="over">
+        <!-- The header and the form of the filter drawer of Table, Bro -->
+        <mat-toolbar class="why-primeng-material-drawer-header">
+            <span class="why-primeng-material-drawer-title">Filters</span>
+
+            <button matIconButton type="button" aria-label="Close" (click)="drawer.close()">
+                <mat-icon>close</mat-icon>
+            </button>
+        </mat-toolbar>
+
+        <div class="why-primeng-material-drawer-filters">
+            <app-feature-filters (changeFilter)="onChangeFilter($event)"></app-feature-filters>
+        </div>
+    </mat-drawer>
+
+    <mat-drawer-content>
+        <p-table class="why-primeng-material-table" [value]="rows() ?? []" [tableStyle]="{ 'min-width': '50rem' }" dataKey="featureName" [loading]="loading()" (onRowExpand)="onRowExpand($event)">
+            <ng-template #header>
+                <!-- The columns of the facade, as in Dynamic Columns: the header and the cell of a column by its name -->
+                <tr matSort (matSortChange)="onSort($event)">
+                    @for (col of cols(); track col.name) {
+                        <th [mat-sort-header]="col.name!" [sortActionDescription]="'Sort by ' + col.title">{{ col.title }}</th>
+                    }
+                    <th><span class="cdk-visually-hidden">Details</span></th>
+                </tr>
+            </ng-template>
+
+            <ng-template #body let-row let-expanded="expanded">
+                <tr>
+                    @for (col of cols(); track col.name) {
+                        <td>
+                            @switch (col.name) {
+                                @case ('featureName') {
+                                    <span class="why-primeng-material-category" aria-hidden="true" [attr.data-category]="row.category[0]">{{ categoryLetters[row.category[0]] }}</span>
+                                    <span [innerHTML]="row.featureName"></span>
+                                }
+                                @case ('category') {
+                                    <mat-chip-set aria-label="Categories">
+                                        @for (category of row.category; track category) {
+                                            <mat-chip>{{ category }}</mat-chip>
+                                        }
+                                    </mat-chip-set>
+                                }
+                                @case ('done') {
+                                    <mat-slide-toggle aria-label="Done" [checked]="row.done" [hideIcon]="true"></mat-slide-toggle>
+                                }
+                                @default {
+                                    {{ row[col.name!] }}
+                                }
+                            }
+                        </td>
+                    }
+                    <td>
+                        <button matIconButton type="button" aria-label="expand row" [pRowToggler]="row">
+                            @if (expanded && !details()[row.featureName]) {
+                                <!-- The Progress Spinner of Angular Material in the size of the icon of the toggler while the server loads the details.
+                                     Without the tabindex -1 of its host: inside the button it would be a focusable element in an interactive one -->
+                                <mat-progress-spinner mode="indeterminate" diameter="24" aria-label="Loading" [attr.tabindex]="null" />
+                            } @else {
+                                <mat-icon>{{ expanded ? 'expand_more' : 'chevron_right' }}</mat-icon>
+                            }
+                        </button>
+                    </td>
+                </tr>
+            </ng-template>
+
+            <ng-template #expandedrow let-row>
+                <!-- The row of the details shows once they have loaded -->
+                <tr [hidden]="!details()[row.featureName]">
+                    <td class="why-primeng-material-details" [attr.colspan]="cols().length + 1">
+                        <!-- The details of Table, Bro on its home page, the content of the application: it loads its data -->
+                        <app-why-feature-details class="why-primeng-material-details-content" [feature]="row" [details]="details()[row.featureName]"
+                                                 (loaded)="onDetailsLoaded($event)"></app-why-feature-details>
+                    </td>
+                </tr>
+            </ng-template>
+
+            <ng-template #emptymessage>
+                <tr>
+                    <td [attr.colspan]="cols().length + 1">
+                        <div class="why-primeng-material-empty">
+                            <div class="why-primeng-material-empty-icon">
+                                <mat-icon fontIcon="search"></mat-icon>
+                            </div>
+                            <div>
+                                <p class="why-primeng-material-empty-title">No records found</p>
+                                <p class="why-primeng-material-empty-text">Try another search or clear the filters.</p>
+                            </div>
+                            <button matButton="filled" type="button" (click)="onClearSearchAndFilters()">Clear filters</button>
+                        </div>
+                    </td>
+                </tr>
+            </ng-template>
+
+            <ng-template #loadingicon>
+                <mat-spinner></mat-spinner>
+            </ng-template>
+        </p-table>
+
+        <mat-paginator aria-label="Select a page of the features"
+                       [length]="total() ?? 0" [pageIndex]="broQuery().page - 1" [pageSize]="broQuery().pageSize" [pageSizeOptions]="pageSizeOptions"
+                       (page)="onPage($event)"></mat-paginator>
+    </mat-drawer-content>
+</mat-drawer-container>

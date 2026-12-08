@@ -1,0 +1,187 @@
+/*
+ * The typography and the header row of mat-table on this page, by the system tokens of Material that mat-table uses:
+ * the header cells in title-small in a row of 3.5rem, the body cells in body-medium, both in the color on-surface and
+ * with the horizontal padding of 1rem of the cells of mat-table
+ */
+.why-primeng-material-table th {
+  height: 3.5rem;
+  padding: 0 1rem;
+
+  font: var(--mat-sys-title-small);
+  letter-spacing: var(--mat-sys-title-small-tracking);
+
+  color: var(--mat-sys-on-surface);
+}
+
+.why-primeng-material-table td {
+  padding-right: 1rem;
+  padding-left: 1rem;
+
+  font: var(--mat-sys-body-medium);
+  letter-spacing: var(--mat-sys-body-medium-tracking);
+
+  color: var(--mat-sys-on-surface);
+}
+
+/* "Table with filtering" of Angular Material: the Filter field */
+.mat-mdc-form-field {
+  width: 100%;
+
+  font-size: 14px;
+}
+
+/*
+ * The row of the search field and the Filters button over the table, as in the table of Angular Material on this page:
+ * the field of "Table with filtering" on the background of the page, the button at its right
+ */
+.why-primeng-material-filter-row {
+  display: flex;
+
+  gap: 8px;
+  align-items: flex-start;
+}
+
+.why-primeng-material-filter-row button {
+  margin-top: 8px;
+
+  /* The right margin of the buttons of that example: the shadow of the button stays inside the table */
+  margin-right: 8px;
+}
+
+/*
+ * The icon of the first category of a feature at the left of its name, as in the table of Table, Bro on this page: a
+ * circle of 2rem with the letter of the category, 0.5rem before the name, and the colors of the category
+ */
+.why-primeng-material-category {
+  display: inline-block;
+
+  width: 2rem;
+  height: 2rem;
+  margin-right: 0.5rem;
+
+  border-radius: 50rem;
+
+  font-weight: 700;
+  font-size: 1rem;
+  line-height: 2rem;
+
+  font-family: Roboto, sans-serif;
+  text-align: center;
+  vertical-align: middle;
+
+  &[data-category="AI"],
+  &[data-category="Design"] {
+    background-color: #eaddff;
+    color: #21005d;
+  }
+
+  &[data-category="Basics"] {
+    background-color: #caefac;
+    color: #0e2004;
+  }
+
+  &[data-category="Details"] {
+    background-color: #f9ddbc;
+    color: #81541a;
+  }
+
+  &[data-category="Filtering"] {
+    background-color: #d2e4fc;
+    color: #296198;
+  }
+}
+
+/*
+ * The empty state of the Empty State example of the Table of PrimeNG, whose utility classes this page does not have:
+ * the same layout and colors on the tokens of Aura (flex-col items-center justify-center gap-3 py-10 text-center;
+ * a circle w-14 h-14 rounded-full bg-surface-100, dark bg-surface-800, with an icon of 28px, text-surface-400, dark
+ * text-surface-500; a title m-0 font-semibold text-surface-900, dark text-surface-0; a text mt-1 text-sm
+ * text-surface-500, dark text-surface-400). The colors follow the color scheme, as the tokens of Aura do.
+ */
+.why-primeng-material-empty {
+  display: flex;
+
+  padding: 2.5rem 0;
+
+  flex-direction: column;
+  gap: 0.75rem;
+  align-items: center;
+  justify-content: center;
+
+  text-align: center;
+}
+
+.why-primeng-material-empty-icon {
+  display: flex;
+
+  width: 3.5rem;
+  height: 3.5rem;
+
+  align-items: center;
+  justify-content: center;
+
+  border-radius: 50%;
+
+  background-color: light-dark(var(--p-surface-100), var(--p-surface-800));
+  color: light-dark(var(--p-surface-400), var(--p-surface-500));
+
+  .mat-icon {
+    width: 1.75rem;
+    height: 1.75rem;
+
+    font-size: 1.75rem;
+  }
+}
+
+.why-primeng-material-empty-title {
+  margin: 0;
+
+  font-weight: 600;
+
+  color: light-dark(var(--p-surface-900), var(--p-surface-0));
+}
+
+.why-primeng-material-empty-text {
+  margin: 0.25rem 0 0;
+
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+
+  color: light-dark(var(--p-surface-500), var(--p-surface-400));
+}
+
+/*
+ * The filter drawer with the header and the form of the filter drawer of Table, Bro: its width of 320px, a toolbar of
+ * Material with the title at the left, the close button at the right and the bottom border of the toolbar of the table,
+ * and the form 24px from the edges of the drawer. The colors are the ones of the drawer and the toolbar of Material.
+ */
+.why-primeng-material-drawer {
+  width: 20rem;
+}
+
+.why-primeng-material-drawer-header {
+  border-bottom: 1px solid var(--mat-sys-outline-variant);
+}
+
+.why-primeng-material-drawer-title {
+  flex: 1 1 auto;
+}
+
+.why-primeng-material-drawer-filters {
+  padding: 1.5rem;
+}
+
+/*
+ * The padding of the details of Table, Bro on this page. The details are as high as their content. The cell has no
+ * padding, so the content starts at its own padding from the edge of the row. The content itself is the one of
+ * Table, Bro on this page, with its classes of Bootstrap
+ */
+.why-primeng-material-table .why-primeng-material-details {
+  padding: 0;
+}
+
+.why-primeng-material-details-content {
+  box-sizing: border-box;
+
+  padding: 1.625rem;
+}

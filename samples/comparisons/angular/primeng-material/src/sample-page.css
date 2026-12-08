@@ -1,0 +1,12 @@
+/*
+ * The page around the table: up to 1140px with sides of 1.5rem, on the background of the page. The table itself has no
+ * styles of its own.
+ */
+app-root {
+  display: block;
+
+  box-sizing: border-box;
+  max-width: 1140px;
+  margin: 0 auto;
+  padding: 1.5rem;
+}
