@@ -8,7 +8,7 @@ const categories = ['Basics', 'Design', 'Details', 'Filtering'];
 
 const rows = [
   {category: ['Basics'], featureName: 'Fixed row height', done: true},
-  {category: ['Basics'], featureName: 'Fixed column width', done: true},
+  {category: ['Basics'], featureName: 'Stable column width', done: true},
   {category: ['Basics'], featureName: 'Auto-detected column width', done: true},
   {category: ['Basics', 'Tooltip'], featureName: 'Truncated text with hover tooltips', done: true},
   {category: ['Basics'], featureName: 'Animated pagination <small>(including server-side data)</small>', done: true},

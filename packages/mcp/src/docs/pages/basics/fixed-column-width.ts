@@ -3,7 +3,7 @@ import type {BroDocPage} from '../../pages.js';
 /** The page basics/fixed-column-width of Docs. */
 export const fixedColumnWidthPage: BroDocPage = {
   path: 'basics/fixed-column-width',
-  name: 'Fixed column width',
+  name: 'Stable column width',
   text: `<!-- intro -->
 The table gives every column its optimal width by itself: \`autoColumnWidth\`, on by default, measures the titles and the values of the columns and shares the width of the table between them.
 

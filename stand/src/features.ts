@@ -24,7 +24,7 @@ export const featureCategories: string[] = ['Basics', 'Design', 'Details', 'Filt
 /** The rows of the Features table: the names hold markup. */
 export const features: StandFeature[] = [
   {category: ['Basics'], featureName: 'Fixed row height', done: true},
-  {category: ['Basics'], featureName: 'Fixed column width', done: true},
+  {category: ['Basics'], featureName: 'Stable column width', done: true},
   {category: ['Basics'], featureName: 'Auto-detected column width', done: true},
   {category: ['Basics', 'Tooltip'], featureName: 'Truncated text with hover tooltips', done: true},
   {category: ['Basics'], featureName: 'Animated pagination <small class="text-body-secondary">(including server-side data)</small>', done: true},

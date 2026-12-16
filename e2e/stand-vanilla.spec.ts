@@ -29,7 +29,7 @@ for (const skin of ['bs', 'nv']) {
     await expect(container).toHaveAttribute('opened');
 
     await container.locator('input[name="featureName"]').fill('column');
-    await expect.poll(() => rows.allTextContents()).toEqual([expect.stringMatching(/Fixed column width/), expect.stringMatching(/Auto-detected column width/)]);
+    await expect.poll(() => rows.allTextContents()).toEqual([expect.stringMatching(/Stable column width/), expect.stringMatching(/Auto-detected column width/)]);
 
     expect(errors).toEqual([]);
   });
