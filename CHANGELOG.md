@@ -1,5 +1,26 @@
 # Changelog
 
+## 1.3.1
+
+Fixes of the refresh, the sort headers and the code that the MCP server generates.
+
+### Fixed
+
+- The dimming of a refresh no longer makes the browser compute the styles of the whole table at every frame: the
+  frames write the opacity on the cells of the body, and the custom property of the host takes its value only at the
+  end of each fade. The styles of a frame take about 0.65 ms instead of 3.2 ms in a table of the site.
+- The core writes the tooltip of a sort header only when it changes. In the skin `mat` every repeated write ran the
+  change detection of the whole Angular app: 12 runs in the main demo of the site.
+- `generate_code` of `@table-bro/mcp` returns the rule of a custom filter written as an expression, as
+  `row.total > value`. The function returned `undefined` before, so the filter matched no row and TypeScript stopped
+  the build.
+- The setup of Svelte M3 in the docs and in the code of `@table-bro/mcp` no longer adds `overrides` for
+  `vite-plugin-functions-mixins`: its version 0.5.0 names Vite 8 as its peer dependency.
+
+### Changed
+
+- The page `basics/fixed-column-width` of the docs of `@table-bro/mcp` is named Stable column width. Its path stays.
+
 ## 1.3.0
 
 Four Material skins for React, Solid, Svelte and Vue, with server-side rendering.
