@@ -1,5 +1,7 @@
 # @table-bro/mcp
 
+[![Table, Bro MCP server on Glama](https://glama.ai/mcp/servers/table-bro/table-bro/badges/score.svg)](https://glama.ai/mcp/servers/table-bro/table-bro)
+
 The MCP server of [Table, Bro](https://table-bro.com): pixel-perfect Material data tables for any framework and plain
 JavaScript. Add it to Claude Code, Cursor or Codex, tell the agent what table you need, and it installs the packages and
 generates the table, its setup and its cells from one request. The server gives the agent the reference of the table,
