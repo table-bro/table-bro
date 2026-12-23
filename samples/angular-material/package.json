@@ -27,5 +27,8 @@
     "@angular/cli": "^22.2.2",
     "@angular/compiler-cli": "^22.2.0",
     "typescript": "~6.0.2"
+  },
+  "overrides": {
+    "lru-cache": "11.6.0"
   }
 }
