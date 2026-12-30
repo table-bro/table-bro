@@ -1,3 +1,6 @@
+import {useRowSelection} from '@table-bro/core';
+
+import {BroCheckboxComponent}     from './bootstrap-based/bro-checkbox';
 import {BroSwitchComponent}       from './bootstrap-based/bro-switch';
 import {BroToolbarComponent}      from './bootstrap-based/toolbar/bro-toolbar';
 import {BroToolbarMainComponent}  from './bootstrap-based/toolbar/bro-toolbar-main';
@@ -22,6 +25,16 @@ const sharedElements: Record<string, CustomElementConstructor> = {
  */
 export function withSwitch(): void {
   defineElement('bro-switch', BroSwitchComponent);
+}
+
+/**
+ * Connects the selection of rows (rowSelection of the config) and defines its element bro-checkbox, a checkbox, unless
+ * it is defined. A page without the call does not carry the code of the selection.
+ * @since 1.4.0
+ */
+export function withRowSelection(): void {
+  useRowSelection();
+  defineElement('bro-checkbox', BroCheckboxComponent);
 }
 
 /**

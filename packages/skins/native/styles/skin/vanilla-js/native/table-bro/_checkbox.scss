@@ -1,0 +1,5 @@
+@use "../../../shared/mixins/checkbox" as *;
+
+@mixin styles {
+  @include selection-checkbox('bro-checkbox');
+}

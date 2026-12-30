@@ -55,6 +55,14 @@ export declare const nativeSkinConfig: {
             iconSelector: string;
             beforeRender: (element: Element, value: string) => void;
         };
+        checkbox: {
+            selector: string;
+            css: {
+                input: {
+                    className: string;
+                };
+            };
+        };
         dropdown: {
             selector: string;
         };
@@ -150,6 +158,9 @@ export declare const nativeSkinConfig: {
         toolbarSearch: {
             beforeRender: (backButton: Element, clearButton: Element) => void;
         };
+        toolbarSelection: {
+            beforeRender: (closeButton: Element, selectAllButton: Element) => void;
+        };
     };
     elements: {
         "bro-nv-tags": string;
@@ -159,6 +170,15 @@ export declare const nativeSkinConfig: {
 };
 export declare class BroNativeTagsComponent extends BroTagsComponent {
     protected readonly tagHTML: string;
+}
+export declare class BroCheckboxComponent extends BroHTMLElement implements BroView, BroConfiguredElement {
+    static get observedAttributes(): string[];
+    config: BroResolvedConfig;
+    private input;
+    render(): void;
+    connectedCallback(): void;
+    attributeChangedCallback(): void;
+    private renderState;
 }
 export declare class BroSwitchComponent extends BroHTMLElement implements BroView, BroConfiguredElement {
     template(): string;
@@ -172,6 +192,7 @@ export declare class BroSwitchComponent extends BroHTMLElement implements BroVie
     connectedCallback(): void;
 }
 export declare function withSwitch(): void;
+export declare function withRowSelection(): void;
 export declare function withTags(options?: {
     texts?: Partial<BroTagsTexts>;
 }): void;

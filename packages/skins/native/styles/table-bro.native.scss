@@ -6,6 +6,7 @@
 @use "./skin/vanilla-js/shared/skin" as shared-skin;
 @use "./skin/vanilla-js/native/themes" as native-themes;
 @use "./skin/vanilla-js/native/components/bootstrap-based/paginator" as native-bootstrap-based-paginator;
+@use "./skin/vanilla-js/native/table-bro/checkbox" as native-checkbox;
 @use "./skin/vanilla-js/native/table-bro/filter-drawer" as native-filter-drawer;
 @use "./skin/vanilla-js/native/table-bro/button" as native-button;
 @use "./skin/vanilla-js/native/table-bro/progress-bar" as native-progress-bar;
@@ -31,6 +32,7 @@
 
   /* Table-bro extensions */
   #{$bro-skin} {
+    @include native-checkbox.styles;
     @include native-button.styles;
     @include native-progress-bar.styles;
     @include native-table.styles;

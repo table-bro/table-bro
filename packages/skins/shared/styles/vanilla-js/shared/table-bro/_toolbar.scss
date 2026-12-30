@@ -19,6 +19,15 @@
 
       width: calc($nav-link-padding + 1rem + 0.75rem);
     }
+
+    // The close button of the toolbar of the selection takes the place before the title, as the back button of the search
+    .bro-toolbar-selection-close a {
+      display: block;
+
+      box-sizing: content-box;
+      width: 1rem;
+      padding: 0.75rem 0.75rem 0.75rem $nav-link-padding;
+    }
   }
 
   // The space between the title and the buttons, which keep their width: classes, not a style attribute, which a strict

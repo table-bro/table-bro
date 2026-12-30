@@ -22,6 +22,11 @@ $bro-nav-link-padding: 0.5rem;
     }
   }
 
+  // The close button of the toolbar of the selection has no underline, as the buttons of the search
+  .bro-toolbar-selection-close .bro-nav-link {
+    text-decoration: none;
+  }
+
   .bro-dark-theme &:not(.bro-light-theme),
   &.bro-dark-theme {
     .bro-navbar {

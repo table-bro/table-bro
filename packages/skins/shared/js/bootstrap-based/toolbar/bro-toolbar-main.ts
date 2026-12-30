@@ -8,7 +8,7 @@ export class BroToolbarMainComponent extends BroHTMLElement implements BroView, 
   template(): string {
     this.css = <NonNullable<BroSkinComponents['toolbarMain']['css']>>this.config.components.toolbarMain.css;
 
-    this.toolbarTitle = this.config.toolbarTitle;
+    this.toolbarTitle = this.getAttribute('selection') ?? this.config.toolbarTitle;
 
     const ulClass = this.css.navbarCollapse.ul.className ? `${this.css.navbarCollapse.ul.className} ${this.contentClassName}` : this.contentClassName;
 
@@ -28,6 +28,10 @@ export class BroToolbarMainComponent extends BroHTMLElement implements BroView, 
       <!--/bro-toolbar-->`;
   }
 
+  static get observedAttributes(): string[] {
+    return ['selection', 'title', 'select-all'];
+  }
+
   config!: BroResolvedConfig;
 
   contentClassName: string = 'bro-navbar-nav';
@@ -38,6 +42,10 @@ export class BroToolbarMainComponent extends BroHTMLElement implements BroView, 
   private navContentEl!: HTMLElement;
   /** A move in the DOM connects the element again; it keeps its markup and listeners. */
   private rendered: boolean = false;
+  /** The button Select all of the toolbar of the selection, hidden without its title. */
+  private selectAllEl: HTMLElement | null = null;
+  /** The node of the title: the toolbar of the selection changes its title with the number of the selected rows. */
+  private titleEl: HTMLElement | null = null;
 
   events() {
     this.addEventListener('click', (event: Event) => {
@@ -56,9 +64,7 @@ export class BroToolbarMainComponent extends BroHTMLElement implements BroView, 
       }
     });
 
-    const searchLink = this.navContentEl.children[0];
-
-    searchLink.addEventListener('click', () => {
+    this.navContentEl.querySelector('.bro-toolbar-button-search')?.addEventListener('click', () => {
       this.dispatchEvent(
         new CustomEvent(events.toolbarEvent, {
           bubbles: true,
@@ -88,9 +94,22 @@ export class BroToolbarMainComponent extends BroHTMLElement implements BroView, 
       ...Array.from(wrapper.children)
     );
 
-    // The buttons
+    this.titleEl = <HTMLElement>this.querySelector('.bro-toolbar-title-space')!.nextElementSibling;
+
+    if (this.selection) {
+      const {button, toolbarSelection} = this.config.components;
+      const closeButton = this.dom.createElement(button.selector);
+      const selectAllButton = this.dom.createElement<HTMLElement & BroConfiguredElement>(button.selector);
+
+      toolbarSelection?.beforeRender?.(closeButton, selectAllButton);
+
+      this.renderCloseButton(closeButton);
+      this.renderSelectAll(selectAllButton);
+    }
+
+    // The buttons; the toolbar of the selection has no search
     this.appendToolbarContent(
-      this.renderSearchButton(),
+      ...(this.selection ? [] : [this.renderSearchButton()]),
 
       ...this.renderButtons()
     );
@@ -117,6 +136,14 @@ export class BroToolbarMainComponent extends BroHTMLElement implements BroView, 
     this.render();
   }
 
+  attributeChangedCallback(): void {
+    if (this.titleEl) {
+      this.titleEl.textContent = this.getAttribute('selection') ?? this.getAttribute('title');
+    }
+
+    this.updateSelectAll();
+  }
+
   appendToolbarContent(...nodes: (Node | string)[]): void {
     if (!this.navContentEl) {
       this.navContentEl = <HTMLElement>this.querySelector(`.${this.contentClassName}`);
@@ -124,6 +151,11 @@ export class BroToolbarMainComponent extends BroHTMLElement implements BroView, 
 
     this.navContentEl
       .append(...nodes);
+  }
+
+  /** The toolbar of the selection: with the close button before the title and without the search. */
+  private get selection(): boolean {
+    return this.hasAttribute('selection');
   }
 
   /** The nodes of the toolbar in the document of its element, as of a server DOM in a prerender. */
@@ -154,6 +186,57 @@ export class BroToolbarMainComponent extends BroHTMLElement implements BroView, 
       </li>`);
   }
 
+  /** The close button of the toolbar of the selection takes the place before the title. */
+  private renderCloseButton(closeButton: HTMLElement): void {
+    closeButton.setAttribute('label', this.config.texts.toolbarSelection.close);
+    closeButton.classList.add('bro-toolbar-selection-close');
+    // The action of a vanilla button without an event type is nothing to the application
+    closeButton.addEventListener(events.actionEvent, event => event.stopPropagation());
+
+    closeButton.addEventListener('click', () => {
+      this.dispatchEvent(
+        new CustomEvent(events.toolbarEvent, {
+          bubbles: true,
+          composed: true,
+          detail: events.toolbarSelectionCloseEvent
+        })
+      );
+    });
+
+    this.querySelector('.bro-toolbar-title-space')!.replaceWith(closeButton);
+  }
+
+  /** The button Select all of the toolbar of the selection takes the place after the title. */
+  private renderSelectAll(button: HTMLElement & BroConfiguredElement): void {
+    button.config = this.config;
+    button.setAttribute('button-title', ' ');
+    button.classList.add('bro-toolbar-select-all');
+    button.addEventListener(events.actionEvent, event => event.stopPropagation());
+
+    button.addEventListener('click', () => {
+      this.dispatchEvent(
+        new CustomEvent(events.toolbarEvent, {
+          bubbles: true,
+          composed: true,
+          detail: events.toolbarSelectionAllEvent
+        })
+      );
+    });
+
+    this.titleEl!.after(button);
+    this.selectAllEl = button;
+    this.updateSelectAll();
+  }
+
+  private updateSelectAll(): void {
+    if (this.selectAllEl) {
+      const selectAll = this.getAttribute('select-all');
+
+      this.selectAllEl.hidden = !selectAll;
+      this.selectAllEl.firstElementChild!.textContent = selectAll;
+    }
+  }
+
   private renderSearchButton(): HTMLElement {
     const broButton = this.dom.createElement<BroButton>(this.config.components.button.selector);
 
@@ -166,7 +249,10 @@ export class BroToolbarMainComponent extends BroHTMLElement implements BroView, 
   }
 
   private renderButtons(): HTMLElement[] {
-    return (this.config.components.toolbarMain.buttons ?? []).map((button: BroButton | BroDropdown) => {
+    // The table gives the toolbar of the selection its buttons as JSON: they depend on the selected rows
+    const buttons: (BroButton | BroDropdown)[] = this.selection ? JSON.parse(this.getAttribute('buttons') ?? '[]') : (this.config.components.toolbarMain.buttons ?? []);
+
+    return buttons.map(button => {
       if (button.mode === 'navbar-dropdown') {
         const broDropdown: HTMLElement = this.dom.createElement(<string>this.config.components.dropdown?.selector);
 

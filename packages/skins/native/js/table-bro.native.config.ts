@@ -46,6 +46,14 @@ export const nativeSkinConfig = {
         element.setAttribute('icon-html', '<span class="bro-button-toggle"></span>');
       }
     },
+    checkbox: {
+      selector: 'bro-checkbox',
+      css: {
+        input: {
+          className: 'bro-form-check-input'
+        }
+      }
+    },
     dropdown: {
       selector: 'bro-nv-dropdown'
     },
@@ -161,6 +169,16 @@ export const nativeSkinConfig = {
         clearButton.setAttribute('button-class', 'bro-nav-link');
         clearButton.setAttribute('mode', 'link');
       }
+    },
+    toolbarSelection: {
+      beforeRender: (closeButton: Element, selectAllButton: Element) => {
+        selectAllButton.setAttribute('button-class', 'bro-nav-link');
+        selectAllButton.setAttribute('mode', 'link');
+
+        (<Element & BroButton>closeButton).iconHTML = '&times;';
+        closeButton.setAttribute('button-class', 'bro-nav-link');
+        closeButton.setAttribute('mode', 'link');
+      }
     }
   },
 
@@ -170,7 +188,7 @@ export const nativeSkinConfig = {
     'bro-switch': 'withSwitch'
   },
 
-  // The optional elements, tags and switch, come with withTags() and withSwitch()
+  // The optional elements come with withTags(), withRowSelection() and withSwitch()
   defineElements: (registry: CustomElementRegistry): void => {
     defineSharedElements('@table-bro/native', registry);
 

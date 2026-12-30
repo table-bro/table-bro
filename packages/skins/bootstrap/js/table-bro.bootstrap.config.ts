@@ -52,6 +52,14 @@ export const bootstrapSkinConfig = {
         element.setAttribute('icon-html', '<span class="bro-button-toggle"></span>');
       }
     },
+    checkbox: {
+      selector: 'bro-checkbox',
+      css: {
+        input: {
+          className: 'form-check-input'
+        }
+      }
+    },
     dropdown: {
       selector: 'bro-bs-dropdown',
       css: {
@@ -209,6 +217,18 @@ export const bootstrapSkinConfig = {
         clearButton.setAttribute('button-class', 'nav-link');
         clearButton.setAttribute('mode', 'link');
       }
+    },
+    toolbarSelection: {
+      beforeRender: (closeButton: Element, selectAllButton: Element) => {
+        selectAllButton.setAttribute('button-class', 'btn btn-outline-primary btn-sm');
+
+        (<Element & BroButton>closeButton).iconHTML = `
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-x-lg" viewBox="0 0 16 16">
+                  <path d="M2.146 2.854a.5.5 0 1 1 .708-.708L8 7.293l5.146-5.147a.5.5 0 0 1 .708.708L8.707 8l5.147 5.146a.5.5 0 0 1-.708.708L8 8.707l-5.146 5.147a.5.5 0 0 1-.708-.708L7.293 8z"/>
+                </svg>`;
+        closeButton.setAttribute('button-class', 'nav-link');
+        closeButton.setAttribute('mode', 'link');
+      }
     }
   },
 
@@ -218,7 +238,7 @@ export const bootstrapSkinConfig = {
     'bro-switch': 'withSwitch'
   },
 
-  // The optional elements, tags and switch, come with withTags() and withSwitch()
+  // The optional elements come with withTags(), withRowSelection() and withSwitch()
   defineElements: (registry: CustomElementRegistry): void => {
     defineSharedElements('@table-bro/bootstrap', registry);
 

@@ -66,7 +66,8 @@ second warns about it.
 ## Elements for cells
 
 The elements of the cells are optional: a page carries their code only when it defines them. After the import of the
-skin, `withTags()` defines `bro-nv-tags` and `withSwitch()` defines `bro-switch`:
+skin, `withTags()` defines `bro-nv-tags`, `withSwitch()` defines `bro-switch`, and `withRowSelection()` defines
+`bro-checkbox`, the checkbox of `rowSelection` (since 1.4.0):
 
 ```ts
 import {withSwitch, withTags} from '@table-bro/native';
@@ -75,7 +76,7 @@ withTags();
 withSwitch();
 ```
 
-Or define an element itself: `customElements.define('bro-nv-tags', BroNativeTagsComponent)`. The UMD build carries the code of both
+Or define an element itself: `customElements.define('bro-nv-tags', BroNativeTagsComponent)`. The UMD build carries the code of all of them
 and has the same functions on its global, as `TableBroNative.withTags()`. A table that uses an element that is not defined
 names its function in the console.
 
