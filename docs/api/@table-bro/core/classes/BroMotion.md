@@ -181,6 +181,8 @@ Lets the time of the animations go on from where pause() stopped it.
 > **step**(`ms?`): `void`
 
 Pauses, moves the time of the animations by the given ms and draws one frame: a look at the animations frame by frame.
+A run that has drawn no frame yet starts one step before the step that draws it first, so the frames of the steps
+do not depend on the frame period of the display.
 
 #### Parameters
 

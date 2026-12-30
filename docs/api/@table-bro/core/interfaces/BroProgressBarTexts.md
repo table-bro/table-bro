@@ -1,7 +1,7 @@
 # Interface: BroProgressBarTexts
 
-The texts of the progress bar of the vanilla skins bs and nv, components.progressBar of a skin: the group progressBar
-of the texts of a config.
+The texts of the progress bar of the skins mui, suid, m3-svelte, vuetify, bs and nv, components.progressBar of a skin:
+the group progressBar of the texts of a config.
 
 ## Since
 

@@ -100,7 +100,7 @@ The name of the last page button.
 
 > **loadingProgress**: `string`
 
-The name of the progress bar of the vanilla skins, bs and nv.
+The name of the progress bar of the skins mui, suid, m3-svelte, vuetify, bs and nv.
 
 ***
 
