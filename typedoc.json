@@ -11,6 +11,7 @@
     "excludeProtected": true,
     "excludeInternal": true,
     "excludeExternals": true,
+    "excludeTags": ["@phase"],
     "readme": "none",
     "groupOrder": [
       "Element",
