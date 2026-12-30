@@ -111,14 +111,21 @@ export class BroBodyController {
     view.details?.settle();
     this.removeEmptyRows(model.slots.list.length);
 
-    // The rows are new, from replaceRows: the body measures the widths of its columns again
-    if (remeasure && config.autoColumnWidth !== false) {
-      view.tbodyAux.replaceMeasureRow(rows);
-      this.columnsCtrl.measureBody(frame);
-    }
-
     // The slots of the kept keys stay with their open details, the rows of the gone keys leave, and new keys get new rows
     const diff = model.slots.diff(rows);
+
+    // The rows are new, from replaceRows: the body measures the widths of its columns again. Rows that only left the table
+    // or only came to it, as by a deletion and its undo, leave the columns as wide as they are
+    if (remeasure && config.autoColumnWidth !== false) {
+      const kept = model.slots.list.length - diff.removed.length;
+
+      view.tbodyAux.replaceMeasureRow(rows);
+
+      const onlyLeft = diff.removed.length > 0 && kept === rows.length;
+      const onlyCame = !diff.removed.length && kept > 0 && kept < rows.length;
+
+      this.columnsCtrl.measureBody(frame, onlyLeft || onlyCame);
+    }
 
     view.bodyContainer.removeRows(diff.removed);
     view.bodyContainer.renderRows(frame, rows.length, model.slots.apply(diff));

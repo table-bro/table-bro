@@ -1,8 +1,8 @@
-import {distributeColumnWidths} from '../model/columns';
-import {BroFrame}               from '../shared/frame';
-import type {BroContext}        from '../types/context';
-import type {BroCol}            from '../types/table-bro';
-import {BroTheadAux}            from '../view/dom/table-container/table-body-container/scrolling-container/table-aux/thead/thead-aux.view';
+import {distributeColumnWidths, widestColumns} from '../model/columns';
+import {BroFrame}                              from '../shared/frame';
+import type {BroContext}                       from '../types/context';
+import type {BroCol}                           from '../types/table-bro';
+import {BroTheadAux}                           from '../view/dom/table-container/table-body-container/scrolling-container/table-aux/thead/thead-aux.view';
 
 /**
  * The widths of the columns: the measurement of the header and of the body in the aux table, and the layout of the
@@ -75,9 +75,12 @@ export class BroColumnsController {
   /**
    * The aux row with the longest values is measured with the cells of the rows, in one layout. Its widths come
    * first among the dependent writes, before the cells compare their values with them; then the row goes away.
+   * @param frame - the frame of the update
+   * @param keepWidths - the columns become no narrower than their last measurement: a deleted row with the longest value
+   * does not move the columns under the pointer of the user
    * @phase render
    */
-  measureBody(frame: BroFrame): void {
+  measureBody(frame: BroFrame, keepWidths?: boolean): void {
     const {host, model, view} = this.ctx;
 
     let tableBroWidth: number | undefined;
@@ -94,7 +97,7 @@ export class BroColumnsController {
       const measured = view.tableAux.measureColumns(<HTMLElement>view.tbodyAux.measureEl, host);
 
       if (measured) {
-        model.tbodyCols = measured.columns;
+        model.tbodyCols = (keepWidths && model.tbodyCols) ? widestColumns(measured.columns, model.tbodyCols) : measured.columns;
         tableBroWidth = measured.width;
       }
     });

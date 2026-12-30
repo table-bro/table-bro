@@ -259,6 +259,15 @@ function shareWidths(limits: {min: number; max: number}[], room: number): number
 }
 
 /**
+ * The measurements of the columns of the body, none of them narrower than the previous one.
+ * @param columns - the new measurements
+ * @param previous - the previous measurements of the same columns
+ */
+export function widestColumns(columns: BroColumnMeasure[], previous: BroColumnMeasure[]): BroColumnMeasure[] {
+  return columns.map((column, i) => previous[i].clientWidth > column.clientWidth ? {...previous[i], paddings: column.paddings} : column);
+}
+
+/**
  * The row of the longest values: the longest value of each field of the rows, so the widths of the columns fit the
  * widest content. The longest value is not always the widest one: the aux table adds the difference for the plain
  * values (BroTableAux.widerValue). The row counter shows the widest number of its digits.
