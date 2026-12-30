@@ -28,6 +28,14 @@
   --bro-state-icon-duration: #{$bro-state-icon-duration};
   --bro-state-message-duration: #{$bro-state-message-duration};
 
+  // For the CSS of the skins only: the share of the primary color in the background of a selected row (_skin-colors.scss)
+  --bro-selected-row-tint: #{$bro-selected-row-tint};
+
+  .bro-dark-theme &:not(.bro-light-theme),
+  &.bro-dark-theme {
+    --bro-selected-row-tint: #{$bro-selected-row-tint-dark};
+  }
+
   // The factor of every animation of the table; without motion each one draws its end at once
   --bro-duration-scale: 1;
 

@@ -50,6 +50,42 @@ The tag of the button element.
 
 ***
 
+### checkbox?
+
+> `optional` **checkbox?**: `object`
+
+The checkbox element of the skin, BroCheckbox, for the selection of rows.
+
+#### css?
+
+> `optional` **css?**: `object`
+
+The classes of the checkbox of a vanilla skin.
+
+##### css.input
+
+> **input**: `object`
+
+The checkbox.
+
+##### css.input.className
+
+> **className**: `string`
+
+The class of the checkbox.
+
+#### selector
+
+> **selector**: `string`
+
+The tag of the checkbox element.
+
+#### Since
+
+1.4.0
+
+***
+
 ### dropdown?
 
 > `optional` **dropdown?**: `object`
@@ -607,3 +643,47 @@ the clear button element
 ##### Returns
 
 `void`
+
+***
+
+### toolbarSelection?
+
+> `optional` **toolbarSelection?**: `object`
+
+The toolbar of the selection, in the main toolbar element of the skin while rows are selected.
+
+#### beforeRender?
+
+> `optional` **beforeRender?**: (`closeButton`, `selectAllButton`) => `void`
+
+Sets the attributes of the buttons of a vanilla skin before they render.
+
+##### Parameters
+
+###### closeButton
+
+`Element`
+
+the close button element
+
+###### selectAllButton
+
+`Element`
+
+the button that selects the rows of all the pages
+
+##### Returns
+
+`void`
+
+#### buttons?
+
+> `optional` **buttons?**: ([`BroButton`](BroButton.md) \| [`BroDropdown`](BroDropdown.md))[] \| ((`rows`) => ([`BroButton`](BroButton.md) \| [`BroDropdown`](BroDropdown.md))[])
+
+The buttons and lists of the application for the selected rows, as the ones of toolbarMain.buttons: a list, or
+a function of the selected rows, as (rows: Order[]) =\> ... for a button of one row alone. The action of a button
+has the rows in its data.
+
+#### Since
+
+1.4.0

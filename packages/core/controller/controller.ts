@@ -1,16 +1,17 @@
-import {columnsWidthEvent, detailsToggleEvent, errorEvent, filtersFilterEvent, filtersServerLoadedEvent, filtersSortEvent, paginatorPageEvent, themeChangeEvent} from '../shared/events';
-import {BroFrame, type BroUpdate}                                                                                                                                from '../shared/frame';
-import {dispatchAction}                                                                                                                                          from '../shared/interaction';
-import {createIslandTable, getIslandDetails}                                                                                                                     from '../shared/island';
-import type {BroFilters, BroQuery}                                                                                                                               from '../shared/query';
-import type {BroContext, BroControllerContext}                                                                                                                   from '../types/context';
-import type {BroPageChange}                                                                                                                                      from '../types/pagination';
-import type {BroActionDataMap, BroAppendRowsOptions, BroColSort, BroErrorDetail, BroEventDetail, BroReplaceRowsOptions, BroRow, BroTableAction, BroTableState}   from '../types/table-bro';
-import {BroBodyController}                                                                                                                                       from './body.controller';
-import {BroColumnsController}                                                                                                                                    from './columns.controller';
-import {BroDetailsController}                                                                                                                                    from './details.controller';
-import {BroHostWidthController}                                                                                                                                  from './host-width.controller';
-import {acceptNoRows, acceptRows, appendRows, type BroDataState, filterRows, getAppendRange, requestLoad, setPage, sortRows, startRefresh}                       from './state';
+import {columnsWidthEvent, detailsToggleEvent, errorEvent, filtersFilterEvent, filtersServerLoadedEvent, filtersSortEvent, paginatorPageEvent, selectionToggleEvent, themeChangeEvent, toolbarSelectionAllEvent, toolbarSelectionCloseEvent} from '../shared/events';
+import {BroFrame, type BroUpdate}                                                                                                                                                                                                            from '../shared/frame';
+import {dispatchAction}                                                                                                                                                                                                                      from '../shared/interaction';
+import {createIslandTable, getIslandDetails}                                                                                                                                                                                                 from '../shared/island';
+import type {BroFilters, BroQuery}                                                                                                                                                                                                           from '../shared/query';
+import {type BroRowSelection, getRowSelection}                                                                                                                                                                                               from '../shared/row-features';
+import type {BroContext, BroControllerContext}                                                                                                                                                                                               from '../types/context';
+import type {BroPageChange}                                                                                                                                                                                                                  from '../types/pagination';
+import type {BroActionDataMap, BroAppendRowsOptions, BroColSort, BroErrorDetail, BroEventDetail, BroReplaceRowsOptions, BroRow, BroTableAction, BroTableState}                                                                               from '../types/table-bro';
+import {BroBodyController}                                                                                                                                                                                                                   from './body.controller';
+import {BroColumnsController}                                                                                                                                                                                                                from './columns.controller';
+import {BroDetailsController}                                                                                                                                                                                                                from './details.controller';
+import {BroHostWidthController}                                                                                                                                                                                                              from './host-width.controller';
+import {acceptNoRows, acceptRows, appendRows, type BroDataState, filterRows, getAppendRange, requestLoad, setPage, sortRows, startRefresh}                                                                                                   from './state';
 
 export class BroController {
   readonly ctx: BroContext;
@@ -26,6 +27,8 @@ export class BroController {
   private readonly detailsCtrl: BroDetailsController;
   /** The columns that follow the width of the host. */
   private readonly hostWidthCtrl: BroHostWidthController;
+  /** The selection of the rows, of a table with rowSelection. */
+  private readonly selectionCtrl: BroRowSelection | null;
   /** The table has rowDetailsIsland, and no Island Details module is connected: it shows the fail state and takes no rows. */
   private readonly islandMissing: boolean = false;
   /** The inputs of the actions of the table, by the name of the action: each gets the data of its action and its sender. */
@@ -35,7 +38,10 @@ export class BroController {
     [columnsWidthEvent]: width => this.hostWidthCtrl.onDeclaredWidth(width),
     [filtersFilterEvent]: change => this.ctx.config.server ? this.onServerFilter(change) : this.onFilterRows(change),
     [filtersSortEvent]: change => this.ctx.config.server ? this.onServerSort(change) : this.onSortRows(change),
-    [paginatorPageEvent]: change => this.onPage(change)
+    [paginatorPageEvent]: change => this.onPage(change),
+    [selectionToggleEvent]: (_, target) => this.selectionCtrl?.onToggle(target),
+    [toolbarSelectionAllEvent]: () => this.selectionCtrl?.onSelectAll(),
+    [toolbarSelectionCloseEvent]: () => this.selectionCtrl?.onSelectRows([])
   };
 
   constructor(ctx: BroControllerContext) {
@@ -45,6 +51,11 @@ export class BroController {
     this.bodyCtrl = new BroBodyController(ctx, this.columnsCtrl);
     this.detailsCtrl = new BroDetailsController(ctx, (reason, update) => this.update(reason, update), this.bodyCtrl);
     this.hostWidthCtrl = new BroHostWidthController(ctx, (reason, update) => this.update(reason, update), this.columnsCtrl, this.bodyCtrl);
+
+    // The prerender has no rows to select
+    const RowSelection = (ctx.config.rowSelection && !ctx.config.prerender) ? getRowSelection() : null;
+
+    this.selectionCtrl = RowSelection && new RowSelection(ctx, (reason, update) => this.update(reason, update), this.bodyCtrl);
 
     // Island Details extends the layout of the body; the prerender shows the loading state with the window shadow of the core
     if (ctx.config.rowDetailsIsland && !ctx.config.prerender) {
@@ -248,6 +259,16 @@ export class BroController {
         this.bodyCtrl.renderStatus();
       }
     });
+  }
+
+  /**
+   * The body of the public selectRows. A table without rowSelection has no selection.
+   * @phase input
+   */
+  onSelectRows(rows: BroRow[]): void {
+    this.debug('onSelectRows', rows);
+
+    this.selectionCtrl?.onSelectRows(rows);
   }
 
   /**
@@ -456,6 +477,9 @@ export class BroController {
 
     try {
       render?.(frame);
+      // The rows, the page or the selection may have changed: the checkboxes and the toolbar follow them
+      this.selectionCtrl?.renderSelection();
+
       frame.flush();
     } catch (error) {
       failed(error);
@@ -464,6 +488,7 @@ export class BroController {
     }
 
     events?.();
+    this.selectionCtrl?.dispatchChange();
 
     if (this.ctx.config.debug) {
       const phases = [

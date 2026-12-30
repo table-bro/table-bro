@@ -1,4 +1,4 @@
-import type {BroCol, BroConfig, BroCoreTexts, BroResolvedConfig, BroSkinConfig, BroTextGroupName, BroTextGroupTexts, BroTexts, BroTextsConfig} from '../types/table-bro';
+import type {BroCol, BroConfig, BroCoreTexts, BroResolvedConfig, BroResolvedTexts, BroSkinConfig, BroTextGroupName, BroTextGroupTexts, BroTexts, BroTextsConfig} from '../types/table-bro';
 
 /**
  * The instance config: a copy of the skin config, the defaults, then a copy of the user config on top.
@@ -58,7 +58,7 @@ const coreFields: Record<keyof BroCoreTexts, keyof BroTexts> = {
   rowDetailsLoadingMessage: 'detailsLoading'
 };
 
-/** The numbers of the range of the paginator, as 1,234. */
+/** The numbers of the range of the paginator and of the toolbar of the selection, as 1,234. */
 const rangeNumber = new Intl.NumberFormat('en-US');
 
 /**
@@ -68,8 +68,8 @@ const rangeNumber = new Intl.NumberFormat('en-US');
  * @param texts - the texts of a config, by their groups or flat
  * @group Configuration
  */
-export function resolveTexts(texts?: BroTextsConfig): BroTexts {
-  const {rowCounterTitle, rowCounterLabel, rowDetailsLoadingMessage, filterDrawer, paginator, progressBar, state, toolbarMain, toolbarSearch, ...flat} = texts ?? {};
+export function resolveTexts(texts?: BroTextsConfig): BroResolvedTexts {
+  const {rowCounterTitle, rowCounterLabel, rowDetailsLoadingMessage, checkbox, filterDrawer, paginator, progressBar, state, toolbarMain, toolbarSearch, toolbarSelection, ...flat} = texts ?? {};
   // The flat fields that are set, and the messages of the group state over the flat ones, each by its state
   const resolved: Record<string, unknown> = {...defined(flat), states: {...defined(flat.states), ...defined(state)}};
 
@@ -141,7 +141,20 @@ export function resolveTexts(texts?: BroTextsConfig): BroTexts {
 
     // Skin tags texts
     noItems: 'No data',
-    ...resolved
+    ...resolved,
+
+    // The texts since 1.4.0 stay in their groups
+    checkbox: {
+      allLabel: 'Select all rows on the page',
+      rowLabel: () => 'Select row',
+      ...defined(checkbox)
+    },
+    toolbarSelection: {
+      title: (count: number) => `${rangeNumber.format(count)} selected`,
+      close: 'Clear selection',
+      all: (total: number) => `Select all ${rangeNumber.format(total)}`,
+      ...defined(toolbarSelection)
+    }
   };
 }
 

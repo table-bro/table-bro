@@ -24,5 +24,7 @@ export const enum selectors {
   // Names the application sees keep their names in production
   rowNumberAttribute = 'data-row-number',
   /** The row counter column of the table: its name, its sort key and the field of a row, formerly `tableColRowCounter`. */
-  rowCounter = 'bro-row-counter'
+  rowCounter = 'bro-row-counter',
+  /** The column of the checkboxes of the rows: its name. */
+  rowSelection = 'bro-row-selection'
 }

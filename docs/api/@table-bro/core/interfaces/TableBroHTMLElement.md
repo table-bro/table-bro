@@ -345,6 +345,38 @@ in the server mode the number of the rows of the query and the state of an empty
 
 ***
 
+### selectRows()
+
+> **selectRows**\<`T`\>(`rows`): `void`
+
+Selects rows of a table with rowSelection in place of its selection; the table finds them by their ids, else by their
+objects. A row that the server mode has not loaded is left out. An empty array clears the selection, as after an action
+that keeps the rows in the table.
+
+#### Type Parameters
+
+##### T
+
+`T` *extends* `object`
+
+#### Parameters
+
+##### rows
+
+`T`[]
+
+the rows of the application to select
+
+#### Returns
+
+`void`
+
+#### Since
+
+1.4.0
+
+***
+
 ### setState()
 
 > **setState**(`state`): `void`

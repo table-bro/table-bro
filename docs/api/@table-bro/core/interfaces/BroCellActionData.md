@@ -2,6 +2,10 @@
 
 The data of an action of a custom cell: the column and the row of the cell.
 
+## Extended by
+
+- [`BroRowsActionData`](BroRowsActionData.md)
+
 ## Type Parameters
 
 ### T

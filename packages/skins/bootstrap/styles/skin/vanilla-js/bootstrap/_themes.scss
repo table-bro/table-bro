@@ -13,7 +13,8 @@
       $body-bg,
       $border-color,
       $body-color,
-      $body-secondary-color
+      $body-secondary-color,
+      var(--bs-primary)
   );
 }
 
@@ -29,7 +30,8 @@
         $body-tertiary-bg-dark,
         $border-color-dark,
         $body-color-dark,
-        $body-secondary-color-dark
+        $body-secondary-color-dark,
+        var(--bs-primary),
     );
   }
 }

@@ -23,6 +23,14 @@ $bro-corner-radius: null !default;
 $bro-toolbar-height: null !default;
 $bro-paginator-height: null !default;
 
+// The button Select all of the toolbar of the selection in the skins of Material: the extra small button of Material 3 in
+// its square shape, which is the shape of the corners of the table too
+$bro-toolbar-select-all-margin: 1rem !default;
+$bro-toolbar-select-all-height: 2rem !default;
+$bro-toolbar-select-all-padding: .75rem !default;
+$bro-toolbar-select-all-radius: .75rem !default;
+$bro-toolbar-select-all-icon-size: 1.125rem !default;
+
 // The narrowest table, as wide as its paginator in one line, and the filter drawer lies over a table that would be narrower
 // next to it. The range of the paginator writes the number of rows, so 1000 rows, as 996 – 1,000 of 1,000 on their
 // last page, need a wider table than fewer rows: the skins take this width, and a page with fewer rows may set a smaller one
@@ -44,6 +52,11 @@ $bro-scrim-color: null !default;
 // Progress
 $bro-global-progress: null !default;
 $bro-details-progress: null !default;
+
+// The share of the primary color in the background of a selected row, in the light and the dark theme: with the theme of
+// Angular Material they give the colors of the design, #f8f0ff and #35303a
+$bro-selected-row-tint: 5.7% !default;
+$bro-selected-row-tint-dark: 11% !default;
 
 // How much the body fades during a refresh, from 0 to 1, in the light and the dark theme
 $bro-refresh-overlay-opacity: null !default;

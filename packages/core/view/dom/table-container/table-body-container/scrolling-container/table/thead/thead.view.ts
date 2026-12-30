@@ -1,10 +1,13 @@
-import {classAttr}               from '../../../../../../../shared/html';
-import type {BroContext}         from '../../../../../../../types/context';
-import type {BroCol, BroColSort} from '../../../../../../../types/table-bro';
-import type {BroView}            from '../../../../../../../types/view';
-import {BroProgressTheadTr}      from '../../../../../../features/state/progress/tr/tr.view';
-import {easeInOutSine}           from '../../../../../../shared/animation';
-import {BroTheadTr}              from './tr/tr.view';
+import {classAttr}                                     from '../../../../../../../shared/html';
+import {focusableSelector}                             from '../../../../../../../shared/interaction';
+import {selectors}                                     from '../../../../../../../table-bro-selectors';
+import type {BroContext}                               from '../../../../../../../types/context';
+import type {BroCol, BroColSort}                       from '../../../../../../../types/table-bro';
+import type {BroView}                                  from '../../../../../../../types/view';
+import {type BroCheckboxState, writeSelectionCheckbox} from '../../../../../../features/selection/selection-checkbox.view';
+import {BroProgressTheadTr}                            from '../../../../../../features/state/progress/tr/tr.view';
+import {easeInOutSine}                                 from '../../../../../../shared/animation';
+import {BroTheadTr}                                    from './tr/tr.view';
 
 export class BroThead implements BroView {
   template(): string {
@@ -49,6 +52,20 @@ export class BroThead implements BroView {
     });
   }
 
+  /** The checkbox of the header shows the selection of the rows of the page. */
+  renderSelection(state: BroCheckboxState): void {
+    const checkbox = this.selectionCheckbox();
+
+    if (checkbox) {
+      writeSelectionCheckbox(checkbox, state);
+    }
+  }
+
+  /** Moves the focus to the checkbox of the header, as from a toolbar of the selection that goes. */
+  focusSelection(): void {
+    this.selectionCheckbox()?.querySelector<HTMLElement>(focusableSelector)?.focus({preventScroll: true});
+  }
+
   /** The row of the titles shows once the body has rows. */
   showRow(): void {
     (<HTMLElement>this.el.firstElementChild).style.visibility = 'visible';
@@ -87,6 +104,11 @@ export class BroThead implements BroView {
 
   unrenderProgressTr() {
     this.progressTrEl?.remove();
+  }
+
+  /** The checkbox of the header row, once the row is rendered. */
+  private selectionCheckbox(): HTMLElement | null | undefined {
+    return <HTMLElement | null | undefined>this.ctx.columns.find(({col}) => col.name === selectors.rowSelection)?.headerCell?.firstElementChild;
   }
 
   private renderProgressTr(): void {

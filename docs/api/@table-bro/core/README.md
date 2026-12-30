@@ -12,6 +12,7 @@
 
 ## Configuration
 
+- [BroCheckboxTexts](interfaces/BroCheckboxTexts.md)
 - [BroConfig](interfaces/BroConfig.md)
 - [BroConfigCSS](interfaces/BroConfigCSS.md)
 - [BroCoreTexts](interfaces/BroCoreTexts.md)
@@ -20,11 +21,13 @@
 - [BroPaginatorTexts](interfaces/BroPaginatorTexts.md)
 - [BroProgressBarTexts](interfaces/BroProgressBarTexts.md)
 - [BroResolvedConfig](interfaces/BroResolvedConfig.md)
+- [BroResolvedTexts](interfaces/BroResolvedTexts.md)
 - [BroStates](interfaces/BroStates.md)
 - [BroTextGroupTexts](interfaces/BroTextGroupTexts.md)
 - [BroTexts](interfaces/BroTexts.md)
 - [BroToolbarMainTexts](interfaces/BroToolbarMainTexts.md)
 - [BroToolbarSearchTexts](interfaces/BroToolbarSearchTexts.md)
+- [BroToolbarSelectionTexts](interfaces/BroToolbarSelectionTexts.md)
 - [BroDeepPartial](type-aliases/BroDeepPartial.md)
 - [BroFiltersTransform](type-aliases/BroFiltersTransform.md)
 - [BroStateTexts](type-aliases/BroStateTexts.md)
@@ -65,6 +68,7 @@
 - [BroActionDataMap](interfaces/BroActionDataMap.md)
 - [BroCellActionData](interfaces/BroCellActionData.md)
 - [BroErrorDetail](interfaces/BroErrorDetail.md)
+- [BroRowsActionData](interfaces/BroRowsActionData.md)
 - [BroActionDetail](type-aliases/BroActionDetail.md)
 - [BroErrorCode](type-aliases/BroErrorCode.md)
 - [BroTableAction](type-aliases/BroTableAction.md)
@@ -73,6 +77,7 @@
 ## Skins
 
 - [BroButton](interfaces/BroButton.md)
+- [BroCheckbox](interfaces/BroCheckbox.md)
 - [BroDropdown](interfaces/BroDropdown.md)
 - [BroPaginatorElement](interfaces/BroPaginatorElement.md)
 - [BroPaginatorPageEvent](interfaces/BroPaginatorPageEvent.md)
@@ -83,6 +88,7 @@
 - [BroTextEllipsis](interfaces/BroTextEllipsis.md)
 - [BroToolbarElement](interfaces/BroToolbarElement.md)
 - [BroToolbarMain](interfaces/BroToolbarMain.md)
+- [BroToolbarSelectionAttributes](interfaces/BroToolbarSelectionAttributes.md)
 - [BroDropdownOption](type-aliases/BroDropdownOption.md)
 - [BroProgressMode](type-aliases/BroProgressMode.md)
 - [BroSkin](type-aliases/BroSkin.md)
@@ -102,6 +108,7 @@
 - [isPrerendered](functions/isPrerendered.md)
 - [prerenderTableBro](functions/prerenderTableBro.md)
 - [useIslandDetails](functions/useIslandDetails.md)
+- [useRowSelection](functions/useRowSelection.md)
 
 ## Filter drawer
 

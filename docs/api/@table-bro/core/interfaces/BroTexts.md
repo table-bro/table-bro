@@ -4,6 +4,10 @@ The texts of the table: its words and the names of its controls, English by defa
 gives them by the part of the table, BroTextsConfig. The skin mat takes the texts of its paginator from
 MatPaginatorIntl of Angular Material, as its applications do.
 
+## Extended by
+
+- [`BroResolvedTexts`](BroResolvedTexts.md)
+
 ## Properties
 
 ### back

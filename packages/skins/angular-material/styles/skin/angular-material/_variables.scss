@@ -25,6 +25,7 @@ $mat-bg: var(--mat-table-background-color, var(--mat-sys-surface)) !default;
 $mat-border-color: var(--mat-table-row-item-outline-color, var(--mat-sys-outline)) !default;
 $mat-text-color: var(--mat-table-row-item-label-text-color, var(--mat-sys-on-surface)) !default;
 $mat-text-secondary-color: var(--mat-sys-on-surface-variant) !default;
+$mat-primary-color: var(--mat-sys-primary) !default;
 
 
 // The values of the Angular Material skin for the variables every skin has (skin/shared/_variables.scss)

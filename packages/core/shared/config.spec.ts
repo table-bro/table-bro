@@ -58,6 +58,8 @@ describe('resolveTexts', () => {
       rowCounterTitle: 'Num.',
       rowCounterLabel: 'Line number',
       rowDetailsLoadingMessage: 'Fetching details',
+      checkbox: {rowLabel: (row: {name: string}) => `Pick ${row.name}`, allLabel: 'Pick the page'},
+      toolbarSelection: {title: count => `${count} picked`, close: 'Drop the selection'},
       toolbarMain: {search: 'Find', searchRole: () => 'in the table', buttonRole: 'action', menuRole: 'dropdown', menuItemRole: 'dropdown item'},
       toolbarSearch: {field: 'Find in table', back: 'Return', clear: 'Erase'},
       filterDrawer: {title: 'Refine', close: 'Dismiss'},
@@ -75,6 +77,10 @@ describe('resolveTexts', () => {
     expect([texts.search, texts.searchRole('Orders'), texts.buttonRole, texts.menuRole, texts.menuItemRole]).toEqual(['Find', 'in the table', 'action', 'dropdown', 'dropdown item']);
     expect([texts.searchField, texts.back, texts.clear]).toEqual(['Find in table', 'Return', 'Erase']);
     expect([texts.filters, texts.close]).toEqual(['Refine', 'Dismiss']);
+    expect([texts.checkbox.rowLabel({name: 'Ivan'}), texts.checkbox.allLabel]).toEqual(['Pick Ivan', 'Pick the page']);
+    // A field that the config does not give keeps the English text, and the resolved texts resolve to themselves
+    expect([texts.toolbarSelection.title(2), texts.toolbarSelection.close, texts.toolbarSelection.all(430)]).toEqual(['2 picked', 'Drop the selection', 'Select all 430']);
+    expect(resolveTexts(texts)).toEqual(texts);
     expect([texts.pagination, texts.pageNavigation, texts.itemsPerPage]).toEqual(['Pages', 'Page links', 'Rows per page:']);
     expect([texts.firstPage, texts.previousPage, texts.nextPage, texts.lastPage]).toEqual(['Go to first page', 'Go to previous page', 'Go to next page', 'Go to last page']);
     expect([texts.first, texts.previous, texts.next, texts.last, texts.rangeLabel]).toEqual(['Start', 'Return', 'Forward', 'End', range]);
@@ -157,10 +163,11 @@ describe('resolveTexts', () => {
     // @ts-expect-error: no group cells
     const group: BroConfig = {skin: 'nv', texts: {cells: {noItems: 'x'}}};
 
-    // A config still has every flat field of BroTexts
+    // A config still has every flat field of BroTexts of 1.1.0; a later text comes in its group or as a text of the core only
+    type FlatFields = keyof BroTexts;
     type ConfigFields = Exclude<keyof BroTextsConfig, BroTextGroupName | keyof BroCoreTexts>;
 
-    const configFields: [ConfigFields, keyof BroTexts] extends [keyof BroTexts, ConfigFields] ? true : never = true;
+    const configFields: [ConfigFields, FlatFields] extends [FlatFields, ConfigFields] ? true : never = true;
 
     expect(configFields).toBe(true);
     expect(resolve(back).rowCounter).toBe('#');

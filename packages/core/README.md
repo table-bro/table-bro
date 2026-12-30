@@ -132,6 +132,7 @@ Each package holds its own CSS. A page links the CSS of the core and of its skin
 | `configure({cols, rows, conf})` | Creates the table. New columns or a new config need a new table. Without `rows` the table shows its loading state |
 | `replaceRows(rows, options?)` | Replaces the rows; `[]` shows the empty state. In the server mode `options` carry `total` and `emptyState` |
 | `appendRows(rows, {total})` | Adds the rows of the next page in the server mode; the local mode shows the added rows through its filters and sort |
+| `selectRows(rows)` | Selects the rows in place of the selection of a table with `rowSelection`; `[]` clears it. Since 1.4.0 |
 | `setState(state)` | `'loading'` without rows, `'refreshing'` over the rows, `'fail'`, or `'idle'`, which ends a refresh |
 | `theme` | `'light'`, `'dark'` or `'auto'` for this table; reflects the `theme` attribute |
 
@@ -277,6 +278,69 @@ const detailsColumn = {
 With `config.rowDetailsServer: true` the element gets the attribute `server` and reports its loading with the event
 `bro-details-server-loaded`, the loaded part in `detail`, 1 at the end. A failed loading is the event
 `bro-details-server-failed`: the row ends its loading closed, and its next opening loads the details again.
+
+## Row selection
+
+Since 1.4.0 `rowSelection: true` gives the table a column of checkboxes. The selection is an optional feature of the skin:
+`withRowSelection()`, as `withTags()` and `withSwitch()`. While rows are selected, the toolbar shows a close button, the
+number of the selected rows and the buttons of `components.toolbarSelection`, in place of its title and its own buttons:
+
+```ts
+import {withRowSelection} from '@table-bro/native';
+
+withRowSelection();
+
+table.addEventListener('bro-action', event => {
+  const {action, data} = event.detail;
+
+  if (action === 'orders-delete' && data) {
+    remove(data.rows);
+    table.replaceRows(orders);
+  }
+});
+
+table.configure({
+  cols,
+  rows: orders,
+  conf: {
+    skin: 'nv',
+    rowSelection: true,
+    components: {
+      toolbarSelection: {
+        buttons: [
+          {buttonTitle: 'Share', eventType: 'orders-share'},
+          {buttonTitle: 'Delete', eventType: 'orders-delete'}
+        ]
+      }
+    }
+  }
+});
+```
+
+- The buttons have the type of `toolbarMain.buttons`, with the lists of the mode `navbar-dropdown` for the actions that
+  have no room. A function of the selected rows gives other buttons for other rows:
+  `buttons: rows => rows.length === 1 ? [edit, remove] : [remove]`.
+- The action of a button has the selected rows of the application in `detail.data.rows`. The selection stays after it:
+  the rows that `replaceRows()` no longer has leave the selection, and `selectRows([])` clears it.
+- `bro-selection-change` tells each change of the selection, with all the selected rows in `detail.data.rows`.
+- The checkbox of the header selects the rows of the current page. The selection stays through a sort, a search and a
+  page. The table knows a row by its `id`, else by its object, so the server mode needs the `id`.
+- In the server mode the selection also stays through a loading and a failure, and the answer to a sort, a search or
+  a page keeps the selected rows that it does not have. A `replaceRows()` of the application itself, as a refresh by
+  a timer, replaces the loaded rows: a refresh of all the loaded rows keeps their selection.
+- Give the table only the answer to its last query, as the example of the server mode does. A late answer to an older
+  query ends the load, and the next answer then replaces the rows as a refresh, without the selected rows of other pages.
+- A new `configure()` and a return of the element to the page start without the selection, as without the sort and the
+  filters, and `bro-selection-change` tells it with empty `rows`.
+- While rows are selected, the toolbar offers Select all 430 on every page: it adds
+  the rows of all the pages that the search and the filters leave. In the server mode it counts and
+  selects the loaded rows, as `selectRows()` finds only them.
+- Rows that only leave the table, as by a deletion, and rows that only come back to it keep the widths of the columns: a
+  column becomes wider for a longer value, never narrower.
+- The close button and Escape in a checkbox clear the selection.
+- `texts.checkbox.rowLabel` names the checkbox of a row for screen readers, as `(row: Order) => `Select order ${row.id}``,
+  `texts.checkbox.allLabel` the one of the header, and the group `texts.toolbarSelection` holds the `title` by the
+  number of the rows, the name of the button `close` and the button `all` by the number of all the rows.
 
 ## The server mode
 

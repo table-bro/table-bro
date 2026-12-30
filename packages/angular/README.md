@@ -185,7 +185,18 @@ export class OrdersComponent {
 | Output | Meaning |
 | --- | --- |
 | `query` | The load intent of the server mode as a `BroQuery`: page, page size, filters and sort. One gesture gives one query. |
-| `action` | Every other action of the `bro-action` event: custom cells, toolbar, paginator. |
+| `action` | Every other action of the `bro-action` event: custom cells, toolbar, paginator, the selection of the rows. |
+
+## Methods
+
+Since 1.4.0 the component, as `viewChild.required(TableBroNg)` gives it, has a method of the `<table-bro>` element:
+
+| Method | Meaning |
+| --- | --- |
+| `selectRows(rows)` | Selects rows in place of the selection of a table with `rowSelection`, `[]` clears it. |
+
+A new `cols` or `conf` creates a new table without the selection of the previous one, and `action` tells it by
+`bro-selection-change` with empty `rows`.
 
 ## Contracts
 

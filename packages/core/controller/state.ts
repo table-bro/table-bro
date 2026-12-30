@@ -1,4 +1,5 @@
 import {BroPagination}                                                      from '../model/pagination';
+import {repeatedIds, rowKeys}                                               from '../model/row-keys';
 import {appObject, copyAppObject}                                           from '../shared/app-objects';
 import type {BroFilters}                                                    from '../shared/query';
 import {selectors}                                                          from '../table-bro-selectors';
@@ -31,6 +32,11 @@ export interface BroDataState {
   status: BroTableStatus;
   /** The page and the page size of the last load intent of the server mode: its answer, replaceRows() or appendRows(), takes them and ends the intent. */
   load?: {page: number; pageSize: number};
+  /**
+   * The selected rows by their keys (rowKeys), in the order of their selection. A change replaces the map, so the
+   * controller tells a new selection by it.
+   */
+  selection: ReadonlyMap<unknown, BroRow>;
 }
 
 /**
@@ -46,7 +52,8 @@ export function createTableState(config: BroResolvedConfig): BroDataState {
     pagination: new BroPagination(config),
     firstRowBeforeFilter: undefined,
     status: 'idle',
-    load: undefined
+    load: undefined,
+    selection: new Map()
   };
 }
 
@@ -207,6 +214,8 @@ export function acceptRows(ctx: BroStateContext, value: BroRow[], total?: number
   const {state, config} = ctx;
 
   if (!value.length) {
+    keepSelection(ctx, []);
+
     // The empty result replaces the collection too, so later filters and sorting do not bring back old rows
     state.sourceRows = [];
     state.rows = state.sourceRows;
@@ -226,6 +235,8 @@ export function acceptRows(ctx: BroStateContext, value: BroRow[], total?: number
   // The rows come before any change: an exception of filtersTransform leaves the table with its status and rows
   const rows = config.server ? sourceRows : deriveRows(ctx, sourceRows, state.filter, state.sort);
 
+  keepSelection(ctx, sourceRows);
+
   state.sourceRows = sourceRows;
   state.rows = rows;
 
@@ -243,10 +254,80 @@ export function acceptRows(ctx: BroStateContext, value: BroRow[], total?: number
  * The state of a table without rows: undefined is the loading, null the failure.
  * @phase state
  */
-export function acceptNoRows({state}: BroStateContext, kind: 'loading' | 'fail'): void {
+export function acceptNoRows(ctx: BroStateContext, kind: 'loading' | 'fail'): void {
+  const {state} = ctx;
+
   state.sourceRows = (kind === 'loading') ? undefined : null;
   state.rows = state.sourceRows;
   state.status = (kind === 'loading') ? 'loading' : 'idle';
+
+  // The rows of the server mode may come back by the next answer, the ones of the local mode left with their selection
+  keepSelection(ctx, [], ctx.config.server);
+}
+
+/**
+ * The selection of the table after new rows. A row that is still in the table by its key stays selected, with its new
+ * object. The answer of the server to a sort, a search or a page has only a part of the rows: the selected rows that it
+ * does not have stay selected by their ids. Any other rows replace the data, so a row that they do not have, as
+ * a deleted one, leaves the selection.
+ * @param ctx - what the state phase sees
+ * @param rows - the new source rows
+ * @param part - the rows are a part of the data: the selected rows out of them stay selected
+ * @phase state
+ */
+function keepSelection({state, config}: BroStateContext, rows: BroRow[], part: boolean | undefined = config.server && !!state.load): void {
+  if (!state.selection.size) {
+    return;
+  }
+
+  const keys = rowKeys(rows, undefined, repeatedIds(rows));
+  const rowsByKey = new Map(keys.map((key, i) => [key, rows[i]]));
+
+  selectRows({state}, new Map([...state.selection].flatMap(([key, row]): [unknown, BroRow][] => {
+    const newRow = rowsByKey.get(key);
+
+    // A row without an id is keyed by its object, which no answer of the server brings again
+    return newRow ? [[key, newRow]] : (part && typeof key !== 'object') ? [[key, row]] : [];
+  })));
+}
+
+/**
+ * The state of a selection: the same keys keep the map, so nothing renders and no event tells of them.
+ * @param ctx - the state
+ * @param selection - the selected rows by their keys
+ * @phase state
+ */
+export function selectRows({state}: Pick<BroStateContext, 'state'>, selection: ReadonlyMap<unknown, BroRow>): void {
+  const same = selection.size === state.selection.size && [...selection].every(([key, row]) => {
+    const selected = state.selection.get(key);
+
+    return !!selected && appObject(selected) === appObject(row);
+  });
+
+  if (!same) {
+    state.selection = selection;
+  }
+}
+
+/**
+ * The rows of the table by the rows that the application gives, with their keys: by the id of a row, so an object that
+ * the application made anew finds its row, else by the object. A row that is not in the table, as one that the server mode
+ * has not loaded, is left out.
+ * @param ctx - what the state phase sees
+ * @param rows - the rows of the application
+ * @phase state
+ */
+export function findRows({state}: BroStateContext, rows: (BroRow | null | undefined)[]): Map<unknown, BroRow> {
+  const sourceRows = state.sourceRows ?? [];
+  const keys = rowKeys(sourceRows, undefined, repeatedIds(sourceRows));
+  const rowsByKey = new Map(keys.map((key, i) => [key, sourceRows[i]]));
+
+  return new Map(rows.flatMap((row): [unknown, BroRow][] => {
+    // The application may give a row that it did not find in its data
+    const key = [row?.id, row].find(item => rowsByKey.has(item));
+
+    return key === undefined ? [] : [[key, <BroRow>rowsByKey.get(key)]];
+  }));
 }
 
 /**
@@ -275,6 +356,14 @@ export function appendRows(ctx: BroStateContext, rows: BroRow[], from: number, t
   // The local mode shows all the rows through its filters and sort; the rows come before any change, as in acceptRows
   const allRows = sourceRows.concat(rows);
   const shownRows = config.server ? allRows : deriveRows(ctx, allRows, state.filter, state.sort);
+
+  if (config.server && state.selection.size) {
+    const loadedIds = new Set(sourceRows.map(({id}) => id));
+    const newRows = new Map(rows.filter(({id}) => !loadedIds.has(id)).map(row => [<unknown>row.id, row]));
+
+    // A row that stayed selected without its page, as through a sort, takes the row of the page once it comes
+    selectRows(ctx, new Map([...state.selection].map(([key, row]) => [key, newRows.get(key) ?? row])));
+  }
 
   sourceRows.push(...rows);
   // Without filters and sort the shown rows are the source array itself

@@ -25,7 +25,10 @@ export class BroTableRegions implements BroView {
 
     // toolbar: false renders no toolbar: nothing else reads it
     if (config.toolbar !== false) {
-      host.append(new BroTableToolbarContainer(this.ctx).render());
+      const toolbarContainer = new BroTableToolbarContainer(this.ctx);
+
+      view.toolbarContainer = toolbarContainer;
+      host.append(toolbarContainer.render());
     }
 
     const tableContainer = new BroTableContainer(this.ctx);
@@ -45,7 +48,10 @@ export class BroTableRegions implements BroView {
     host.append(this.liveStatus);
   }
 
-  /** Has screen readers say a text: the state of the table or the loading of row details; an empty text says nothing. */
+  /**
+   * Has screen readers say a text: the state of the table, the loading of row details or the number of the selected rows.
+   * An empty text says nothing.
+   */
   announce(text: string): void {
     this.liveStatus.textContent = text;
   }

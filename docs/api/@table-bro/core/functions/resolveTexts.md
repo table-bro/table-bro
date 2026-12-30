@@ -1,6 +1,6 @@
 # Function: resolveTexts()
 
-> **resolveTexts**(`texts?`): [`BroTexts`](../interfaces/BroTexts.md)
+> **resolveTexts**(`texts?`): [`BroResolvedTexts`](../interfaces/BroResolvedTexts.md)
 
 The texts of a table: the ones of a config over the English ones, a field of a group or a text of the core over its
 deprecated flat field. A text that is undefined leaves the one below it, the flat field or the English one.
@@ -16,4 +16,4 @@ the texts of a config, by their groups or flat
 
 ## Returns
 
-[`BroTexts`](../interfaces/BroTexts.md)
+[`BroResolvedTexts`](../interfaces/BroResolvedTexts.md)

@@ -3,7 +3,10 @@ import {copyRows, setRowNumbers}                                                
 import {copyAppObject}                                                                                                                                                from './shared/app-objects';
 import {resolveConfig}                                                                                                                                                from './shared/config';
 import {createContext}                                                                                                                                                from './shared/context';
+import {selectionChangeEvent}                                                                                                                                         from './shared/events';
 import {BroHTMLElement}                                                                                                                                               from './shared/html';
+import {dispatchAction}                                                                                                                                               from './shared/interaction';
+import {getRowSelection, reportMissingElement}                                                                                                                        from './shared/row-features';
 import {selectors as sharedSelectors}                                                                                                                                 from './shared/shared-selectors';
 import {getSkin}                                                                                                                                                      from './shared/skins';
 import {selectors}                                                                                                                                                    from './table-bro-selectors';
@@ -163,6 +166,17 @@ export class TableBro extends BroHTMLElement implements TableBroHTMLElement {
     this.call('setState', controller => controller.onSetState(state));
   }
 
+  /** Selects the given rows of the table with rowSelection in place of its selection; an empty array clears it. */
+  selectRows<T extends object>(rows: T[]): void {
+    if (!Array.isArray(rows)) {
+      throw new TypeError('[table-bro] selectRows() takes an array of rows.');
+    }
+
+    const selected = [...<BroRow[]>rows];
+
+    this.call('selectRows', controller => controller.onSelectRows(selected));
+  }
+
   /**
    * Hands a call to the controller; a table that has not rendered yet keeps it for its first render. A call before
    * configure() has no table to go to.
@@ -244,6 +258,9 @@ export class TableBro extends BroHTMLElement implements TableBroHTMLElement {
     // The table of the browser continues the CSS animations of the prerender, as its progress bar
     const prerenderAnimations = this.hasAttribute(selectors.prerenderAttribute) ? animationStartTimes(this) : null;
 
+    // A new render starts without a selection, as without a sort and filters
+    const selected = !!this.controller?.ctx.state.selection.size;
+
     // A table rendered again after its release starts from an empty host, without the controller of its last render:
     // a render that fails before its new controller is only reported, not shown by the released one
     this.release();
@@ -298,6 +315,11 @@ export class TableBro extends BroHTMLElement implements TableBroHTMLElement {
     /** Attach events */
     this.events(controller);
 
+    // The application learns that its selected rows are not selected any more
+    if (selected) {
+      dispatchAction(this, selectionChangeEvent, {rows: []});
+    }
+
     /** The calls of the application before the first render, in their order */
     const calls = this.pendingCalls;
 
@@ -318,8 +340,9 @@ safeDefine('bro-table-html-cell', BroTableHTMLCellComponent);
  * id and the name of its instance unless it has them.
  * @param element - the <table-bro> element
  * @param options - the options of configure()
+ * @param prerender - the table is of the server render
  */
-function resolveTable<T extends object>(element: HTMLElement, options: BroConfigureOptions<T>): {cols: BroCol[]; config: BroResolvedConfig} {
+function resolveTable<T extends object>(element: HTMLElement, options: BroConfigureOptions<T>, prerender = false): {cols: BroCol[]; config: BroResolvedConfig} {
   const conf = options.conf;
 
   // Copies: the table never changes the application columns; cells and events get them back
@@ -338,12 +361,29 @@ function resolveTable<T extends object>(element: HTMLElement, options: BroConfig
 
   const config = resolveConfig(skinConfig, conf);
 
+  // A table shows its rows without an optional feature whose element the skin does not have, or whose code is not
+  // connected; the prerender needs only the element
+  if (config.rowSelection && !(config.components.checkbox ? (prerender || getRowSelection()) : reportMissingElement(config.skin, 'rowSelection', 'checkbox'))) {
+    config.rowSelection = false;
+  }
+
   if (config.rowCounter) {
     cols.unshift({
       title: config.texts.rowCounter,
       name: selectors.rowCounter,
       className: 'bro-col_text-left bro-cell-number',
       sortKey: selectors.rowCounter
+    });
+  }
+
+  // The checkboxes are the first column, before the row numbers
+  if (config.rowSelection) {
+    cols.unshift({
+      title: '',
+      name: selectors.rowSelection,
+      className: 'bro-cell-selection',
+      // The skin gives its checkbox; its optional element comes with withRowSelection()
+      component: {selector: config.components.checkbox!.selector}
     });
   }
 
@@ -444,7 +484,7 @@ function continueAnimations(element: HTMLElement, startTimes: Map<string, CSSNum
  * @group Rendering helpers
  */
 export function prerenderTableBro<T extends object>(element: HTMLElement, options: BroConfigureOptions<T>): void {
-  const {cols, config} = resolveTable(element, options);
+  const {cols, config} = resolveTable(element, options, true);
   const registry = element.ownerDocument.defaultView?.customElements;
 
   // The module of a skin defines its elements only in the browser: a server DOM with custom elements gets them here

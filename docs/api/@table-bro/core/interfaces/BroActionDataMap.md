@@ -83,6 +83,28 @@ it first by a new load intent when its rows are not loaded.
 
 ***
 
+### bro-selection-change
+
+> **bro-selection-change**: `object`
+
+The selection of the table changed: by the user, by selectRows(), by rows that left the table, or by a new render,
+which starts without a selection, as after configure(). rows are all the selected rows of the application, also those
+of other pages, in the order of their selection.
+
+#### rows
+
+> **rows**: `T`[]
+
+***
+
+### bro-selection-toggle
+
+> **bro-selection-toggle**: `undefined`
+
+The checkbox of a row, or of the header for the rows of its page: the table changes its selection.
+
+***
+
 ### bro-toolbar-more-export
 
 > **bro-toolbar-more-export**: `undefined`
@@ -104,3 +126,19 @@ The search line of the toolbar closed.
 > **bro-toolbar-search-open**: `undefined`
 
 The search line of the toolbar opened.
+
+***
+
+### bro-toolbar-selection-all
+
+> **bro-toolbar-selection-all**: `undefined`
+
+The Select all button of the toolbar of the selection: the table selects the rows of all its pages.
+
+***
+
+### bro-toolbar-selection-close
+
+> **bro-toolbar-selection-close**: `undefined`
+
+The close button of the toolbar of the selection, or Escape in a checkbox: the table clears its selection.

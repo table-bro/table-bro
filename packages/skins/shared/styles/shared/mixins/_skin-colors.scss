@@ -1,7 +1,7 @@
 @use "sass:selector";
 @use "shared-selector-map" as *;
 
-@mixin bro-table-theme($table-selector, $toolbar-selector, $bro-bg, $bro-border-color, $bro-text-color, $bro-text-secondary-color) {
+@mixin bro-table-theme($table-selector, $toolbar-selector, $bro-bg, $bro-border-color, $bro-text-color, $bro-text-secondary-color, $bro-primary-color) {
   #{$table-selector} {
     background: transparent;
   }
@@ -43,6 +43,15 @@
   // The rows of the table of the body: the aux table measures the same rows, and its rows stay transparent
   .bro-table tr.bro-row {
     background: $bro-bg;
+  }
+
+  // A selected row has a tint of the primary color on its background: opaque, as the rows of the other states. --bro-duration-scale is 0 under prefers-reduced-motion: reduce
+  .bro-table tr.bro-row[aria-selected] {
+    transition: background-color calc(150ms * var(--bro-duration-scale));
+  }
+
+  .bro-table tr.bro-row[aria-selected="true"] {
+    background: color-mix(in srgb, #{$bro-primary-color} var(--bro-selected-row-tint), #{$bro-bg});
   }
 
   .bro-table #{$bro-details_tr} {

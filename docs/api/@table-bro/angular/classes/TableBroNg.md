@@ -26,6 +26,31 @@ table in that element: the page shows the table before the application starts.
 
 `TableBroNg`\<`MODEL`\>
 
+## Methods
+
+### selectRows()
+
+> **selectRows**(`rows`): `void`
+
+Selects rows in place of the selection of a table with rowSelection, as selectRows() of the element; an empty array
+clears it.
+
+#### Parameters
+
+##### rows
+
+`MODEL`[]
+
+the rows of the page to select
+
+#### Returns
+
+`void`
+
+#### Since
+
+1.4.0
+
 ## Properties
 
 ### action

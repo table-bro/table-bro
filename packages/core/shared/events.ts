@@ -10,6 +10,8 @@ export const toolbarEvent = 'bro-toolbar';
 export const toolbarSearchOpenEvent = 'bro-toolbar-search-open';
 export const toolbarSearchCloseEvent = 'bro-toolbar-search-close';
 export const toolbarMoreExportEvent = 'bro-toolbar-more-export';
+export const toolbarSelectionCloseEvent = 'bro-toolbar-selection-close';
+export const toolbarSelectionAllEvent = 'bro-toolbar-selection-all';
 
 /** Filters */
 export const filtersFilterEvent = 'bro-filters-filter';
@@ -21,6 +23,10 @@ export const filtersServerLoadedEvent = 'bro-filters-server-loaded';
 
 /** Columns: a known new width of the table in px, such as next to an opened filter drawer */
 export const columnsWidthEvent = 'bro-columns-width';
+
+/** Row selection: the checkbox of a row or of the header, and the new selection of the table */
+export const selectionToggleEvent = 'bro-selection-toggle';
+export const selectionChangeEvent = 'bro-selection-change';
 
 /** Row details */
 export const detailsToggleEvent = 'bro-details-toggle';

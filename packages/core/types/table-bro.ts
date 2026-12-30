@@ -41,6 +41,14 @@ export interface TableBroHTMLElement extends HTMLElement {
 
   /** The theme of this table; reflects the theme attribute. null returns the theme from config.theme. */
   theme: BroUserTheme | null;
+  /**
+   * Selects rows of a table with rowSelection in place of its selection; the table finds them by their ids, else by their
+   * objects. A row that the server mode has not loaded is left out. An empty array clears the selection, as after an action
+   * that keeps the rows in the table.
+   * @param rows - the rows of the application to select
+   * @since 1.4.0
+   */
+  selectRows<T extends object>(rows: T[]): void;
 
   /**
    * Adds a listener of the actions of the table; a listener that takes CustomEvent<BroActionDetail<Order>> gets
@@ -150,14 +158,14 @@ export interface TableBroHTMLElementEventMap extends HTMLElementEventMap {
 /**
  * detail of the bro-action event: an action of the table with its data, or a custom action of the application, of a cell
  * with its column and row or of a toolbar button without data. A check of a custom action, such as case 'edit' of a switch
- * on action, gives data as BroCellActionData; the data of an action of the table is BroActionDataMap[action]. A, the names
+ * on action, gives data as BroRowsActionData, which is BroCellActionData with rows; the data of an action of the table is BroActionDataMap[action]. A, the names
  * of the custom actions, as 'edit' | 'delete', or never without them, lets a check of an action of the table narrow its
  * data too: with the default string, a custom action may have any name, and its data stays in the union.
  * @group Events
  */
 export type BroActionDetail<T extends object = BroRow, A extends string = string> =
   | {[K in BroTableAction]: {action: K; selector?: string; data: BroActionDataMap<T>[K]}}[BroTableAction]
-  | {action: A; selector?: string; data?: BroCellActionData<T>};
+  | {action: A; selector?: string; data?: BroRowsActionData<T>};
 
 /**
  * The names of the actions of the table and of its skin.
@@ -176,6 +184,18 @@ export interface BroActionDataMap<T extends object = BroRow> {
   'bro-toolbar-search-close': undefined;
   /** The export item of the More list of the toolbar. */
   'bro-toolbar-more-export': undefined;
+  /** The close button of the toolbar of the selection, or Escape in a checkbox: the table clears its selection. */
+  'bro-toolbar-selection-close': undefined;
+  /** The Select all button of the toolbar of the selection: the table selects the rows of all its pages. */
+  'bro-toolbar-selection-all': undefined;
+  /** The checkbox of a row, or of the header for the rows of its page: the table changes its selection. */
+  'bro-selection-toggle': undefined;
+  /**
+   * The selection of the table changed: by the user, by selectRows(), by rows that left the table, or by a new render,
+   * which starts without a selection, as after configure(). rows are all the selected rows of the application, also those
+   * of other pages, in the order of their selection.
+   */
+  'bro-selection-change': {rows: T[]};
   /** The filters changed: the search of the table, or the filters that the application sends to the table. */
   'bro-filters-filter': BroFilters<T>;
   /** The filters button of the toolbar: the application opens or closes its filter drawer. */
@@ -208,6 +228,20 @@ export interface BroCellActionData<T extends object = BroRow> {
   col: BroCol<T>;
   /** The row object of the application. */
   row: T;
+}
+
+/**
+ * The data of an action for several rows, of the toolbar of the selection: the column and the row as in the data of a cell,
+ * and the rows.
+ * @group Events
+ * @since 1.4.0
+ */
+export interface BroRowsActionData<T extends object = BroRow> extends BroCellActionData<T> {
+  /**
+   * The rows that the action is for; a cell gives none. A button of components.toolbarSelection gives the selected rows,
+   * without col and row.
+   */
+  rows?: T[];
 }
 
 /**
@@ -408,6 +442,14 @@ export interface BroConfig<T extends object = BroRow> {
   shortColumnTitle?: {shortColumnTitle(col: BroCol<T>): string}['shortColumnTitle'];
   /** The column of the row numbers, on by default. */
   rowCounter?: boolean;
+  /**
+   * The selection of rows, off by default: a column of checkboxes before the other columns, with the checkbox of the page
+   * in the header. While rows are selected the toolbar shows their number and the buttons of
+   * components.toolbarSelection. The selection is an optional feature of the skin: withRowSelection(). The selection stays
+   * through a sort, a search and a page; the server mode needs the id of the rows for it.
+   * @since 1.4.0
+   */
+  rowSelection?: boolean;
 
   // Row details
   /**
@@ -489,6 +531,23 @@ export interface BroSkinComponents {
      * @param value - the title of the button
      */
     beforeRender: (element: Element, value: string) => void;
+  };
+  /**
+   * The checkbox element of the skin, BroCheckbox, for the selection of rows.
+   * @since 1.4.0
+   */
+  checkbox?: {
+    /** The tag of the checkbox element. */
+    selector: string;
+
+    /** The classes of the checkbox of a vanilla skin. */
+    css?: {
+      /** The checkbox. */
+      input: {
+        /** The class of the checkbox. */
+        className: string;
+      };
+    };
   };
   /** The list element of the skin, for the lists of the toolbar. */
   dropdown?: {
@@ -706,6 +765,25 @@ export interface BroSkinComponents {
      * @param clearButton - the clear button element
      */
     beforeRender?: (backButton: Element, clearButton: Element) => void;
+  };
+  /**
+   * The toolbar of the selection, in the main toolbar element of the skin while rows are selected.
+   * @since 1.4.0
+   */
+  toolbarSelection?: {
+    /**
+     * Sets the attributes of the buttons of a vanilla skin before they render.
+     * @param closeButton - the close button element
+     * @param selectAllButton - the button that selects the rows of all the pages
+     */
+    beforeRender?: (closeButton: Element, selectAllButton: Element) => void;
+
+    /**
+     * The buttons and lists of the application for the selected rows, as the ones of toolbarMain.buttons: a list, or
+     * a function of the selected rows, as (rows: Order[]) => ... for a button of one row alone. The action of a button
+     * has the rows in its data.
+     */
+    buttons?: (BroButton | BroDropdown)[] | {buttons(rows: object[]): (BroButton | BroDropdown)[]}['buttons'];
   };
 }
 
@@ -963,6 +1041,22 @@ export interface BroCoreTexts {
 }
 
 /**
+ * The names of the checkboxes of the selection for screen readers, components.checkbox of a skin: the group checkbox of
+ * the texts of a config.
+ * @group Configuration
+ * @since 1.4.0
+ */
+export interface BroCheckboxTexts {
+  /** The checkbox of the header, which selects the rows of the page: Select all rows on the page. */
+  allLabel: string;
+  /**
+   * The checkbox of a row, as (row: Order) => `Select order ${row.id}`; Select row by default.
+   * @param row - the row of the application
+   */
+  rowLabel(row: object): string;
+}
+
+/**
  * The texts of the filter drawer, components.filterDrawer of a skin: the group filterDrawer of the texts of a config.
  * @group Configuration
  * @since 1.2.0
@@ -1078,13 +1172,31 @@ export interface BroToolbarSearchTexts {
 }
 
 /**
+ * The texts of the toolbar of the selection, components.toolbarSelection of a skin: the group toolbarSelection of the
+ * texts of a config.
+ * @group Configuration
+ * @since 1.4.0
+ */
+export interface BroToolbarSelectionTexts {
+  /** The title of the toolbar, by the number of the selected rows: 2 selected. */
+  title: (count: number) => string;
+  /** The name of the close button, which clears the selection. */
+  close: string;
+  /**
+   * The button that selects the rows of all the pages, by their number: Select all 430. It shows while rows
+   * are selected.
+   */
+  all: (total: number) => string;
+}
+
+/**
  * The names of the groups of the texts of a config: the components of a skin whose texts they hold, by their keys in
  * BroSkinComponents, as paginator for components.paginator. Pick takes only keys of BroSkinComponents, so a component
  * renamed there fails to compile here.
  * @group Configuration
  * @since 1.2.0
  */
-export type BroTextGroupName = keyof Pick<BroSkinComponents, 'filterDrawer' | 'paginator' | 'progressBar' | 'state' | 'toolbarMain' | 'toolbarSearch'>;
+export type BroTextGroupName = keyof Pick<BroSkinComponents, 'checkbox' | 'filterDrawer' | 'paginator' | 'progressBar' | 'state' | 'toolbarMain' | 'toolbarSearch' | 'toolbarSelection'>;
 
 /**
  * The texts of each part of the table, by the name of its group.
@@ -1092,6 +1204,11 @@ export type BroTextGroupName = keyof Pick<BroSkinComponents, 'filterDrawer' | 'p
  * @since 1.2.0
  */
 export interface BroTextGroupTexts {
+  /**
+   * The checkboxes of the selection.
+   * @since 1.4.0
+   */
+  checkbox: BroCheckboxTexts;
   /** The filter drawer. */
   filterDrawer: BroFilterDrawerTexts;
   /** The paginator. */
@@ -1104,6 +1221,11 @@ export interface BroTextGroupTexts {
   toolbarMain: BroToolbarMainTexts;
   /** The search line of the toolbar. */
   toolbarSearch: BroToolbarSearchTexts;
+  /**
+   * The toolbar of the selection.
+   * @since 1.4.0
+   */
+  toolbarSelection: BroToolbarSelectionTexts;
 }
 
 /**
@@ -1204,6 +1326,15 @@ export interface BroFlatTexts {
 export type BroTextsConfig = Partial<BroCoreTexts> & BroTextGroups & BroFlatTexts;
 
 /**
+ * The texts of a table as the core and the skins read them, all of them set: the flat texts of BroTexts, and the texts
+ * since 1.4.0 in their groups alone. A new text goes into its group, never into BroTexts.
+ * @group Configuration
+ * @since 1.4.0
+ */
+export interface BroResolvedTexts extends BroTexts, Pick<BroTextGroupTexts, 'checkbox' | 'toolbarSelection'> {
+}
+
+/**
  * The filters of the application in the local mode: the rows that the filters leave. The type of a method, whose
  * parameters TypeScript checks both ways, so a function of the application may take its own rows and filters, as Order[].
  * @group Configuration
@@ -1261,7 +1392,7 @@ export interface BroResolvedConfig extends Omit<BroConfig, 'skin' | 'theme' | 'c
   /** The classes of the skin with the ones of the config of the application over them. */
   css: BroConfigCSS;
   /** The English texts with the ones of the config of the application over them. */
-  texts: BroTexts;
+  texts: BroResolvedTexts;
   /** The shadows of the table, true by default. */
   shadowsEnabled: boolean;
   /** The title of the toolbar, an empty string by default. */
@@ -1343,6 +1474,24 @@ export interface BroSortHeader {
 }
 
 /**
+ * The checkbox element of a skin, for the selection of rows. The table gives it its state as attributes, 'true' or
+ * 'false'. The element shows a change of the user at once and sends it as the event bro-checkbox, whose detail is
+ * whether it is checked; a click on an indeterminate checkbox checks it.
+ * @group Skins
+ * @since 1.4.0
+ */
+export interface BroCheckbox {
+  /** Whether the checkbox is checked. */
+  checked: boolean;
+  /** Whether it shows that a part of its rows is selected, in place of checked. */
+  indeterminate: boolean;
+  /** Whether it takes no changes, as without rows on the page. */
+  disabled: boolean;
+  /** The name of the checkbox for screen readers. */
+  label: string;
+}
+
+/**
  * The text element of a skin with an ellipsis.
  * @group Skins
  */
@@ -1388,6 +1537,24 @@ export interface BroToolbarElement {
 export interface BroToolbarMain extends BroToolbarElement {
   /** The title of the toolbar, config.toolbarTitle. */
   toolbarTitle: string;
+}
+
+/**
+ * What the main toolbar element of a skin takes as the toolbar of the selection. The table makes a second element of
+ * components.toolbarMain while rows are selected and gives it these attributes, next to buttons. The element shows then
+ * a close button in place of its search. It sends both of its own actions as the event bro-toolbar, like the ones of
+ * its buttons: events.toolbarSelectionCloseEvent and events.toolbarSelectionAllEvent.
+ * @group Skins
+ * @since 1.4.0
+ */
+export interface BroToolbarSelectionAttributes {
+  /** The title in place of toolbarTitle, as 5 selected. It changes with the selected rows; without it the element is the main toolbar. */
+  selection: string;
+  /**
+   * The title of the button that selects all the rows, as Select all 430, with the class bro-toolbar-select-all, by which
+   * the table finds the focus in it. The attribute comes, changes and goes while the element stays; without it there is no button.
+   */
+  'select-all'?: string;
 }
 
 /**

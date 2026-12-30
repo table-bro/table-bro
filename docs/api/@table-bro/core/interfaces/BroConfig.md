@@ -158,6 +158,21 @@ progress by the bro-details-server-loaded event.
 
 ***
 
+### rowSelection?
+
+> `optional` **rowSelection?**: `boolean`
+
+The selection of rows, off by default: a column of checkboxes before the other columns, with the checkbox of the page
+in the header. While rows are selected the toolbar shows their number and the buttons of
+components.toolbarSelection. The selection is an optional feature of the skin: withRowSelection(). The selection stays
+through a sort, a search and a page; the server mode needs the id of the rows for it.
+
+#### Since
+
+1.4.0
+
+***
+
 ### searchDebounce?
 
 > `optional` **searchDebounce?**: `number`

@@ -8,6 +8,18 @@ The texts of each part of the table, by the name of its group.
 
 ## Properties
 
+### checkbox
+
+> **checkbox**: [`BroCheckboxTexts`](BroCheckboxTexts.md)
+
+The checkboxes of the selection.
+
+#### Since
+
+1.4.0
+
+***
+
 ### filterDrawer
 
 > **filterDrawer**: [`BroFilterDrawerTexts`](BroFilterDrawerTexts.md)
@@ -53,3 +65,15 @@ The main line of the toolbar.
 > **toolbarSearch**: [`BroToolbarSearchTexts`](BroToolbarSearchTexts.md)
 
 The search line of the toolbar.
+
+***
+
+### toolbarSelection
+
+> **toolbarSelection**: [`BroToolbarSelectionTexts`](BroToolbarSelectionTexts.md)
+
+The toolbar of the selection.
+
+#### Since
+
+1.4.0

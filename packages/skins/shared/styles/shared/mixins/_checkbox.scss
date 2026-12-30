@@ -1,0 +1,24 @@
+@use "../variables" as *;
+
+// The column of the checkboxes of the selection of rows
+// @param $checkbox-selector - the element of the checkbox of the skin
+// @param $checkbox-inset - the space of the state layer around the box of the checkbox: the box, not its layer, starts at
+//   the padding of the cells
+@mixin selection-checkbox($checkbox-selector, $checkbox-inset: null) {
+  // The state layer and the ripple of a checkbox lie outside its box
+  #{$checkbox-selector}.bro-cell_component {
+    overflow: visible;
+
+    vertical-align: middle;
+  }
+
+  // The classes of the cells too: above the first cell of the tables of the skins, as .mat td.mat-cell:first-of-type
+  @at-root table-bro#{&} table {
+    th.bro-header-cell.bro-cell-selection,
+    td.bro-cell.bro-cell-selection {
+      @if $checkbox-inset {
+        padding-left: calc(#{$bro-row-horizontal-padding} - #{$checkbox-inset});
+      }
+    }
+  }
+}

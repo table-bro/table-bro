@@ -2,7 +2,7 @@
  * A helper of the interaction of the table: the actions that its views and elements send, and the focus.
  */
 
-import type {BroActionDataMap, BroCellActionData, BroEventDetail, BroTableAction} from '../types/table-bro';
+import type {BroActionDataMap, BroEventDetail, BroRowsActionData, BroTableAction} from '../types/table-bro';
 import {actionEvent}                                                              from './events';
 
 /**
@@ -11,7 +11,7 @@ import {actionEvent}                                                            
  */
 export type BroActionArgs<A extends string> = A extends BroTableAction
   ? (undefined extends BroActionDataMap[A] ? [data?: BroActionDataMap[A]] : [data: BroActionDataMap[A]])
-  : [data?: BroCellActionData];
+  : [data?: BroRowsActionData];
 
 /**
  * Sends an action as a bubbling bro-action event from the target: the table or an element inside it. A page sends so

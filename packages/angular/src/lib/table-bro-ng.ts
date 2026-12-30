@@ -57,7 +57,9 @@ export class TableBroNg<MODEL extends object> implements BroServerFacade<MODEL> 
   private appliedFilter: BroFilters<MODEL> | undefined;
   /** The rows the table has got from the wrapper: the same array is not delivered twice. */
   private deliveredRows: MODEL[] | undefined | null;
-  private tableBro!: TableBroHTMLElement;
+  /** The table has selected rows, by its last bro-selection-change. */
+  private selected = false;
+  private tableBro?: TableBroHTMLElement;
 
   private elementRef: ElementRef<HTMLElement> = inject(ElementRef);
   private ngZone = inject(NgZone);
@@ -111,7 +113,7 @@ export class TableBroNg<MODEL extends object> implements BroServerFacade<MODEL> 
 
       // One batch for one delivery: the rows go with the total of the same answer; their page is the one of the last query.
       // The server mode binds the total with the rows it appends
-      this.ngZone.runOutsideAngular(() => this.tableBro.appendRows(rowsToAppend, {total: untracked(this.total)!}));
+      this.ngZone.runOutsideAngular(() => this.table().appendRows(rowsToAppend, {total: untracked(this.total)!}));
     });
 
     // The loading and the failure in one effect: the end of a failure shows the rows again before a loading goes on
@@ -132,9 +134,20 @@ export class TableBroNg<MODEL extends object> implements BroServerFacade<MODEL> 
       const theme = this.theme();
 
       if (theme !== undefined) {
-        this.ngZone.runOutsideAngular(() => this.tableBro.theme = theme);
+        this.ngZone.runOutsideAngular(() => this.table().theme = theme);
       }
     });
+  }
+
+  /**
+   * Selects rows in place of the selection of a table with rowSelection, as selectRows() of the element; an empty array
+   * clears it.
+   * @param rows - the rows of the page to select
+   * @since 1.4.0
+   */
+  selectRows(rows: MODEL[]): void {
+    // The server render has no table to select in
+    this.ngZone.runOutsideAngular(() => this.tableBro?.selectRows(rows));
   }
 
   private createTableBro(cols: BroCol<MODEL>[], conf: BroConfig<MODEL>, tableId?: string) {
@@ -143,32 +156,39 @@ export class TableBroNg<MODEL extends object> implements BroServerFacade<MODEL> 
     // The first table renders in the element of the prerender, in place of its loading state
     const prerendered = !this.tableBro && this.elementRef.nativeElement.querySelector(':scope > table-bro');
 
-    this.tableBro = (prerendered || document.createElement('table-bro')) as TableBroHTMLElement;
+    const tableBro = this.tableBro = (prerendered || document.createElement('table-bro')) as TableBroHTMLElement;
+
     this.appliedLoading = false;
     this.appliedFailed = false;
 
+    // The new table starts without the selection of the previous one
+    if (this.selected) {
+      this.selected = false;
+      this.ngZone.run(() => this.action.emit({action: events.selectionChangeEvent, selector: 'table-bro', data: {rows: []}}));
+    }
+
     if (tableId) {
-      this.tableBro.setAttribute('id', tableId);
+      tableBro.setAttribute('id', tableId);
     }
 
     if (theme !== undefined) {
-      this.tableBro.theme = theme;
+      tableBro.theme = theme;
     }
 
     // The rows of the local mode render with the table; the server mode delivers them below, with their total
     this.deliveredRows = (!conf.server && rows?.length) ? rows : undefined;
 
-    this.tableBro.configure({cols, rows: this.deliveredRows, conf});
+    tableBro.configure({cols, rows: this.deliveredRows, conf});
     // The actions of a table in the row details of this one bubble through it: its outputs give only the own ones
-    this.tableBro.addEventListener(events.actionEvent, (event: CustomEvent<BroActionDetail<MODEL>>) => {
-      if ((<Element>event.target).closest('table-bro') === this.tableBro) {
+    tableBro.addEventListener(events.actionEvent, (event: CustomEvent<BroActionDetail<MODEL>>) => {
+      if ((<Element>event.target).closest('table-bro') === tableBro) {
         this.tableBroListener(event);
       }
     });
 
     // The element of the prerender is in its place already
     if (!prerendered) {
-      this.elementRef.nativeElement.replaceChildren(this.tableBro);
+      this.elementRef.nativeElement.replaceChildren(tableBro);
     }
 
     this.appliedFilter = undefined;
@@ -191,7 +211,7 @@ export class TableBroNg<MODEL extends object> implements BroServerFacade<MODEL> 
 
     this.appliedFilter = filter;
 
-    dispatchAction(this.tableBro, events.filtersFilterEvent, filter);
+    dispatchAction(this.table(), events.filtersFilterEvent, filter);
   }
 
   private deliverRows(rows: MODEL[] | undefined | null) {
@@ -203,26 +223,28 @@ export class TableBroNg<MODEL extends object> implements BroServerFacade<MODEL> 
     this.deliveredRows = rows;
 
     // The rows answer the last query of the table, which gives their page size
-    this.tableBro.replaceRows(rows, {total: this.total(), emptyState: this.emptyState()});
+    this.table().replaceRows(rows, {total: this.total(), emptyState: this.emptyState()});
   }
 
   /** A loading over the rows that the page still gives is a refresh; without rows it is the loading state. */
   private applyLoading(loading: boolean) {
     if (loading && this.rows()?.length) {
-      this.tableBro.setState('refreshing');
+      this.table().setState('refreshing');
     } else if (loading) {
-      this.tableBro.setState('loading');
+      this.table().setState('loading');
       // The table shows no rows now: the next rows are delivered, even the same array
       this.deliveredRows = undefined;
     } else if (this.appliedLoading) {
-      this.tableBro.setState('idle');
+      this.table().setState('idle');
     }
 
     this.appliedLoading = loading;
   }
 
   private fail() {
-    this.tableBro.setState('fail');
+    const tableBro = this.table();
+
+    tableBro.setState('fail');
     this.appliedFailed = true;
     // The table shows no rows now: the next rows are delivered, even the same array
     this.deliveredRows = undefined;
@@ -249,8 +271,17 @@ export class TableBroNg<MODEL extends object> implements BroServerFacade<MODEL> 
     this.applyLoading(loading);
   }
 
+  /** The table, which the first effect creates before the others run. */
+  private table(): TableBroHTMLElement {
+    return <TableBroHTMLElement>this.tableBro;
+  }
+
   private tableBroListener(event: CustomEvent<BroActionDetail<MODEL>>) {
     const detail = event.detail;
+
+    if (detail.action === events.selectionChangeEvent) {
+      this.selected = !!detail.data?.rows?.length;
+    }
 
     /**
      * Pagination, Sorting or Filters change

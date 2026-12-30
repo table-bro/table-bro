@@ -8,6 +8,7 @@ import {selectors}                                                              
 import type {BroContext}                                                                                                            from '../../../../../../../../../../types/context';
 import type {BroCellElement, BroCol, BroConfiguredElement, BroCustomElementConfig, BroCustomElementValueFn, BroEventDetail, BroRow} from '../../../../../../../../../../types/table-bro';
 import type {BroView}                                                                                                               from '../../../../../../../../../../types/view';
+import {renderSelectionCheckbox}                                                                                                    from '../../../../../../../../../features/selection/selection-checkbox.view';
 
 /**
  * The one range that measures the values of the cells. A range lives until the garbage collector takes it, and the
@@ -46,6 +47,10 @@ export class BroTdContent implements BroView {
 
     if (row === emptyRow) {
       return this.ctx.dom.createTextNode('');
+    }
+
+    if (col.name === selectors.rowSelection) {
+      return renderSelectionCheckbox(this.ctx, this.createElement(config.components.checkbox!.selector), col, config.texts.checkbox.rowLabel(appObject(row)));
     }
 
     if (typeof col.component === 'string') {

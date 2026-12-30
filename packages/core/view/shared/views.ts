@@ -10,6 +10,7 @@ import type {BroTableContainer}              from '../dom/table-container/table-
 import type {BroTableHeaderContainer}        from '../dom/table-container/table-header-container/table-header-container.view';
 import type {BroPaginator}                   from '../dom/table-paginator-container/paginator/paginator.view';
 import type {BroTableRegions}                from '../dom/table-regions.view';
+import type {BroTableToolbarContainer}       from '../dom/table-toolbar-container/table-toolbar-container.view';
 import type {BroDetailsView}                 from '../features/details/details.view';
 
 declare module '../../types/context' {
@@ -22,7 +23,7 @@ declare module '../../types/context' {
 /**
  * Registry of the rendered views of one table. A view never registers itself: the element, the controller,
  * or the parent view that creates a view assigns it, right before rendering it. The fields follow the order of one
- * render: regions, tableContainer, headerContainer, thead, paginator, bodyContainer, scrollingContainer, tableAux,
+ * render: regions, toolbarContainer, tableContainer, headerContainer, thead, paginator, bodyContainer, scrollingContainer, tableAux,
  * tbodyAux, theadAux, tbody, shadowContainer, details; the paginator comes before the body, so a body that fails shows
  * the fail state with it. A field is empty until that point, and a view reads only the views set before it, so the
  * types name them as set; optional are the views of a config and theadAux, which goes.
@@ -30,6 +31,9 @@ declare module '../../types/context' {
 export interface BroViews {
   /** The regions of the table in the host: the toolbar, the table container, the live region and the paginator. Set by the element at render. */
   regions: BroTableRegions;
+
+  /** The toolbar of the table, unless config.toolbar is false. Set by BroTableRegions at render. */
+  toolbarContainer?: BroTableToolbarContainer;
 
   /** The table for screen readers around the header and body containers. Set by BroTableRegions at render. */
   tableContainer: BroTableContainer;

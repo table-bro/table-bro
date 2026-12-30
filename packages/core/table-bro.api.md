@@ -60,6 +60,7 @@ interface TableBroHTMLElement extends HTMLElement {
     appendRows<T extends object>(rows: T[], options: BroAppendRowsOptions): void;
     setState(state: BroTableState): void;
     theme: BroUserTheme | null;
+    selectRows<T extends object>(rows: T[]): void;
     addEventListener<T extends object = BroRow, A extends string = string>(type: "bro-action", listener: (this: TableBroHTMLElement, event: CustomEvent<BroActionDetail<T, A>>) => void, options?: boolean | AddEventListenerOptions): void;
     addEventListener<K extends keyof TableBroHTMLElementEventMap>(type: K, listener: (this: TableBroHTMLElement, event: TableBroHTMLElementEventMap[K]) => void, options?: boolean | AddEventListenerOptions): void;
     addEventListener(type: string, listener: EventListenerOrEventListenerObject, options?: boolean | AddEventListenerOptions): void;
@@ -95,13 +96,19 @@ type BroActionDetail<T extends object = BroRow, A extends string = string> = {
 }[BroTableAction] | {
     action: A;
     selector?: string;
-    data?: BroCellActionData<T>;
+    data?: BroRowsActionData<T>;
 };
 type BroTableAction = keyof BroActionDataMap;
 interface BroActionDataMap<T extends object = BroRow> {
     "bro-toolbar-search-open": undefined;
     "bro-toolbar-search-close": undefined;
     "bro-toolbar-more-export": undefined;
+    "bro-toolbar-selection-close": undefined;
+    "bro-toolbar-selection-all": undefined;
+    "bro-selection-toggle": undefined;
+    "bro-selection-change": {
+        rows: T[];
+    };
     "bro-filters-filter": BroFilters<T>;
     "bro-filters-toggle": undefined;
     "bro-filters-sort": BroColSort<T>;
@@ -115,6 +122,9 @@ interface BroActionDataMap<T extends object = BroRow> {
 interface BroCellActionData<T extends object = BroRow> {
     col: BroCol<T>;
     row: T;
+}
+interface BroRowsActionData<T extends object = BroRow> extends BroCellActionData<T> {
+    rows?: T[];
 }
 interface BroErrorDetail {
     code: BroErrorCode;
@@ -169,6 +179,7 @@ interface BroConfig<T extends object = BroRow> {
         shortColumnTitle(col: BroCol<T>): string;
     }["shortColumnTitle"];
     rowCounter?: boolean;
+    rowSelection?: boolean;
     rowDetailsComponent?: string;
     rowDetailsServer?: boolean;
     rowDetailsProgressMode?: BroProgressMode;
@@ -189,6 +200,14 @@ interface BroSkinComponents {
         selector: string;
         iconSelector: string;
         beforeRender: (element: Element, value: string) => void;
+    };
+    checkbox?: {
+        selector: string;
+        css?: {
+            input: {
+                className: string;
+            };
+        };
     };
     dropdown?: {
         selector: string;
@@ -287,6 +306,12 @@ interface BroSkinComponents {
     };
     toolbarSearch: {
         beforeRender?: (backButton: Element, clearButton: Element) => void;
+    };
+    toolbarSelection?: {
+        beforeRender?: (closeButton: Element, selectAllButton: Element) => void;
+        buttons?: (BroButton | BroDropdown)[] | {
+            buttons(rows: object[]): (BroButton | BroDropdown)[];
+        }["buttons"];
     };
 }
 interface BroButton {
@@ -393,6 +418,10 @@ interface BroCoreTexts {
     rowCounterLabel: string;
     rowDetailsLoadingMessage: string;
 }
+interface BroCheckboxTexts {
+    allLabel: string;
+    rowLabel(row: object): string;
+}
 interface BroFilterDrawerTexts {
     title: string;
     close: string;
@@ -427,14 +456,21 @@ interface BroToolbarSearchTexts {
     back: string;
     clear: string;
 }
-type BroTextGroupName = keyof Pick<BroSkinComponents, "filterDrawer" | "paginator" | "progressBar" | "state" | "toolbarMain" | "toolbarSearch">;
+interface BroToolbarSelectionTexts {
+    title: (count: number) => string;
+    close: string;
+    all: (total: number) => string;
+}
+type BroTextGroupName = keyof Pick<BroSkinComponents, "checkbox" | "filterDrawer" | "paginator" | "progressBar" | "state" | "toolbarMain" | "toolbarSearch" | "toolbarSelection">;
 interface BroTextGroupTexts {
+    checkbox: BroCheckboxTexts;
     filterDrawer: BroFilterDrawerTexts;
     paginator: BroPaginatorTexts;
     progressBar: BroProgressBarTexts;
     state: BroStateTexts;
     toolbarMain: BroToolbarMainTexts;
     toolbarSearch: BroToolbarSearchTexts;
+    toolbarSelection: BroToolbarSelectionTexts;
 }
 type BroTextGroups = {
     [K in BroTextGroupName]?: Partial<BroTextGroupTexts[K]>;
@@ -470,6 +506,8 @@ interface BroFlatTexts {
     noItems?: BroTexts["noItems"];
 }
 type BroTextsConfig = Partial<BroCoreTexts> & BroTextGroups & BroFlatTexts;
+interface BroResolvedTexts extends BroTexts, Pick<BroTextGroupTexts, "checkbox" | "toolbarSelection"> {
+}
 type BroFiltersTransform = {
     filtersTransform(rows: BroRow[], filters: BroFilters): BroRow[];
 }["filtersTransform"];
@@ -487,7 +525,7 @@ interface BroResolvedConfig extends Omit<BroConfig, "skin" | "theme" | "componen
     themeAttribute?: string;
     components: BroSkinComponents;
     css: BroConfigCSS;
-    texts: BroTexts;
+    texts: BroResolvedTexts;
     shadowsEnabled: boolean;
     toolbarTitle: string;
     shortColumnTitle: (col: BroCol) => string;
@@ -516,6 +554,12 @@ interface BroSortHeader {
     sortId: string;
     tooltip: string;
 }
+interface BroCheckbox {
+    checked: boolean;
+    indeterminate: boolean;
+    disabled: boolean;
+    label: string;
+}
 interface BroTextEllipsis {
     containerClassName: string | null;
     value: string;
@@ -531,6 +575,10 @@ interface BroToolbarElement {
 }
 interface BroToolbarMain extends BroToolbarElement {
     toolbarTitle: string;
+}
+interface BroToolbarSelectionAttributes {
+    selection: string;
+    "select-all"?: string;
 }
 interface BroPaginatorElement {
     pageIndex: number;
@@ -580,7 +628,7 @@ export interface BroView {
     renderAnimation?(...args: unknown[]): void;
 }
 export declare function fitCellItems(row: HTMLElement, signal: AbortSignal): void;
-export declare function resolveTexts(texts?: BroTextsConfig): BroTexts;
+export declare function resolveTexts(texts?: BroTextsConfig): BroResolvedTexts;
 export declare class BroDom {
     readonly document: Document;
     constructor(document: Document);
@@ -590,13 +638,15 @@ export declare class BroDom {
     createFromHTML<T = HTMLElement>(html: string): HTMLElement & T;
 }
 declare namespace events_d_exports {
-    export { actionEvent, columnsWidthEvent, detailsServerFailedEvent, detailsServerLoadedEvent, detailsToggleEvent, errorEvent, filtersCloseEvent, filtersFilterEvent, filtersOpenEvent, filtersServerLoadedEvent, filtersSortEvent, filtersToggleEvent, paginatorPageEvent, themeChangeEvent, toolbarEvent, toolbarMoreExportEvent, toolbarSearchCloseEvent, toolbarSearchOpenEvent };
+    export { actionEvent, columnsWidthEvent, detailsServerFailedEvent, detailsServerLoadedEvent, detailsToggleEvent, errorEvent, filtersCloseEvent, filtersFilterEvent, filtersOpenEvent, filtersServerLoadedEvent, filtersSortEvent, filtersToggleEvent, paginatorPageEvent, selectionChangeEvent, selectionToggleEvent, themeChangeEvent, toolbarEvent, toolbarMoreExportEvent, toolbarSearchCloseEvent, toolbarSearchOpenEvent, toolbarSelectionAllEvent, toolbarSelectionCloseEvent };
 }
 declare const actionEvent = "bro-action";
 declare const toolbarEvent = "bro-toolbar";
 declare const toolbarSearchOpenEvent = "bro-toolbar-search-open";
 declare const toolbarSearchCloseEvent = "bro-toolbar-search-close";
 declare const toolbarMoreExportEvent = "bro-toolbar-more-export";
+declare const toolbarSelectionCloseEvent = "bro-toolbar-selection-close";
+declare const toolbarSelectionAllEvent = "bro-toolbar-selection-all";
 declare const filtersFilterEvent = "bro-filters-filter";
 declare const filtersToggleEvent = "bro-filters-toggle";
 declare const filtersOpenEvent = "bro-filters-open";
@@ -604,6 +654,8 @@ declare const filtersCloseEvent = "bro-filters-close";
 declare const filtersSortEvent = "bro-filters-sort";
 declare const filtersServerLoadedEvent = "bro-filters-server-loaded";
 declare const columnsWidthEvent = "bro-columns-width";
+declare const selectionToggleEvent = "bro-selection-toggle";
+declare const selectionChangeEvent = "bro-selection-change";
 declare const detailsToggleEvent = "bro-details-toggle";
 declare const detailsServerLoadedEvent = "bro-details-server-loaded";
 declare const detailsServerFailedEvent = "bro-details-server-failed";
@@ -615,9 +667,21 @@ type BroActionArgs<A extends string> = A extends BroTableAction ? (undefined ext
 ] : [
     data: BroActionDataMap[A]
 ]) : [
-    data?: BroCellActionData
+    data?: BroRowsActionData
 ];
 export declare function dispatchAction<A extends string>(target: Element, action: A, ...[data]: BroActionArgs<A>): void;
+declare class BroFrame {
+    reads: number;
+    writes: number;
+    animations: number;
+    private readTasks;
+    private writeTasks;
+    private animationTasks;
+    read(task: () => void): void;
+    write(task: () => void): void;
+    animate(task: () => void): void;
+    flush(): void;
+}
 declare type BroMotionEndReason = "done" | "replaced" | "cancel" | "cancelAll" | "aborted" | "skip" | "error";
 declare interface BroAnimateParamsBase {
     timing?(timeFraction: number): number;
@@ -688,18 +752,7 @@ export declare class BroMotion {
     private schedule;
     private draw;
 }
-declare class BroFrame {
-    reads: number;
-    writes: number;
-    animations: number;
-    private readTasks;
-    private writeTasks;
-    private animationTasks;
-    read(task: () => void): void;
-    write(task: () => void): void;
-    animate(task: () => void): void;
-    flush(): void;
-}
+export declare function useRowSelection(): void;
 interface BroIslandRow {
     readonly number: number;
     readonly tr: HTMLElement;
@@ -762,5 +815,5 @@ export declare const broCellSelectors: Readonly<{
     ellipsis: string;
 }>;
 export declare const broVisuallyHidden: string;
-export { type BroActionDataMap, type BroActionDetail, type BroAdvancedFilterGroup, type BroAppendRowsOptions, type BroButton, type BroCellActionData, type BroCellElement, type BroCol, type BroColDataType, type BroColSort, type BroConfig, type BroConfigCSS, type BroConfigureOptions, type BroConfiguredElement, type BroCoreTexts, type BroCustomElementConfig, type BroCustomElementValueFn, type BroDeepPartial, type BroDropdown, type BroDropdownOption, type BroEmptyState, type BroErrorCode, type BroErrorDetail, type BroFilterCondition, type BroFilterDrawerHTMLElement, type BroFilterDrawerHTMLElementEventMap, type BroFilterDrawerTexts, type BroFilterValue, type BroFilters, type BroFiltersTransform, type BroFlatTexts, type BroPageChange, type BroPaginatorElement, type BroPaginatorPageEvent, type BroPaginatorTexts, type BroProgressBar, type BroProgressBarTexts, type BroProgressMode, type BroQuery, type BroReplaceRowsOptions, type BroResolvedConfig, type BroRow, type BroRowDetailsElement, type BroSkin, type BroSkinComponents, type BroSkinConfig, type BroSortDirection, type BroSortHeader, type BroSortSpec, type BroStateTexts, type BroStates, type BroTableAction, type BroTableState, type BroTextEllipsis, type BroTextGroupName, type BroTextGroupTexts, type BroTextGroups, type BroTexts, type BroTextsConfig, type BroToolbarElement, type BroToolbarMain, type BroToolbarMainTexts, type BroToolbarSearchTexts, type TableBroHTMLElement, type TableBroHTMLElementEventMap, events_d_exports as events };
+export { type BroActionDataMap, type BroActionDetail, type BroAdvancedFilterGroup, type BroAppendRowsOptions, type BroButton, type BroCellActionData, type BroCellElement, type BroCheckbox, type BroCheckboxTexts, type BroCol, type BroColDataType, type BroColSort, type BroConfig, type BroConfigCSS, type BroConfigureOptions, type BroConfiguredElement, type BroCoreTexts, type BroCustomElementConfig, type BroCustomElementValueFn, type BroDeepPartial, type BroDropdown, type BroDropdownOption, type BroEmptyState, type BroErrorCode, type BroErrorDetail, type BroFilterCondition, type BroFilterDrawerHTMLElement, type BroFilterDrawerHTMLElementEventMap, type BroFilterDrawerTexts, type BroFilterValue, type BroFilters, type BroFiltersTransform, type BroFlatTexts, type BroPageChange, type BroPaginatorElement, type BroPaginatorPageEvent, type BroPaginatorTexts, type BroProgressBar, type BroProgressBarTexts, type BroProgressMode, type BroQuery, type BroReplaceRowsOptions, type BroResolvedConfig, type BroResolvedTexts, type BroRow, type BroRowDetailsElement, type BroRowsActionData, type BroSkin, type BroSkinComponents, type BroSkinConfig, type BroSortDirection, type BroSortHeader, type BroSortSpec, type BroStateTexts, type BroStates, type BroTableAction, type BroTableState, type BroTextEllipsis, type BroTextGroupName, type BroTextGroupTexts, type BroTextGroups, type BroTexts, type BroTextsConfig, type BroToolbarElement, type BroToolbarMain, type BroToolbarMainTexts, type BroToolbarSearchTexts, type BroToolbarSelectionAttributes, type BroToolbarSelectionTexts, type TableBroHTMLElement, type TableBroHTMLElementEventMap, events_d_exports as events };
 ```

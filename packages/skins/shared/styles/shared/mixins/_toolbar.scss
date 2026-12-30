@@ -40,6 +40,19 @@
         height: 100%;
       }
     }
+
+    // The button of the toolbar of the selection after its title, which selects the rows of all the pages
+    .bro-toolbar-select-all {
+      margin-left: $bro-toolbar-select-all-margin;
+
+      flex: none;
+
+      white-space: nowrap;
+
+      &[hidden] {
+        display: none;
+      }
+    }
   }
 
   // The menus of the toolbar lie above the filter drawer next to the table (the scale of the layers, skin/shared/_variables.scss).

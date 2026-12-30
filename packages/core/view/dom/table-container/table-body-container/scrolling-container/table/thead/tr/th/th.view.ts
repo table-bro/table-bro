@@ -4,6 +4,7 @@ import {selectors}                                                              
 import type {BroContext}                                                          from '../../../../../../../../../types/context';
 import type {BroCol, BroConfiguredElement, BroCustomElementConfig, BroSortHeader} from '../../../../../../../../../types/table-bro';
 import type {BroView}                                                             from '../../../../../../../../../types/view';
+import {renderSelectionCheckbox, writeSelectionCheckbox}                          from '../../../../../../../../features/selection/selection-checkbox.view';
 
 const {escape} = BroHTML;
 
@@ -50,6 +51,21 @@ export class BroTheadTh implements BroView {
     // Screen readers would read the short title of the row numbers, No, as a word
     if (this.col.name === selectors.rowCounter) {
       th.setAttribute('aria-label', this.ctx.config.texts.rowCounterName);
+    }
+
+    // The header of the checkboxes has a checkbox of its page instead of a title with a sort
+    if (this.col.name === selectors.rowSelection) {
+      if (this.header) {
+        this.column.headerCell = th;
+      }
+
+      const checkbox = renderSelectionCheckbox(this.ctx, this.ctx.dom.createElement(this.ctx.config.components.checkbox!.selector), this.col, this.ctx.config.texts.checkbox.allLabel);
+
+      // The controller enables it once the page has rows
+      writeSelectionCheckbox(checkbox, {checked: false, indeterminate: false, disabled: true});
+      th.appendChild(checkbox);
+
+      return th;
     }
 
     const sortHeader = this.renderSortHeader(this.col);

@@ -7,6 +7,7 @@ import type {BroContext}                              from '../../../../../../..
 import type {BroCol, BroRow, BroStateName}            from '../../../../../../../types/table-bro';
 import type {BroView}                                 from '../../../../../../../types/view';
 import {type BroDetailsButton, detailsButtonSelector} from '../../../../../../features/details/details-button.view';
+import {writeSelectionCheckbox}                       from '../../../../../../features/selection/selection-checkbox.view';
 import {BroStateView}                                 from '../../../../../../features/state/state.view';
 import {BroTbodyTr}                                   from './tr/tr.view';
 
@@ -82,7 +83,19 @@ export class BroTbody implements BroView {
       slot[this.layer] = tr;
     }
 
+    if (this.layer === 'tr' && this.ctx.config.rowSelection) {
+      this.renderSelected(slot, this.ctx.state.selection.has(slot.key));
+    }
+
     return tr;
+  }
+
+  /** The row of a slot shows whether it is selected: its background, its checkbox and its state for screen readers. */
+  renderSelected(slot: BroRowSlot, selected: boolean): void {
+    slot.tr.setAttribute('aria-selected', `${selected}`);
+
+    // The checkboxes are the first column
+    writeSelectionCheckbox(<HTMLElement>slot.tr.firstElementChild!.firstElementChild, {checked: selected, indeterminate: false, disabled: false});
   }
 
   /**
