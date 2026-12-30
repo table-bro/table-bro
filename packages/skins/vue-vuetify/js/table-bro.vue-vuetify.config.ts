@@ -49,6 +49,9 @@ export const vuetifySkinConfig = {
         element.setAttribute('icon', 'expand_more');
       }
     },
+    checkbox: {
+      selector: 'bro-vuetify-checkbox'
+    },
     filterDrawer: {
       beforeRender: (closeButton: Element) => {
         closeButton.setAttribute('icon', 'close');

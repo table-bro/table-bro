@@ -36,6 +36,25 @@
     }
   }
 
+  // The button Select all is the extra small button of Material 3 in its square shape, as the one of mat
+  #{$bro-table-toolbar_container} .bro-toolbar-select-all {
+    height: $bro-toolbar-select-all-height;
+    padding: 0 $bro-toolbar-select-all-padding;
+
+    border-radius: $bro-toolbar-select-all-radius;
+
+    // A button of Vuetify takes the color of the text around it
+    color: $vuetify-primary-color;
+
+    .v-btn__prepend {
+      margin-inline: 0 .5rem;
+
+      > .v-icon {
+        font-size: $bro-toolbar-select-all-icon-size;
+      }
+    }
+  }
+
   // The title of the toolbar has the title large text of Vuetify, as the top app bar of Material
   .bro-filter-drawer-header .bro-filter-drawer-title {
     font-size: 1.375rem;

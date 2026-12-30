@@ -137,6 +137,25 @@ export function icon(name: string, className?: string): VNode {
   return h(VIcon, {icon: ligature, class: className ? `${iconClass} ${className}` : iconClass});
 }
 
+/** The icons of the controls of Vuetify by their names, the same component for the same icon at every render. */
+const controlIcons = new Map<string, () => VNode>();
+
+/**
+ * An icon for a control of Vuetify that renders its icon itself, as the checkbox: a component with the ligature and the
+ * class of its font, as icon().
+ * @param name - the name of the ligature, as check_box
+ */
+export function controlIcon(name: string): () => VNode {
+  let component = controlIcons.get(name);
+
+  if (!component) {
+    component = () => h('span', {class: iconClass}, name);
+    controlIcons.set(name, component);
+  }
+
+  return component;
+}
+
 /**
  * An element of the skin that renders components of Vuetify in a Vue root of its own, as an Angular element of the
  * skin mat renders its component. It renders at once, by render() of Vue, which patches the tree before it returns:

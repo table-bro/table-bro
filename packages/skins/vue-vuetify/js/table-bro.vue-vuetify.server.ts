@@ -4,6 +4,7 @@ import {type AppContext, type ComponentInternalInstance, ssrContextKey, type VNo
 import {type SSRContext, ssrRenderVNode}                                            from 'vue/server-renderer';
 
 import {BroVuetifyButtonComponent}       from './bro-button.vue-vuetify';
+import {BroVuetifyCheckboxComponent}     from './bro-checkbox.vue-vuetify';
 import {BroVuetifyPaginatorComponent}    from './bro-paginator.vue-vuetify';
 import {BroVuetifyProgressBarComponent}  from './bro-progress-bar.vue-vuetify';
 import {BroVuetifySortHeaderComponent}   from './bro-sort-header.vue-vuetify';
@@ -23,6 +24,7 @@ import {BroVuetifyToolbarComponent}      from './toolbar/bro-toolbar.vue-vuetify
 /** The elements of the skin, the optional ones too: a table of the server uses the ones its columns name. */
 const elements: Record<string, CustomElementConstructor> = {
   'bro-vuetify-button': BroVuetifyButtonComponent,
+  'bro-vuetify-checkbox': BroVuetifyCheckboxComponent,
   'bro-vuetify-paginator': BroVuetifyPaginatorComponent,
   'bro-vuetify-progress-bar': BroVuetifyProgressBarComponent,
   'bro-vuetify-sort-header': BroVuetifySortHeaderComponent,

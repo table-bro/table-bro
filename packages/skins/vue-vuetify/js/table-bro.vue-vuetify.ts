@@ -1,6 +1,7 @@
-import {registerSkin} from '@table-bro/core';
+import {registerSkin, useRowSelection} from '@table-bro/core';
 
 import {BroVuetifyButtonComponent}                                from './bro-button.vue-vuetify';
+import {BroVuetifyCheckboxComponent}                              from './bro-checkbox.vue-vuetify';
 import {BroVuetifyPaginatorComponent}                             from './bro-paginator.vue-vuetify';
 import {BroVuetifyProgressBarComponent}                           from './bro-progress-bar.vue-vuetify';
 import {BroVuetifySortHeaderComponent}                            from './bro-sort-header.vue-vuetify';
@@ -13,7 +14,7 @@ import {BroVuetifyToolbarMainComponent}                           from './toolba
 import {BroVuetifyToolbarComponent}                               from './toolbar/bro-toolbar.vue-vuetify';
 
 // The elements render Vue roots, so they are defined only in the browser: imported without a DOM, as in the server
-// render, the skin only registers its config. The optional elements, tags and switch, come with withTags() and
+// render, the skin only registers its config. The optional elements come with withTags(), withRowSelection() and
 // withSwitch()
 defineElement('bro-vuetify-button', BroVuetifyButtonComponent);
 defineElement('bro-vuetify-paginator', BroVuetifyPaginatorComponent);
@@ -35,6 +36,16 @@ registerSkin('vuetify', vuetifySkinConfig);
 export function withTags(options: {texts?: Partial<BroTagsTexts>} = {}): void {
   setTagsTexts(options.texts ?? {});
   defineElement('bro-vuetify-tags', BroVuetifyTagsComponent);
+}
+
+/**
+ * Connects the selection of rows (rowSelection of the config) and defines its element bro-vuetify-checkbox, a checkbox of Vuetify, unless
+ * it is defined. A page without the call does not carry the code of the selection.
+ * @since 1.4.0
+ */
+export function withRowSelection(): void {
+  useRowSelection();
+  defineElement('bro-vuetify-checkbox', BroVuetifyCheckboxComponent);
 }
 
 /**

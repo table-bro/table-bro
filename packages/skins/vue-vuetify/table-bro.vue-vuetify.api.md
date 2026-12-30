@@ -47,6 +47,9 @@ export declare const vuetifySkinConfig: {
             iconSelector: string;
             beforeRender: (element: Element, value: string) => void;
         };
+        checkbox: {
+            selector: string;
+        };
         filterDrawer: {
             beforeRender: (closeButton: Element) => void;
         };
@@ -109,6 +112,7 @@ export declare const vuetifySkinConfig: {
 export declare function withTags(options?: {
     texts?: Partial<BroTagsTexts>;
 }): void;
+export declare function withRowSelection(): void;
 export declare function withSwitch(): void;
 export type { BroTagsTexts, BroVuetifyInstance, BroVuetifyOptions };
 ```

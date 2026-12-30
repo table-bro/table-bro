@@ -1,0 +1,6 @@
+@use "../../shared/mixins/checkbox" as *;
+
+@mixin styles {
+  // The state layer of 40px around the icon of 24px, whose box has 18px
+  @include selection-checkbox('bro-vuetify-checkbox', 11px);
+}

@@ -31,24 +31,39 @@ function toolbarButton(ligature: string, props: Record<string, unknown>, tooltip
  * the config.
  */
 export class BroVuetifyToolbarMainComponent extends BroVuetifyElement implements BroConfiguredElement {
+  static get observedAttributes(): string[] {
+    return ['selection', 'title', 'select-all'];
+  }
+
   /** The config of the table: the name of the search button. */
   config?: BroResolvedConfig;
+
+  /** The title and the button Select all of the toolbar of the selection change with the selected rows. */
+  attributeChangedCallback(): void {
+    this.update();
+  }
 
   protected content() {
     // The table sets the buttons and the title before the element connects: the buttons as the JSON of the config
     const buttons: (BroButton | BroDropdown)[] = JSON.parse(this.getAttribute('buttons') ?? '[]');
     const dropdown = <BroDropdown | undefined>buttons.find(button => button.mode === 'navbar-dropdown');
     const send = (action: string) => this.emit(events.toolbarEvent, action);
+    const selection = this.hasAttribute('selection');
+    const selectAll = this.getAttribute('select-all');
 
     const mainButtons = (<BroButton[]>buttons.filter(button => button.mode !== 'navbar-dropdown'))
       .map(button => toolbarButton(button.iconHTML ?? '', {'aria-label': button.buttonTitle, onClick: () => send(button.eventType)}, button.buttonTooltip));
 
-    // The hidden menu button keeps the place of the navigation icon of a Material toolbar before the title
+    // The hidden menu button keeps the place of the navigation icon of a Material toolbar before the title; the toolbar
+    // of the selection has its close button there, and no search
     return h(VToolbar, {flat: true}, () => [
-      h(VBtn, {class: 'bro-toolbar-placeholder', icon: true, variant: 'text', density: 'comfortable', tabindex: -1, 'aria-hidden': 'true'}, () => icon('menu')),
-      h('span', {class: 'bro-toolbar-title text-title-large'}, this.getAttribute('title') ?? ''),
+      selection
+        ? toolbarButton('close', {'aria-label': this.config?.texts.toolbarSelection.close, onClick: () => send(events.toolbarSelectionCloseEvent)})
+        : h(VBtn, {class: 'bro-toolbar-placeholder', icon: true, variant: 'text', density: 'comfortable', tabindex: -1, 'aria-hidden': 'true'}, () => icon('menu')),
+      h('span', {class: 'bro-toolbar-title text-title-large'}, this.getAttribute('selection') ?? this.getAttribute('title') ?? ''),
+      selectAll ? h(VBtn, {class: 'bro-toolbar-select-all', variant: 'outlined', onClick: () => send(events.toolbarSelectionAllEvent)}, {prepend: () => icon('done_all'), default: () => selectAll}) : null,
       h('span', {class: 'bro-toolbar-space'}),
-      toolbarButton('search', {class: 'bro-toolbar-button-search', 'aria-label': this.config?.texts.search, onClick: () => send(events.toolbarSearchOpenEvent)}),
+      selection ? null : toolbarButton('search', {class: 'bro-toolbar-button-search', 'aria-label': this.config?.texts.search, onClick: () => send(events.toolbarSearchOpenEvent)}),
       ...mainButtons,
       dropdown ? this.menu(dropdown, send) : null
     ]);

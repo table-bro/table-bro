@@ -6,8 +6,8 @@ import {createVuetify}                       from 'vuetify';
 import {md3}                                 from 'vuetify/blueprints';
 import 'vuetify/styles';
 
-import {themeRules}                                                        from './bro-vuetify-element';
-import {setTagsTexts, setVuetify, vuetifySkinConfig, withSwitch, withTags} from './table-bro.vue-vuetify';
+import {themeRules}                                                                          from './bro-vuetify-element';
+import {setTagsTexts, setVuetify, vuetifySkinConfig, withRowSelection, withSwitch, withTags} from './table-bro.vue-vuetify';
 
 // The CSS of the core and of the skin from their builds: the table measures its columns in them
 const skinCssModule: string = '../dist/table-bro.vue-vuetify.min.css?inline';
@@ -20,6 +20,7 @@ const {default: coreCss} = <{default: string}>await import(/* @vite-ignore */ co
 const vuetify = createVuetify({blueprint: md3});
 
 withTags();
+withRowSelection();
 withSwitch();
 setVuetify(vuetify);
 
@@ -153,6 +154,66 @@ describe('the Vuetify tags', () => {
     expect(getComputedStyle(label).textOverflow).toBe('ellipsis');
     expect(label.scrollWidth).toBeGreaterThan(label.clientWidth);
     expect(tags.querySelector('.v-chip')!.getBoundingClientRect().right).toBeLessThanOrEqual(cell.getBoundingClientRect().right);
+  });
+});
+
+describe('the Vuetify checkbox', () => {
+  it('shows the state and the name of its attributes, and sends a change of the user', () => {
+    const checkbox = element('bro-vuetify-checkbox', {label: 'Select Ivan', checked: 'false', indeterminate: 'true', disabled: 'false'});
+    const changes: boolean[] = [];
+    const input = () => checkbox.querySelector('input')!;
+
+    checkbox.addEventListener('bro-checkbox', event => changes.push((<CustomEvent<boolean>>event).detail));
+
+    expect(input().getAttribute('aria-label')).toBe('Select Ivan');
+    expect([input().checked, input().disabled]).toEqual([false, false]);
+
+    input().click();
+    checkbox.setAttribute('checked', 'true');
+    checkbox.setAttribute('indeterminate', 'false');
+    checkbox.setAttribute('disabled', 'true');
+
+    expect(changes).toEqual([true]);
+    expect([input().checked, input().disabled]).toEqual([true, true]);
+  });
+});
+
+describe('the toolbar of the selection in the Vuetify skin', () => {
+  it('has the close button in place of the navigation icon, no search, and a title that follows the selection', () => {
+    const toolbar = element('bro-vuetify-toolbar-main', {selection: '1 selected', buttons: JSON.stringify([{buttonTitle: 'Delete', eventType: 'delete', iconHTML: 'delete'}])});
+    const actions: string[] = [];
+
+    toolbar.addEventListener(events.toolbarEvent, event => actions.push((<CustomEvent<string>>event).detail));
+
+    const buttons = Array.from(toolbar.querySelectorAll('button'));
+
+    buttons.forEach(button => button.click());
+    toolbar.setAttribute('selection', '2 selected');
+
+    expect(buttons.map(button => button.getAttribute('aria-label'))).toEqual(['Clear selection', 'Delete']);
+    expect(actions).toEqual([events.toolbarSelectionCloseEvent, 'delete']);
+    expect(toolbar.querySelector('.bro-toolbar-title')!.textContent).toBe('2 selected');
+    expect(toolbar.querySelectorAll('button')[1]).toBe(buttons[1]);
+  });
+
+  it('has the button Select all while the table offers it', () => {
+    const toolbar = element('bro-vuetify-toolbar-main', {selection: '5 selected', buttons: '[]'});
+    const actions: string[] = [];
+    const offer = () => toolbar.querySelector<HTMLElement>('.bro-toolbar-select-all:not([hidden])');
+
+    toolbar.addEventListener(events.toolbarEvent, event => actions.push((<CustomEvent<string>>event).detail));
+    expect(offer()).toBeNull();
+
+    toolbar.setAttribute('select-all', 'Select all 430');
+    expect(offer()!.textContent!.trim()).toBe('done_allSelect all 430');
+    // The icon is no part of the name of the button
+    expect(offer()!.querySelector('[aria-hidden="true"]')!.textContent).toBe('done_all');
+
+    offer()!.click();
+    toolbar.removeAttribute('select-all');
+
+    expect(actions).toEqual([events.toolbarSelectionAllEvent]);
+    expect(offer()).toBeNull();
   });
 });
 
