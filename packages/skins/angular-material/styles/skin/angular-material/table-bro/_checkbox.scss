@@ -1,0 +1,6 @@
+@use "../../shared/mixins/checkbox" as *;
+
+@mixin styles {
+  // The state layer of 40px around the box of 18px
+  @include selection-checkbox('bro-mat-checkbox', 11px);
+}

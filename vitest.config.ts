@@ -25,7 +25,7 @@ export default defineConfig({
   optimizeDeps: {
     include: [
       '@angular/common', '@angular/compiler', '@angular/core', '@angular/core/testing', '@angular/elements', '@angular/platform-browser/testing',
-      '@angular/material/button', '@angular/material/chips', '@angular/material/divider', '@angular/material/icon', '@angular/material/menu',
+      '@angular/material/button', '@angular/material/checkbox', '@angular/material/chips', '@angular/material/divider', '@angular/material/icon', '@angular/material/menu',
       '@angular/material/paginator', '@angular/material/progress-bar', '@angular/material/sidenav', '@angular/material/slide-toggle',
       '@angular/material/sort', '@angular/material/toolbar', '@angular/material/tooltip', 'tslib'
     ]

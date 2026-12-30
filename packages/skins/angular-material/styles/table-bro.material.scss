@@ -14,6 +14,7 @@
 @use "./skin/shared/table-bro/table" as shared-table;
 @use "./skin/shared/table-bro/text-ellipsis" as shared-text-ellipsis;
 @use "./skin/angular-material/components/shadows" as mat-shadows;
+@use "./skin/angular-material/table-bro/checkbox" as mat-checkbox;
 @use "./skin/angular-material/table-bro/filter-drawer" as mat-filter-drawer;
 @use "./skin/angular-material/table-bro/paginator" as mat-paginator;
 @use "./skin/angular-material/table-bro/progress-bar" as mat-progress-bar;
@@ -50,6 +51,7 @@
 
 /* Table-bro extensions */
 #{$bro-skin} {
+  @include mat-checkbox.styles;
   @include mat-filter-drawer.styles;
   @include mat-paginator.styles;
   @include mat-progress-bar.styles;

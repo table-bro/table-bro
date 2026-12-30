@@ -9,6 +9,16 @@
     #{$mat-toolbar-selector} {
       border-bottom-width: 1px;
       border-bottom-style: solid;
+
+      // The extra small button of Material 3 in its square shape, by the tokens of the button: Angular Material has the
+      // small button of 40px only. The toolbar of Material gives its buttons the color of its text
+      .bro-toolbar-select-all.mat-mdc-button-base.mat-unthemed {
+        --mat-button-outlined-container-height: #{$bro-toolbar-select-all-height};
+        --mat-button-outlined-container-shape: #{$bro-toolbar-select-all-radius};
+        --mat-button-outlined-horizontal-padding: #{$bro-toolbar-select-all-padding};
+        --mat-button-outlined-icon-offset: 0;
+        --mat-button-outlined-label-text-color: #{$mat-primary-color};
+      }
     }
   }
 }

@@ -1,8 +1,9 @@
 import {EnvironmentInjector, type EnvironmentProviders, inject, makeEnvironmentProviders, provideAppInitializer, type Type} from '@angular/core';
 
-import {TABLE_BRO_ELEMENTS} from '@table-bro/angular';
-import {registerSkin}       from '@table-bro/core';
+import {TABLE_BRO_ELEMENTS}            from '@table-bro/angular';
+import {registerSkin, useRowSelection} from '@table-bro/core';
 
+import {BroMaterialCheckboxComponent}                   from './bro-checkbox.material.component';
 import {BroMaterialSlideToggleComponent}                from './bro-slide-toggle.material.component';
 import {BroMaterialTagsComponent, TableBroMatTagsTexts} from './bro-tags.material.component';
 import {defineTableBroMatElements, tableBroMatElements} from './define-table-bro-mat-elements';
@@ -20,7 +21,7 @@ export interface TableBroMatSkinFeature {
 /**
  * Connects the skin mat: registers its config and defines its elements when the application starts. A feature adds
  * an optional element, which only a table with a certain config uses, so a table without it does not carry its code.
- * @param features - the optional elements: withTags(), withSwitch(), withToolbarMenu()
+ * @param features - the optional elements: withTags(), withRowSelection(), withSwitch(), withToolbarMenu()
  */
 export function provideTableBroMatSkin(...features: TableBroMatSkinFeature[]): EnvironmentProviders {
   const elements = Object.assign({}, ...features.map(feature => feature.elements));
@@ -52,6 +53,14 @@ export function withTags(options: {texts?: {empty?: string}} = {}): TableBroMatS
       }
     }
   };
+}
+
+/**
+ * The selection of rows (rowSelection of the config) and its element bro-mat-checkbox.
+ * @since 1.4.0
+ */
+export function withRowSelection(): TableBroMatSkinFeature {
+  return {elements: {'bro-mat-checkbox': BroMaterialCheckboxComponent}, init: useRowSelection};
 }
 
 /** The element bro-mat-slide-toggle: a boolean of a column as a slide toggle. */

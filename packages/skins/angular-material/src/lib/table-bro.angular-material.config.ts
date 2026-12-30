@@ -43,6 +43,9 @@ export const matSkinConfig = {
         element.setAttribute('icon', 'expand_more');
       }
     },
+    checkbox: {
+      selector: 'bro-mat-checkbox'
+    },
     // The drawer of the skin is TableBroFilterDrawerContainerNg, with its close button in its template
     filterDrawer: {},
     fontIcon: {

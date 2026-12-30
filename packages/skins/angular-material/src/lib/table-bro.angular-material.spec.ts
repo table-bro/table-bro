@@ -7,12 +7,13 @@ import {type BroActionDetail, dispatchAction, events, registerSkin, resolveTexts
 
 import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest';
 
-import {BroMaterialSortHeaderComponent}                                from './bro-sort-header.material.component';
-import {BroMaterialTagsComponent, TableBroMatTagsTexts}                from './bro-tags.material.component';
-import {defineTableBroMatElements}                                     from './define-table-bro-mat-elements';
-import {provideTableBroMatSkin, withSwitch, withTags, withToolbarMenu} from './provide-table-bro-mat-skin';
-import {TableBroFilterDrawerContainerNg}                               from './table-bro-filter-drawer-container-ng';
-import {matSkinConfig}                                                 from './table-bro.angular-material.config';
+import {BroMaterialCheckboxComponent}                                                    from './bro-checkbox.material.component';
+import {BroMaterialSortHeaderComponent}                                                  from './bro-sort-header.material.component';
+import {BroMaterialTagsComponent, TableBroMatTagsTexts}                                  from './bro-tags.material.component';
+import {defineTableBroMatElements}                                                       from './define-table-bro-mat-elements';
+import {provideTableBroMatSkin, withRowSelection, withSwitch, withTags, withToolbarMenu} from './provide-table-bro-mat-skin';
+import {TableBroFilterDrawerContainerNg}                                                 from './table-bro-filter-drawer-container-ng';
+import {matSkinConfig}                                                                   from './table-bro.angular-material.config';
 
 // The real registry of the skins, with the calls of the skin seen
 vi.mock('@table-bro/core', async importOriginal => {
@@ -34,8 +35,8 @@ afterEach(() => {
 });
 
 describe('defineTableBroMatElements', () => {
-  const names = ['ng-mat-paginator', 'ng-mat-progress-bar', 'ng-mat-toolbar', 'bro-mat-button', 'bro-mat-tags', 'bro-mat-slide-toggle', 'bro-mat-sort-header', 'bro-mat-toolbar-main', 'bro-mat-toolbar-more', 'bro-mat-text-ellipsis'];
-  const features = () => Object.assign({}, ...[withTags(), withSwitch(), withToolbarMenu()].map(feature => feature.elements));
+  const names = ['ng-mat-paginator', 'ng-mat-progress-bar', 'ng-mat-toolbar', 'bro-mat-button', 'bro-mat-tags', 'bro-mat-checkbox', 'bro-mat-slide-toggle', 'bro-mat-sort-header', 'bro-mat-toolbar-main', 'bro-mat-toolbar-more', 'bro-mat-text-ellipsis'];
+  const features = () => Object.assign({}, ...[withTags(), withRowSelection(), withSwitch(), withToolbarMenu()].map(feature => feature.elements));
 
   it('defines the elements of the skin and of its features in the browser only, each one once; an element passes a move and goes on its removal', async () => {
     TestBed.overrideProvider(PLATFORM_ID, {useValue: 'server'});
@@ -110,6 +111,32 @@ describe('BroMaterialTagsComponent', () => {
     expect(chips()).toEqual(['No tags']);
 
     TestBed.inject(TableBroMatTagsTexts).empty.set(undefined);
+  });
+});
+
+describe('BroMaterialCheckboxComponent', () => {
+  it('shows the state and the name that the table gives, and sends a change of the user', async () => {
+    const fixture = TestBed.createComponent(BroMaterialCheckboxComponent);
+    const changes: boolean[] = [];
+
+    fixture.componentInstance.changed.subscribe(checked => changes.push(checked));
+    fixture.componentRef.setInput('label', 'Select Ivan');
+    fixture.componentRef.setInput('indeterminate', 'true');
+    await fixture.whenStable();
+
+    const input: HTMLInputElement = fixture.nativeElement.querySelector('input');
+
+    expect(input.getAttribute('aria-label')).toBe('Select Ivan');
+    expect([input.checked, input.indeterminate, input.disabled]).toEqual([false, true, false]);
+
+    input.click();
+    fixture.componentRef.setInput('checked', 'true');
+    fixture.componentRef.setInput('indeterminate', 'false');
+    fixture.componentRef.setInput('disabled', 'true');
+    await fixture.whenStable();
+
+    expect(changes).toEqual([true]);
+    expect([input.checked, input.indeterminate, input.disabled]).toEqual([true, false, true]);
   });
 });
 

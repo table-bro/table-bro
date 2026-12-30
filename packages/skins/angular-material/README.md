@@ -59,8 +59,8 @@ export const appConfig: ApplicationConfig = {
 ```
 
 The elements that only some tables use are optional: a table carries their code only when the application adds them
-with their functions. `withTags()` adds the tags, `withSwitch()` the switch, `withToolbarMenu()` the menu of the toolbar,
-a button of `components.toolbarMain.buttons` with the mode `navbar-dropdown`:
+with their functions. `withTags()` adds the tags, `withRowSelection()` the checkbox of `rowSelection` (since 1.4.0),
+`withSwitch()` the switch, `withToolbarMenu()` the menu of the toolbar, a button of `components.toolbarMain.buttons` with the mode `navbar-dropdown`:
 
 ```ts
 provideTableBroMatSkin(withTags(), withSwitch(), withToolbarMenu())
