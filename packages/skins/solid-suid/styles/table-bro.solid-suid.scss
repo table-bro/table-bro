@@ -14,6 +14,7 @@
 @use "./skin/shared/table-bro/table" as shared-table;
 @use "./skin/shared/table-bro/text-ellipsis" as shared-text-ellipsis;
 @use "./skin/vanilla-js/shared/vendor-extensions/material-based/paginator" as vanilla-paginator-extension;
+@use "./skin/solid-suid/table-bro/checkbox" as suid-checkbox;
 @use "./skin/solid-suid/table-bro/elements" as suid-elements;
 @use "./skin/solid-suid/table-bro/filter-drawer" as suid-filter-drawer;
 @use "./skin/solid-suid/table-bro/paginator" as suid-paginator;
@@ -58,6 +59,7 @@
 
 /* Table-bro extensions */
 #{$bro-skin} {
+  @include suid-checkbox.styles;
   @include suid-filter-drawer.styles;
   @include suid-paginator.styles;
   @include suid-progress-bar.styles;

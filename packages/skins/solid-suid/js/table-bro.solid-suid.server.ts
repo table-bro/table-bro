@@ -4,6 +4,7 @@ import {type JSX, sharedConfig}                         from 'solid-js';
 import {getAssets, renderToString, resolveSSRNode, ssr} from 'solid-js/web';
 
 import {BroSuidButtonComponent}                                                              from './bro-button.solid-suid';
+import {BroSuidCheckboxComponent}                                                            from './bro-checkbox.solid-suid';
 import {BroSuidDropdownComponent}                                                            from './bro-dropdown.solid-suid';
 import {BroSuidProgressBarComponent}                                                         from './bro-progress-bar.solid-suid';
 import {setServerRender}                                                                     from './bro-suid-element';
@@ -23,6 +24,7 @@ import {BroSuidToolbarComponent}                                                
 /** The elements of the skin, the optional ones too: a table of the server uses the ones its columns name. */
 const elements: Record<string, CustomElementConstructor> = {
   'bro-suid-button': BroSuidButtonComponent,
+  'bro-suid-checkbox': BroSuidCheckboxComponent,
   'bro-suid-dropdown': BroSuidDropdownComponent,
   'bro-suid-paginator': BroSuidPaginatorComponent,
   'bro-suid-progress-bar': BroSuidProgressBarComponent,

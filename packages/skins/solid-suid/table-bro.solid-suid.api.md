@@ -44,6 +44,9 @@ export declare const suidSkinConfig: {
             iconSelector: string;
             beforeRender: (element: Element, value: string) => void;
         };
+        checkbox: {
+            selector: string;
+        };
         dropdown: {
             selector: string;
         };
@@ -125,6 +128,7 @@ export declare function attachSuidTooltip(target: Element, text: string | (() =>
 export declare function withTags(options?: {
     texts?: Partial<BroTagsTexts>;
 }): void;
+export declare function withRowSelection(): void;
 export declare function withSwitch(): void;
 export type { BroSuidTooltipOptions, BroSuidTooltipPlacement, BroTagsTexts };
 ```

@@ -31,6 +31,22 @@
     line-height: 1.75rem;
   }
 
+  // The button Select all is the extra small button of Material 3 in its square shape, as the one of mat
+  #{$bro-table-toolbar_container} .bro-toolbar-select-all {
+    height: $bro-toolbar-select-all-height;
+    padding: 0 $bro-toolbar-select-all-padding;
+
+    border-radius: $bro-toolbar-select-all-radius;
+
+    .MuiButton-startIcon {
+      margin-left: 0;
+
+      > .MuiIcon-root {
+        font-size: $bro-toolbar-select-all-icon-size;
+      }
+    }
+  }
+
   // The hidden button keeps the place of the navigation icon; classes, not style attributes, which a strict Content
   // Security Policy blocks
   bro-suid-toolbar-main .bro-toolbar-placeholder {

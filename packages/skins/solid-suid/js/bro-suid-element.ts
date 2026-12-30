@@ -1,8 +1,8 @@
 import {BroDom, BroHTMLElement, isPrerendered} from '@table-bro/core';
 
-import {createPalette, createTheme, type Theme, ThemeProvider}                                              from '@suid/material/styles';
-import {type Accessor, createComponent, createMemo, createRenderEffect, createRoot, createSignal, type JSX} from 'solid-js';
-import {Dynamic, render}                                                                                    from 'solid-js/web';
+import {createPalette, createTheme, type Theme, ThemeProvider}                                                          from '@suid/material/styles';
+import {type Accessor, createComponent, createMemo, createRenderEffect, createRoot, createSignal, type JSX, mergeProps} from 'solid-js';
+import {Dynamic, render}                                                                                                from 'solid-js/web';
 
 import {suidSkinConfig} from './table-bro.solid-suid.config';
 
@@ -199,7 +199,7 @@ export function defineElement(name: string, element: CustomElementConstructor): 
  * @param props - its attributes, its children and its ref
  */
 export function tag(name: string, props: Record<string, unknown>): JSX.Element {
-  return createComponent(Dynamic, {component: name, ...props});
+  return createComponent(Dynamic, mergeProps(props, {component: name}));
 }
 
 /**

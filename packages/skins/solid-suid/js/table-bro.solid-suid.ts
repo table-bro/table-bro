@@ -1,6 +1,7 @@
-import {type BroSkinConfig, registerSkin} from '@table-bro/core';
+import {type BroSkinConfig, registerSkin, useRowSelection} from '@table-bro/core';
 
 import {BroSuidButtonComponent}                                                              from './bro-button.solid-suid';
+import {BroSuidCheckboxComponent}                                                            from './bro-checkbox.solid-suid';
 import {BroSuidDropdownComponent}                                                            from './bro-dropdown.solid-suid';
 import {BroSuidProgressBarComponent}                                                         from './bro-progress-bar.solid-suid';
 import {defineElement}                                                                       from './bro-suid-element';
@@ -13,7 +14,7 @@ import {BroSuidToolbarMainComponent}                                            
 import {BroSuidToolbarComponent}                                                             from './toolbar/bro-toolbar.solid-suid';
 
 // The elements render Solid roots, so they are defined only in the browser: imported without a DOM, as in the server
-// render, the skin only registers its config. The optional elements, tags and switch, come with withTags() and
+// render, the skin only registers its config. The optional elements come with withTags(), withRowSelection() and
 // withSwitch()
 defineElement('bro-suid-button', BroSuidButtonComponent);
 defineElement('bro-suid-dropdown', BroSuidDropdownComponent);
@@ -54,6 +55,16 @@ registerSkin('suid', withTooltips(suidSkinConfig));
 export function withTags(options: {texts?: Partial<BroTagsTexts>} = {}): void {
   setTagsTexts(options.texts ?? {});
   defineElement('bro-suid-tags', BroSuidTagsComponent);
+}
+
+/**
+ * Connects the selection of rows (rowSelection of the config) and defines its element bro-suid-checkbox, a checkbox of SUID, unless
+ * it is defined. A page without the call does not carry the code of the selection.
+ * @since 1.4.0
+ */
+export function withRowSelection(): void {
+  useRowSelection();
+  defineElement('bro-suid-checkbox', BroSuidCheckboxComponent);
 }
 
 /**

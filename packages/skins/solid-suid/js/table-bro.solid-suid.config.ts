@@ -47,6 +47,9 @@ export const suidSkinConfig = {
         element.setAttribute('icon', 'expand_more');
       }
     },
+    checkbox: {
+      selector: 'bro-suid-checkbox'
+    },
     dropdown: {
       selector: 'bro-suid-dropdown'
     },
