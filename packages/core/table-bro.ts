@@ -4,6 +4,7 @@ import {copyAppObject}                                                          
 import {resolveConfig}                                                                                                                                                from './shared/config';
 import {createContext}                                                                                                                                                from './shared/context';
 import {BroHTMLElement}                                                                                                                                               from './shared/html';
+import {selectors as sharedSelectors}                                                                                                                                 from './shared/shared-selectors';
 import {getSkin}                                                                                                                                                      from './shared/skins';
 import {selectors}                                                                                                                                                    from './table-bro-selectors';
 import type {BroAppendRowsOptions, BroCol, BroConfigureOptions, BroEventDetail, BroReplaceRowsOptions, BroResolvedConfig, BroRow, BroTableState, TableBroHTMLElement} from './types/table-bro';
@@ -344,6 +345,14 @@ function resolveTable<T extends object>(element: HTMLElement, options: BroConfig
       className: 'bro-col_text-left bro-cell-number',
       sortKey: selectors.rowCounter
     });
+  }
+
+  // The buttons of the details in the last column stay at the right edge of the table
+  const last = cols.at(-1);
+  const detailsLast = !!last && (typeof last.component === 'string' ? last.component : last.component?.selector) === detailsButtonSelector;
+
+  if (detailsLast) {
+    last.className = [last.className, 'bro-col_text-right', sharedSelectors.detailsColumn].filter(Boolean).join(' ');
   }
 
   if (!element.getAttribute('id')) {

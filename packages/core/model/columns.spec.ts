@@ -1,8 +1,8 @@
 import {describe, expect, it} from 'vitest';
 
-import {selectors}                                                          from '../table-bro-selectors';
-import type {BroCol}                                                        from '../types/table-bro';
-import {type BroColumnMeasure, createColumns, layoutColumns, longestValues} from './columns';
+import {selectors}                                                                          from '../table-bro-selectors';
+import type {BroCol}                                                                        from '../types/table-bro';
+import {type BroColumnMeasure, createColumns, layoutColumns, longestValues, shareFreeWidth} from './columns';
 
 describe('createColumns', () => {
   it('keys a column by its name, else by its sort key, else by its position', () => {
@@ -115,6 +115,25 @@ describe('layoutColumns', () => {
 
   it('lays a table without components out as before', () => {
     expect(layoutColumns(body(300, 50, 400, 100), 600, undefined, [false, false, false, false])).toEqual([205, 50, 205, 100]);
+  });
+});
+
+describe('shareFreeWidth', () => {
+  it('gives the free width to the columns before the ones at the right edge, by their widths', () => {
+    const columns = body(90, 190, 40, 100);
+
+    shareFreeWidth(columns, 760, [false, false, true, true]);
+    expect(columns.map(({freeWidth}) => freeWidth)).toEqual([100, 200, 0, 0]);
+  });
+
+  it('gives nothing without free width, and leaves a table without columns at its edge to the browser', () => {
+    const full = body(300, 100);
+    const plain = body(100, 100);
+
+    shareFreeWidth(full, 300, [false, true]);
+    shareFreeWidth(plain, 600, [false, false]);
+    expect(full.map(({freeWidth}) => freeWidth)).toEqual([0, 0]);
+    expect(plain.map(({freeWidth}) => freeWidth)).toEqual([undefined, undefined]);
   });
 });
 

@@ -1,3 +1,4 @@
+import {selectors as sharedSelectors}       from '../shared/shared-selectors';
 import {selectors}                          from '../table-bro-selectors';
 import type {BroContext}                    from '../types/context';
 import type {BroCol, BroRow, BroSortHeader} from '../types/table-bro';
@@ -38,6 +39,8 @@ export interface BroColumnMeasure {
   targetWidth: number;
   /** The left and right paddings of the measured cell, in px. */
   paddings: number;
+  /** The free width of the table that the cell takes besides its content, in px; only in a table with columns at its right edge. */
+  freeWidth?: number;
 }
 
 /**
@@ -102,10 +105,41 @@ export function distributeColumnWidths(ctx: BroContext, tableBroWidth: number, k
     columns[i].targetWidth = width;
   });
 
+  if (!thead) {
+    shareFreeWidth(columns, tableBroWidth, ctx.columns.map(({col}) => isEndColumn(col)));
+  }
+
   // The header of a table that shows no rows at its first widths waits for the widths that the rows give it
   if (thead && model.headerBeforeRows === undefined) {
     model.headerBeforeRows = !state.rows?.length;
   }
+}
+
+/** The columns of the buttons of the details stay at the right edge of the table, as wide as their buttons. */
+function isEndColumn({className}: BroCol): boolean {
+  return !!className?.split(' ').includes(sharedSelectors.detailsColumn);
+}
+
+/**
+ * The browser shares the free width of a table between all its columns by their widths. In a table with columns at its
+ * right edge the other columns take it, by their widths too, so the buttons at the edge stay next to each other.
+ * @param columns - the columns with their target widths
+ * @param tableWidth - the width of the table
+ * @param end - whether each column, by its index, stays at the right edge
+ */
+export function shareFreeWidth(columns: BroColumnMeasure[], tableWidth: number, end: boolean[]): void {
+  if (!end.includes(true)) {
+    return;
+  }
+
+  const width = ({targetWidth, paddings}: BroColumnMeasure) => targetWidth + paddings;
+  const free = Math.max(0, tableWidth - columns.reduce((sum, column) => sum + width(column), 0));
+  const others = columns.filter((_, i) => !end[i]);
+  const total = others.reduce((sum, column) => sum + width(column), 0);
+
+  columns.forEach((column, i) => {
+    column.freeWidth = (!end[i] && total) ? free * width(column) / total : 0;
+  });
 }
 
 /**

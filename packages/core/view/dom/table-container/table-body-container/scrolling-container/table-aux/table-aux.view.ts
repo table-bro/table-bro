@@ -198,8 +198,15 @@ export class BroTableAux implements BroView {
 
       const targetWidth = col.targetWidth;
 
+      // A cell with its share of the free width fills the table exactly, with its paddings (box-sizing: border-box); without
+      // the shares the browser widens the cells itself
+      const cellWidth = (col.freeWidth === undefined) ? targetWidth : targetWidth + col.paddings + col.freeWidth;
+
       return `
-        ${rule(cell)},
+        ${rule(cell)} {
+          width: ${cellWidth}px;
+        }
+
         ${rule(`${cell} .${selectors.tableCellTextEllipsisContainer}`)},
         ${rule(`${cell} .bro-cell_component`)} {
           width: ${targetWidth}px;

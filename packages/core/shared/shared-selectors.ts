@@ -24,5 +24,8 @@ export const enum selectors {
 
   // Components
   tableCellTextEllipsisContainer = 'bro-cell_text-ellipsis-container',
-  tableCellTextEllipsis = 'bro-cell_text-ellipsis'
+  tableCellTextEllipsis = 'bro-cell_text-ellipsis',
+
+  /** The last column with the buttons of the details, at the right edge of the table. */
+  detailsColumn = 'bro-cell-details-button'
 }
