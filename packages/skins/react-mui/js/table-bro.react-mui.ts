@@ -1,6 +1,7 @@
-import {registerSkin} from '@table-bro/core';
+import {registerSkin, useRowSelection} from '@table-bro/core';
 
 import {BroMuiButtonComponent}                                from './bro-button.react-mui';
+import {BroMuiCheckboxComponent}                              from './bro-checkbox.react-mui';
 import {defineElement}                                        from './bro-mui-element';
 import {BroMuiPaginatorComponent}                             from './bro-paginator.react-mui';
 import {BroMuiProgressBarComponent}                           from './bro-progress-bar.react-mui';
@@ -14,7 +15,8 @@ import {BroMuiToolbarComponent}                               from './toolbar/br
 
 // The elements render React roots, so they are defined only in the browser: imported without a DOM, as in the server
 // render, the skin only registers its config, and a prerender renders its elements with the server entry of the skin
-// (table-bro.react-mui.server.ts). The optional elements, tags and switch, come with withTags() and withSwitch()
+// (table-bro.react-mui.server.ts). The optional elements come with withTags(), withRowSelection() and
+// withSwitch()
 defineElement('bro-mui-button', BroMuiButtonComponent);
 defineElement('bro-mui-paginator', BroMuiPaginatorComponent);
 defineElement('bro-mui-progress-bar', BroMuiProgressBarComponent);
@@ -34,6 +36,16 @@ registerSkin('mui', muiSkinConfig);
 export function withTags(options: {texts?: Partial<BroTagsTexts>} = {}): void {
   setTagsTexts(options.texts ?? {});
   defineElement('bro-mui-tags', BroMuiTagsComponent);
+}
+
+/**
+ * Connects the selection of rows (rowSelection of the config) and defines its element bro-mui-checkbox, a checkbox of MUI, unless
+ * it is defined. A page without the call does not carry the code of the selection.
+ * @since 1.4.0
+ */
+export function withRowSelection(): void {
+  useRowSelection();
+  defineElement('bro-mui-checkbox', BroMuiCheckboxComponent);
 }
 
 /**

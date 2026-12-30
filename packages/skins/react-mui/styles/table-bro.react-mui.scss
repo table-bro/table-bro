@@ -13,6 +13,7 @@
 @use "./skin/shared/table-bro/state" as shared-state;
 @use "./skin/shared/table-bro/table" as shared-table;
 @use "./skin/shared/table-bro/text-ellipsis" as shared-text-ellipsis;
+@use "./skin/react-mui/table-bro/checkbox" as mui-checkbox;
 @use "./skin/react-mui/table-bro/elements" as mui-elements;
 @use "./skin/react-mui/table-bro/filter-drawer" as mui-filter-drawer;
 @use "./skin/react-mui/table-bro/paginator" as mui-paginator;
@@ -47,6 +48,7 @@
 
 /* Table-bro extensions */
 #{$bro-skin} {
+  @include mui-checkbox.styles;
   @include mui-filter-drawer.styles;
   @include mui-paginator.styles;
   @include mui-progress-bar.styles;

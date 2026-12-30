@@ -6,6 +6,7 @@ import {createElement, type ReactNode} from 'react';
 import {renderToString}                from 'react-dom/server';
 
 import {BroMuiButtonComponent}       from './bro-button.react-mui';
+import {BroMuiCheckboxComponent}     from './bro-checkbox.react-mui';
 import {setServerRender}             from './bro-mui-element';
 import {BroMuiPaginatorComponent}    from './bro-paginator.react-mui';
 import {BroMuiProgressBarComponent}  from './bro-progress-bar.react-mui';
@@ -25,6 +26,7 @@ import {BroMuiToolbarComponent}      from './toolbar/bro-toolbar.react-mui';
 /** The elements of the skin, the optional ones too: a table of the server uses the ones its columns name. */
 const elements: Record<string, CustomElementConstructor> = {
   'bro-mui-button': BroMuiButtonComponent,
+  'bro-mui-checkbox': BroMuiCheckboxComponent,
   'bro-mui-paginator': BroMuiPaginatorComponent,
   'bro-mui-progress-bar': BroMuiProgressBarComponent,
   'bro-mui-sort-header': BroMuiSortHeaderComponent,

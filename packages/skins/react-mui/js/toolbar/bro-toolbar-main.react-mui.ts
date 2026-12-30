@@ -1,5 +1,6 @@
 import {type BroButton, type BroConfiguredElement, type BroDropdown, type BroResolvedConfig, events} from '@table-bro/core';
 
+import Button                                         from '@mui/material/Button';
 import Divider                                        from '@mui/material/Divider';
 import Icon                                           from '@mui/material/Icon';
 import IconButton                                     from '@mui/material/IconButton';
@@ -12,12 +13,7 @@ import Tooltip                                        from '@mui/material/Toolti
 import {createElement as h, type ReactNode, useState} from 'react';
 
 import {BroMuiElement, tooltipSlotProps} from '../bro-mui-element';
-
-/**
- * The text of the items of the menu: the label large text of Material 3, as the menu of mat, by the subtitle2 text of the
- * theme, 14px in the medium weight, on a line of 20px. The items of MUI have the body1 text of 16px.
- */
-const menuItemText = {variant: 'subtitle2', sx: {lineHeight: '1.25rem'}} as const;
+import {menuItemText}                    from '../menu-text';
 
 /**
  * The menu of the toolbar: an icon button with the title of the menu as its name, and the items of the menu of MUI
@@ -51,14 +47,25 @@ function BroMuiToolbarMenu({dropdown, onAction}: {dropdown: BroDropdown; onActio
  * config.
  */
 export class BroMuiToolbarMainComponent extends BroMuiElement implements BroConfiguredElement {
+  static get observedAttributes(): string[] {
+    return ['selection', 'title', 'select-all'];
+  }
+
   /** The config of the table: the name of the search button. */
   config?: BroResolvedConfig;
+
+  /** The title and the button Select all of the toolbar of the selection change with the selected rows. */
+  attributeChangedCallback(): void {
+    this.update();
+  }
 
   protected content() {
     // The table sets the buttons and the title before the element connects: the buttons as the JSON of the config
     const buttons: (BroButton | BroDropdown)[] = JSON.parse(this.getAttribute('buttons') ?? '[]');
     const dropdown = <BroDropdown | undefined>buttons.find(button => button.mode === 'navbar-dropdown');
     const send = (action: string) => this.emit(events.toolbarEvent, action);
+    const selection = this.hasAttribute('selection');
+    const selectAll = this.getAttribute('select-all');
 
     const mainButtons = (<BroButton[]>buttons.filter(button => button.mode !== 'navbar-dropdown')).map((button, i) => h(Tooltip, {
       key: i,
@@ -68,16 +75,22 @@ export class BroMuiToolbarMainComponent extends BroMuiElement implements BroConf
       children: h(IconButton, {'aria-label': button.buttonTitle, onClick: () => send(button.eventType)}, h(Icon, null, button.iconHTML))
     }));
 
-    // The hidden menu button keeps the place of the navigation icon of a Material toolbar before the title
+    // The hidden menu button keeps the place of the navigation icon of a Material toolbar before the title; the toolbar
+    // of the selection has its close button there, and no search
     return h(Toolbar, null,
-      h(IconButton, {className: 'bro-toolbar-placeholder', tabIndex: -1, 'aria-hidden': true}, h(Icon, null, 'menu')),
-      h('span', {className: 'bro-toolbar-title'}, this.getAttribute('title')),
+      selection
+        ? h(IconButton, {'aria-label': this.config?.texts.toolbarSelection.close, onClick: () => send(events.toolbarSelectionCloseEvent)}, h(Icon, null, 'close'))
+        : h(IconButton, {className: 'bro-toolbar-placeholder', tabIndex: -1, 'aria-hidden': true}, h(Icon, null, 'menu')),
+      h('span', {className: 'bro-toolbar-title'}, this.getAttribute('selection') ?? this.getAttribute('title')),
+      selectAll ? h(Button, {className: 'bro-toolbar-select-all', type: 'button', variant: 'outlined', startIcon: h(Icon, null, 'done_all'), onClick: () => send(events.toolbarSelectionAllEvent)}, selectAll) : null,
       h('span', {className: 'bro-toolbar-space'}),
-      h(IconButton, {
-        className: 'bro-toolbar-button-search',
-        'aria-label': this.config?.texts.search,
-        onClick: () => send(events.toolbarSearchOpenEvent)
-      }, h(Icon, null, 'search')),
+      selection
+        ? null
+        : h(IconButton, {
+            className: 'bro-toolbar-button-search',
+            'aria-label': this.config?.texts.search,
+            onClick: () => send(events.toolbarSearchOpenEvent)
+          }, h(Icon, null, 'search')),
       mainButtons,
       dropdown ? h(BroMuiToolbarMenu, {dropdown, onAction: send}) : null);
   }

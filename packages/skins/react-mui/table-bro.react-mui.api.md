@@ -43,6 +43,9 @@ export declare const muiSkinConfig: {
             iconSelector: string;
             beforeRender: (element: Element, value: string) => void;
         };
+        checkbox: {
+            selector: string;
+        };
         filterDrawer: {
             beforeRender: (closeButton: Element) => void;
         };
@@ -105,6 +108,7 @@ export declare const muiSkinConfig: {
 export declare function withTags(options?: {
     texts?: Partial<BroTagsTexts>;
 }): void;
+export declare function withRowSelection(): void;
 export declare function withSwitch(): void;
 export type { BroTagsTexts };
 ```

@@ -47,6 +47,9 @@ export const muiSkinConfig = {
         element.setAttribute('icon', 'expand_more');
       }
     },
+    checkbox: {
+      selector: 'bro-mui-checkbox'
+    },
     filterDrawer: {
       beforeRender: (closeButton: Element) => {
         closeButton.setAttribute('icon', 'close');
