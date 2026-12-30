@@ -15,11 +15,24 @@ const menuSpace: number = 4;
  * Svelte with its items in a popover, which closes on a click outside it and on Escape.
  */
 export class BroM3SvelteToolbarMainComponent extends BroM3SvelteElement implements BroConfiguredElement {
+  static get observedAttributes(): string[] {
+    return ['selection', 'title', 'select-all'];
+  }
+
   /** The config of the table: the name of the search button. */
   config?: BroResolvedConfig;
 
   /** Removes the tooltips of the buttons when the element leaves the DOM. */
   private releases: (() => void)[] = [];
+  /** The button Select all of the toolbar of the selection, hidden without its title. */
+  private selectAllEl: HTMLElement | null = null;
+  /** The node of the title. */
+  private titleEl: HTMLElement | null = null;
+
+  /** The title and the button Select all of the toolbar of the selection change with the selected rows. */
+  attributeChangedCallback(): void {
+    this.update();
+  }
 
   protected render(container: HTMLElement): void {
     const dom = new BroDom(this.ownerDocument);
@@ -28,22 +41,38 @@ export class BroM3SvelteToolbarMainComponent extends BroM3SvelteElement implemen
     const buttons: (BroButton | BroDropdown)[] = JSON.parse(this.getAttribute('buttons') ?? '[]');
     const dropdown = <BroDropdown | undefined>buttons.find(button => button.mode === 'navbar-dropdown');
     const send = (action: string) => this.emit(events.toolbarEvent, action);
+    const selection = this.hasAttribute('selection');
 
     toolbar.className = 'bro-m3-svelte-toolbar';
     container.append(toolbar);
 
-    // The hidden menu button keeps the place of the navigation icon of a top app bar before the title
-    this.iconButton(toolbar, 'menu', {tabindex: -1, 'aria-hidden': 'true'}, 'bro-toolbar-placeholder');
+    // The hidden menu button keeps the place of the navigation icon of a top app bar before the title; the toolbar of the
+    // selection has its close button there, and no search
+    if (selection) {
+      this.iconButton(toolbar, 'close', {'aria-label': this.config?.texts.toolbarSelection.close, onclick: () => send(events.toolbarSelectionCloseEvent)});
+    } else {
+      this.iconButton(toolbar, 'menu', {tabindex: -1, 'aria-hidden': 'true'}, 'bro-toolbar-placeholder');
+    }
 
     const title = dom.createElement('span');
     const space = dom.createElement('span');
 
     title.className = 'bro-toolbar-title';
-    title.textContent = this.getAttribute('title');
+    this.titleEl = title;
     space.className = 'bro-toolbar-space';
-    toolbar.append(title, space);
+    toolbar.append(title);
 
-    this.iconButton(toolbar, 'search', {'aria-label': this.config?.texts.search, onclick: () => send(events.toolbarSearchOpenEvent)}, 'bro-toolbar-button-search');
+    if (selection) {
+      this.mountPart(Button, toolbar, {variant: 'outlined', size: 'xs', square: true, onclick: () => send(events.toolbarSelectionAllEvent), children: new BroM3SvelteMarkup().of(`<span class="bro-m3-svelte-button-label">${iconHTML('done_all')}<span class="bro-toolbar-select-all-title"></span></span>`)});
+      this.selectAllEl = <HTMLElement>toolbar.lastElementChild;
+      this.selectAllEl.classList.add('bro-toolbar-select-all');
+    }
+
+    toolbar.append(space);
+
+    if (!selection) {
+      this.iconButton(toolbar, 'search', {'aria-label': this.config?.texts.search, onclick: () => send(events.toolbarSearchOpenEvent)}, 'bro-toolbar-button-search');
+    }
 
     (<BroButton[]>buttons.filter(button => button.mode !== 'navbar-dropdown')).forEach(button => {
       const node = this.iconButton(toolbar, button.iconHTML ?? '', {'aria-label': button.buttonTitle, onclick: () => send(button.eventType)});
@@ -57,12 +86,24 @@ export class BroM3SvelteToolbarMainComponent extends BroM3SvelteElement implemen
   }
 
   protected refresh(): void {
-    // The toolbar renders the title and the buttons of the config once: the table renders a new toolbar for a new config
+    // The toolbar renders the buttons once: the table renders a new toolbar for new buttons
+    if (this.titleEl) {
+      this.titleEl.textContent = this.getAttribute('selection') ?? this.getAttribute('title');
+    }
+
+    if (this.selectAllEl) {
+      const selectAll = this.getAttribute('select-all');
+
+      this.selectAllEl.hidden = !selectAll;
+      this.selectAllEl.querySelector('.bro-toolbar-select-all-title')!.textContent = selectAll;
+    }
   }
 
   protected override unmounted(): void {
     this.releases.forEach(release => release());
     this.releases = [];
+    this.selectAllEl = null;
+    this.titleEl = null;
   }
 
   /**

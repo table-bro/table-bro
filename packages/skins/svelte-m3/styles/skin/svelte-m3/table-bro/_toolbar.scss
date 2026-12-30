@@ -32,6 +32,21 @@
     @include m3-title-large;
   }
 
+  // The button Select all is the extra small button of M3 Svelte in its square shape, which it keeps when pressed, with
+  // the primary color of the button of mat
+  bro-m3-svelte-toolbar-main button.m3-container.m3-layer.bro-toolbar-select-all {
+    --pressed-shape: var(--square-shape);
+
+    color: var(--m3c-primary);
+
+    .bro-m3-svelte-icon {
+      width: $bro-toolbar-select-all-icon-size;
+      height: $bro-toolbar-select-all-icon-size;
+
+      font-size: $bro-toolbar-select-all-icon-size;
+    }
+  }
+
   // The hidden button keeps the place of the navigation icon; classes, not style attributes, which a strict Content
   // Security Policy blocks
   bro-m3-svelte-toolbar-main .bro-toolbar-placeholder {

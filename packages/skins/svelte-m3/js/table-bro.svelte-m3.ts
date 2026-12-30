@@ -1,6 +1,7 @@
-import {registerSkin} from '@table-bro/core';
+import {registerSkin, useRowSelection} from '@table-bro/core';
 
 import {BroM3SvelteButtonComponent}                                from './bro-button.svelte-m3';
+import {BroM3SvelteCheckboxComponent}                              from './bro-checkbox.svelte-m3';
 import {defineElement}                                             from './bro-m3-svelte-element';
 import {BroM3SveltePaginatorComponent}                             from './bro-paginator.svelte-m3';
 import {BroM3SvelteProgressBarComponent}                           from './bro-progress-bar.svelte-m3';
@@ -14,7 +15,8 @@ import {BroM3SvelteToolbarComponent}                               from './toolb
 
 // The elements are defined only in the browser: imported without a DOM, as in the server render, the skin only
 // registers its config, and a prerender renders its elements with the server entry of the skin
-// (table-bro.svelte-m3.server.ts). The optional elements, tags and switch, come with withTags() and withSwitch()
+// (table-bro.svelte-m3.server.ts). The optional elements come with withTags(), withRowSelection() and
+// withSwitch()
 defineElement('bro-m3-svelte-button', BroM3SvelteButtonComponent);
 defineElement('bro-m3-svelte-paginator', BroM3SveltePaginatorComponent);
 defineElement('bro-m3-svelte-progress-bar', BroM3SvelteProgressBarComponent);
@@ -34,6 +36,16 @@ registerSkin('m3-svelte', m3SvelteSkinConfig);
 export function withTags(options: {texts?: Partial<BroTagsTexts>} = {}): void {
   setTagsTexts(options.texts ?? {});
   defineElement('bro-m3-svelte-tags', BroM3SvelteTagsComponent);
+}
+
+/**
+ * Connects the selection of rows (rowSelection of the config) and defines its element bro-m3-svelte-checkbox, a checkbox of M3 Svelte, unless
+ * it is defined. A page without the call does not carry the code of the selection.
+ * @since 1.4.0
+ */
+export function withRowSelection(): void {
+  useRowSelection();
+  defineElement('bro-m3-svelte-checkbox', BroM3SvelteCheckboxComponent);
 }
 
 /**

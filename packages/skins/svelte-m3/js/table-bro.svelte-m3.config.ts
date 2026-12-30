@@ -45,6 +45,9 @@ export const m3SvelteSkinConfig = {
         element.setAttribute('icon', 'expand_more');
       }
     },
+    checkbox: {
+      selector: 'bro-m3-svelte-checkbox'
+    },
     filterDrawer: {
       beforeRender: (closeButton: Element) => {
         closeButton.setAttribute('icon', 'close');

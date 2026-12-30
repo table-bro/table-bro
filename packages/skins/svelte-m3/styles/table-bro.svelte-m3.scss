@@ -13,6 +13,7 @@
 @use "./skin/shared/table-bro/state" as shared-state;
 @use "./skin/shared/table-bro/table" as shared-table;
 @use "./skin/shared/table-bro/text-ellipsis" as shared-text-ellipsis;
+@use "./skin/svelte-m3/table-bro/checkbox" as m3-checkbox;
 @use "./skin/svelte-m3/table-bro/elements" as m3-elements;
 @use "./skin/svelte-m3/table-bro/paginator" as m3-paginator;
 @use "./skin/svelte-m3/table-bro/progress-bar" as m3-progress-bar;
@@ -47,6 +48,7 @@
 
 /* Table-bro extensions */
 #{$bro-skin} {
+  @include m3-checkbox.styles;
   @include m3-paginator.styles;
   @include m3-progress-bar.styles;
   @include m3-sort-header.styles;

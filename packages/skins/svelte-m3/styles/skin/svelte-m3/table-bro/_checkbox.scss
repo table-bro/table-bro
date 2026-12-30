@@ -1,0 +1,34 @@
+@use "../../shared/mixins/checkbox" as *;
+
+@mixin styles {
+  // The box of 18px alone: the state layer of M3 Svelte lies around it out of the flow
+  @include selection-checkbox('bro-m3-svelte-checkbox');
+
+  bro-m3-svelte-checkbox .bro-m3-svelte-checkbox {
+    display: inline-flex;
+
+    vertical-align: middle;
+
+    // The indeterminate state of Material 3, which the checkbox of M3 Svelte does not draw: the filled box with a dash
+    input:indeterminate + .layer-container {
+      color: var(--m3c-primary);
+
+      .checkbox-box {
+        background-color: var(--m3c-primary);
+
+        &::after {
+          content: "";
+
+          position: absolute;
+          top: calc(50% - .0625rem);
+          left: calc(50% - .3125rem);
+
+          width: .625rem;
+          height: .125rem;
+
+          background: var(--m3c-on-primary);
+        }
+      }
+    }
+  }
+}

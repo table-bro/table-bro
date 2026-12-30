@@ -4,8 +4,8 @@ import {mount, unmount}                      from 'svelte';
 import {afterEach, describe, expect, it, vi} from 'vitest';
 import {userEvent}                           from 'vitest/browser';
 
-import OrdersTable                                                                     from './orders-table.fixture.svelte';
-import {attachM3SvelteTooltip, m3SvelteSkinConfig, setTagsTexts, withSwitch, withTags} from './table-bro.svelte-m3';
+import OrdersTable                                                                                       from './orders-table.fixture.svelte';
+import {attachM3SvelteTooltip, m3SvelteSkinConfig, setTagsTexts, withRowSelection, withSwitch, withTags} from './table-bro.svelte-m3';
 
 // The CSS of the core and of the skin from their builds: the table measures its columns in them. The theme of M3
 // Svelte is the one of the application: its styles come with its components, which the specs compile
@@ -16,6 +16,7 @@ const {default: coreCss} = <{default: string}>await import(/* @vite-ignore */ co
 
 // The optional elements, as a page with tags and switches defines them after the import of the skin
 withTags();
+withRowSelection();
 withSwitch();
 
 // The elements of the skin m3-svelte, as the table creates them: with the config of a table
@@ -102,6 +103,66 @@ describe('the M3 tags', () => {
     setTagsTexts({empty: 'No tags'});
 
     expect(empty.querySelector('label.m3-container')!.textContent!.trim()).toBe('No tags');
+  });
+});
+
+describe('the M3 checkbox', () => {
+  it('shows the state and the name of its attributes, and sends a change of the user', () => {
+    const checkbox = element('bro-m3-svelte-checkbox', {label: 'Select Ivan', checked: 'false', indeterminate: 'true', disabled: 'false'});
+    const changes: boolean[] = [];
+    const input = () => checkbox.querySelector('input')!;
+
+    checkbox.addEventListener('bro-checkbox', event => changes.push((<CustomEvent<boolean>>event).detail));
+
+    expect(input().getAttribute('aria-label')).toBe('Select Ivan');
+    expect([input().checked, input().disabled]).toEqual([false, false]);
+
+    input().click();
+    checkbox.setAttribute('checked', 'true');
+    checkbox.setAttribute('indeterminate', 'false');
+    checkbox.setAttribute('disabled', 'true');
+
+    expect(changes).toEqual([true]);
+    expect([input().checked, input().disabled]).toEqual([true, true]);
+  });
+});
+
+describe('the toolbar of the selection in the M3 skin', () => {
+  it('has the close button in place of the navigation icon, no search, and a title that follows the selection', () => {
+    const toolbar = element('bro-m3-svelte-toolbar-main', {selection: '1 selected', buttons: JSON.stringify([{buttonTitle: 'Delete', eventType: 'delete', iconHTML: 'delete'}])});
+    const actions: string[] = [];
+
+    toolbar.addEventListener(events.toolbarEvent, event => actions.push((<CustomEvent<string>>event).detail));
+
+    const buttons = Array.from(toolbar.querySelectorAll<HTMLElement>('button:not([hidden])'));
+
+    buttons.forEach(button => button.click());
+    toolbar.setAttribute('selection', '2 selected');
+
+    expect(buttons.map(button => button.getAttribute('aria-label'))).toEqual(['Clear selection', 'Delete']);
+    expect(actions).toEqual([events.toolbarSelectionCloseEvent, 'delete']);
+    expect(toolbar.querySelector('.bro-toolbar-title')!.textContent).toBe('2 selected');
+    expect(toolbar.querySelectorAll<HTMLElement>('button:not([hidden])')[1]).toBe(buttons[1]);
+  });
+
+  it('has the button Select all while the table offers it', () => {
+    const toolbar = element('bro-m3-svelte-toolbar-main', {selection: '5 selected', buttons: '[]'});
+    const actions: string[] = [];
+    const offer = () => toolbar.querySelector<HTMLElement>('.bro-toolbar-select-all:not([hidden])');
+
+    toolbar.addEventListener(events.toolbarEvent, event => actions.push((<CustomEvent<string>>event).detail));
+    expect(offer()).toBeNull();
+
+    toolbar.setAttribute('select-all', 'Select all 430');
+    expect(offer()!.textContent!.trim()).toBe('done_allSelect all 430');
+    // The icon is no part of the name of the button
+    expect(offer()!.querySelector('[aria-hidden="true"]')!.textContent).toBe('done_all');
+
+    offer()!.click();
+    toolbar.removeAttribute('select-all');
+
+    expect(actions).toEqual([events.toolbarSelectionAllEvent]);
+    expect(offer()).toBeNull();
   });
 });
 

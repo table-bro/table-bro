@@ -4,6 +4,7 @@ import type {Component} from 'svelte';
 import {render}         from 'svelte/server';
 
 import {BroM3SvelteButtonComponent}             from './bro-button.svelte-m3';
+import {BroM3SvelteCheckboxComponent}           from './bro-checkbox.svelte-m3';
 import {type BroM3SvelteProps, setServerRender} from './bro-m3-svelte-element';
 import {BroM3SveltePaginatorComponent}          from './bro-paginator.svelte-m3';
 import {BroM3SvelteProgressBarComponent}        from './bro-progress-bar.svelte-m3';
@@ -24,6 +25,7 @@ import {BroM3SvelteToolbarComponent}            from './toolbar/bro-toolbar.svel
 /** The elements of the skin, the optional ones too: a table of the server uses the ones its columns name. */
 const elements: Record<string, CustomElementConstructor> = {
   'bro-m3-svelte-button': BroM3SvelteButtonComponent,
+  'bro-m3-svelte-checkbox': BroM3SvelteCheckboxComponent,
   'bro-m3-svelte-paginator': BroM3SveltePaginatorComponent,
   'bro-m3-svelte-progress-bar': BroM3SvelteProgressBarComponent,
   'bro-m3-svelte-sort-header': BroM3SvelteSortHeaderComponent,
