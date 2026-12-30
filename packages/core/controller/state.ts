@@ -30,8 +30,16 @@ export interface BroDataState {
   firstRowBeforeFilter?: number;
   /** Loading, refreshing, or idle; the paginator is disabled while the status is not idle or there are no rows. */
   status: BroTableStatus;
-  /** The page and the page size of the last load intent of the server mode: its answer, replaceRows() or appendRows(), takes them and ends the intent. */
-  load?: {page: number; pageSize: number};
+  /**
+   * The page and the page size of the last load intent of the server mode: its answer, replaceRows() or appendRows(), takes
+   * them and ends the intent. With more, it asks for more rows of the shown query, as a page does, not for the rows of a new one.
+   */
+  load?: {page: number; pageSize: number; more?: boolean};
+  /**
+   * The page of the pagination failed to load in the server mode: the body shows the failure in the place of its rows that
+   * are not loaded, and the loaded rows stay in the state.
+   */
+  failedPage?: true;
   /**
    * The selected rows by their keys (rowKeys), in the order of their selection. A change replaces the map, so the
    * controller tells a new selection by it.
@@ -220,6 +228,7 @@ export function acceptRows(ctx: BroStateContext, value: BroRow[], total?: number
     state.sourceRows = [];
     state.rows = state.sourceRows;
     state.load = undefined;
+    state.failedPage = undefined;
     state.status = 'idle';
 
     return;
@@ -243,6 +252,7 @@ export function acceptRows(ctx: BroStateContext, value: BroRow[], total?: number
   state.pagination = new BroPagination({pageSize: state.load?.pageSize || state.pagination.pageSize});
   // The answer ends the load intent: a later appendRows without a new intent takes the shown page
   state.load = undefined;
+  state.failedPage = undefined;
 
   state.pagination.page = 1;
   state.pagination.total = (!config.server) ? rows.length : total;
@@ -256,6 +266,8 @@ export function acceptRows(ctx: BroStateContext, value: BroRow[], total?: number
  */
 export function acceptNoRows(ctx: BroStateContext, kind: 'loading' | 'fail'): void {
   const {state} = ctx;
+
+  state.failedPage = undefined;
 
   state.sourceRows = (kind === 'loading') ? undefined : null;
   state.rows = state.sourceRows;
@@ -372,7 +384,6 @@ export function appendRows(ctx: BroStateContext, rows: BroRow[], from: number, t
   state.pagination.total = config.server ? total : state.rows.length;
 
   setPage(ctx, page, pageSize);
-  state.load = undefined;
 
   state.status = 'idle';
 
@@ -380,40 +391,68 @@ export function appendRows(ctx: BroStateContext, rows: BroRow[], from: number, t
 }
 
 /**
- * Calculates the slice range [start, end) that should be appended
- * based on already loaded rows and current pagination.
+ * The rows of an answer that follow the loaded ones, as the range [start, end) for slice. A new page size may leave the
+ * first rows of a page loaded already: a server that answers with the whole page sends them again, and one that answers
+ * with the rows after the loaded ones, or a page without loaded rows, sends only new ones.
+ * @param rowsLength - the number of the rows of the answer
+ * @param loadedCount - the number of the loaded rows
+ * @param page - the page of the load intent
+ * @param pageSize - its page size
+ * @param total - the number of the rows on the server
  * @phase state
  */
-export function getAppendRange(loadedCount: number, page: number, pageSize: number): {start: number; end: number} {
-  const end = page * pageSize;
+export function getAppendRange(rowsLength: number, loadedCount: number, page: number, pageSize: number, total: number = Infinity): {start: number; end: number} {
+  const loadedOnPage = loadedCount - (page - 1) * pageSize;
+  const missing = Math.min(page * pageSize, total) - loadedCount;
 
-  if (loadedCount >= end) {
-    return {start: 0, end: 0};
-  }
-
-  return {
-    start: loadedCount,
-    end
-  };
+  return (loadedOnPage > 0 && rowsLength > missing) ? {start: loadedOnPage, end: pageSize} : {start: 0, end: rowsLength};
 }
 
 /**
  * The state of a page change: the page and the page size.
  * @phase state
  */
-export function setPage({state}: BroStateContext, page: number, pageSize: number): void {
+export function setPage({state}: Pick<BroStateContext, 'state'>, page: number, pageSize: number): void {
   const pagination: BroPagination = state.pagination;
 
   pagination.page = page;
   pagination.pageSize = pageSize;
+
+  state.load = undefined;
+  state.failedPage = undefined;
+}
+
+/**
+ * The state of a page that failed to load in the server mode: the pagination takes the page, and the rows, their selection
+ * and the load intent, which a retry sends again, stay. Any other failure leaves the table without rows (acceptNoRows).
+ * @returns whether a page failed
+ * @phase state
+ */
+export function failPage({state}: BroStateContext): boolean {
+  const {load, sourceRows} = state;
+
+  if (!load?.more || !sourceRows?.length) {
+    return false;
+  }
+
+  setPage({state}, load.page, load.pageSize);
+  state.load = load;
+  state.failedPage = true;
+  state.status = 'idle';
+
+  return true;
 }
 
 /**
  * The state of a load intent of the server mode: its page and its page size, which the answer takes, and the refresh.
+ * @param ctx - what the state phase sees
+ * @param page - the page to load
+ * @param pageSize - its page size
+ * @param more - the page has more rows of the shown query
  * @phase state
  */
-export function requestLoad(ctx: BroStateContext, page: number, pageSize: number): void {
-  ctx.state.load = {page, pageSize};
+export function requestLoad(ctx: BroStateContext, page: number, pageSize: number, more?: boolean): void {
+  ctx.state.load = {page, pageSize, more};
 
   startRefresh(ctx);
 }

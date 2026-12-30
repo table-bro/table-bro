@@ -3,6 +3,7 @@ import {BroPagination}                            from '../model/pagination';
 import {BroRowHeights}                            from '../model/row-heights';
 import {type BroRowSlot, BroRowSlots}             from '../model/row-slots';
 import type {BroFrame}                            from '../shared/frame';
+import {getIslandDetails}                         from '../shared/island';
 import type {BroContext}                          from '../types/context';
 import type {BroEmptyState, BroRow, BroStateName} from '../types/table-bro';
 import {fitRenderedValues}                        from '../view/dom/table-container/table-body-container/scrolling-container/table/tbody/tr/td/content/td-content.view';
@@ -82,6 +83,8 @@ export class BroBodyController {
 
     if (!this.state.rows?.length) {
       this.renderNoRowsState();
+    } else if (this.state.failedPage) {
+      this.renderFailure();
     }
 
     this.renderStatus();
@@ -210,12 +213,49 @@ export class BroBodyController {
     model.slots = new BroRowSlots(this.ctx, []);
 
     // Screen readers say the state, which the table shows as plain text
-    view.regions.announce(view.tbody.renderState(name, tableBodyHeight));
+    view.regions.announce(view.tbody.renderState(name, tableBodyHeight, name === 'fail' && this.retries));
 
     view.bodyContainer.renderStateShadows(new BroPagination({pageSize: this.state.pagination.pageSize}), tableBodyHeight);
 
     // The status disables the paginator at the end of the update
     view.paginator.initPaginator({total: 0});
+  }
+
+  /**
+   * Shows the page that failed to load: the failure follows the loaded rows in the body, and the body scrolls to the page
+   * and back as to a page of rows.
+   * @phase render
+   */
+  renderFailedPage(frame: BroFrame): void {
+    this.renderFailure();
+    this.renderScroll(frame);
+  }
+
+  /**
+   * The failure takes the place of the rows of the page that are not loaded: one row of their height. A new page size may
+   * leave the first rows of the page loaded, which stay above it.
+   * @phase render
+   */
+  private renderFailure(): void {
+    const {model, styles, view} = this.ctx;
+    const rowsLength = model.slots.list.length;
+    const missingRows = this.state.pagination.pageEnd - rowsLength;
+
+    this.removeEmptyRows(rowsLength);
+
+    model.emptyRows = missingRows;
+
+    view.regions.announce(view.tbody.renderFailedPage(styles.rowHeight * missingRows, this.retries));
+    view.tbodyAux.renderEmptyRows(missingRows);
+    view.shadowContainer.renderEmptyRowShadows(rowsLength + missingRows, missingRows);
+    model.rowHeights.addRows(rowsLength, missingRows);
+  }
+
+  /** The state of a failure has the button Retry: in the server mode, or by the config. Island Details without its module takes no rows. */
+  private get retries(): boolean {
+    const {config} = this.ctx;
+
+    return (config.components.state.retry ?? !!config.server) && (!config.rowDetailsIsland || !!getIslandDetails());
   }
 
   /**
@@ -291,6 +331,11 @@ export class BroBodyController {
 
           if (progress === 1) {
             this.scrolling = false;
+
+            // The failure of a page leaves with the scroll back to the loaded rows, as its button would keep the focus of Tab
+            if (view.tbody.hasFailedPage && !this.state.failedPage) {
+              this.removeEmptyRows(model.slots.list.length);
+            }
 
             this.renderPage();
           }

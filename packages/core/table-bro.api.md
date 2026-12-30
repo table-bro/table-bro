@@ -109,6 +109,7 @@ interface BroActionDataMap<T extends object = BroRow> {
     "bro-selection-change": {
         rows: T[];
     };
+    "bro-state-retry": undefined;
     "bro-filters-filter": BroFilters<T>;
     "bro-filters-toggle": undefined;
     "bro-filters-sort": BroColSort<T>;
@@ -255,6 +256,8 @@ interface BroSkinComponents {
         lottieHTML?: (iconSrc: string) => string;
         states: BroStates;
         statesDark?: BroStates;
+        retry?: boolean;
+        beforeRender?: (retryButton: Element) => void;
     };
     switch?: {
         selector: string;
@@ -443,7 +446,9 @@ interface BroPaginatorTexts {
 interface BroProgressBarTexts {
     label: string;
 }
-type BroStateTexts = Record<keyof BroStates, string>;
+type BroStateTexts = Record<keyof BroStates, string> & {
+    retry: string;
+};
 interface BroToolbarMainTexts {
     search: string;
     searchRole: (title: string) => string;
@@ -507,6 +512,7 @@ interface BroFlatTexts {
 }
 type BroTextsConfig = Partial<BroCoreTexts> & BroTextGroups & BroFlatTexts;
 interface BroResolvedTexts extends BroTexts, Pick<BroTextGroupTexts, "checkbox" | "toolbarSelection"> {
+    state: Pick<BroStateTexts, "retry">;
 }
 type BroFiltersTransform = {
     filtersTransform(rows: BroRow[], filters: BroFilters): BroRow[];
@@ -638,9 +644,10 @@ export declare class BroDom {
     createFromHTML<T = HTMLElement>(html: string): HTMLElement & T;
 }
 declare namespace events_d_exports {
-    export { actionEvent, columnsWidthEvent, detailsServerFailedEvent, detailsServerLoadedEvent, detailsToggleEvent, errorEvent, filtersCloseEvent, filtersFilterEvent, filtersOpenEvent, filtersServerLoadedEvent, filtersSortEvent, filtersToggleEvent, paginatorPageEvent, selectionChangeEvent, selectionToggleEvent, themeChangeEvent, toolbarEvent, toolbarMoreExportEvent, toolbarSearchCloseEvent, toolbarSearchOpenEvent, toolbarSelectionAllEvent, toolbarSelectionCloseEvent };
+    export { actionEvent, columnsWidthEvent, detailsServerFailedEvent, detailsServerLoadedEvent, detailsToggleEvent, errorEvent, filtersCloseEvent, filtersFilterEvent, filtersOpenEvent, filtersServerLoadedEvent, filtersSortEvent, filtersToggleEvent, paginatorPageEvent, selectionChangeEvent, selectionToggleEvent, stateRetryEvent, themeChangeEvent, toolbarEvent, toolbarMoreExportEvent, toolbarSearchCloseEvent, toolbarSearchOpenEvent, toolbarSelectionAllEvent, toolbarSelectionCloseEvent };
 }
 declare const actionEvent = "bro-action";
+declare const stateRetryEvent = "bro-state-retry";
 declare const toolbarEvent = "bro-toolbar";
 declare const toolbarSearchOpenEvent = "bro-toolbar-search-open";
 declare const toolbarSearchCloseEvent = "bro-toolbar-search-close";

@@ -35,4 +35,25 @@
       height: $bro-state-icon-size * 3;
     }
   }
+
+  // The button Retry lies under the icon and the message, which keep the center of the body
+  .bro-state-retry {
+    position: absolute;
+    top: calc(50% + #{math.div($bro-state-line-height, 2)} + .5rem);
+    left: 50%;
+
+    transform: translateX(-50%);
+  }
+
+  // One or two rows: the button lies next to the state, whose container is 20rem wide
+  .bro-state-short .bro-state-retry {
+    top: 50%;
+    left: calc(50% + 10rem);
+
+    transform: translateY(-50%);
+  }
+
+  #{$bro-state-container}:has(lottie-player) + .bro-state-retry {
+    top: calc(50% + #{$bro-state-icon-size * 1.5} + .5rem);
+  }
 }

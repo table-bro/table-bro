@@ -57,6 +57,8 @@ export class TableBroNg<MODEL extends object> implements BroServerFacade<MODEL> 
   private appliedFilter: BroFilters<MODEL> | undefined;
   /** The rows the table has got from the wrapper: the same array is not delivered twice. */
   private deliveredRows: MODEL[] | undefined | null;
+  /** The table sent a query after the failure it shows, as by its button Retry: the end of the loading is a new failure. */
+  private retried = false;
   /** The table has selected rows, by its last bro-selection-change. */
   private selected = false;
   private tableBro?: TableBroHTMLElement;
@@ -246,8 +248,15 @@ export class TableBroNg<MODEL extends object> implements BroServerFacade<MODEL> 
 
     tableBro.setState('fail');
     this.appliedFailed = true;
-    // The table shows no rows now: the next rows are delivered, even the same array
-    this.deliveredRows = undefined;
+    this.appliedLoading = false;
+    this.retried = false;
+
+    // A failed page of the server mode leaves the loaded rows in the table, with the pages that rowsToAppend added: the
+    // rows of the page would replace them all. After any other failure the table shows no rows: the next ones are
+    // delivered, even the same array
+    if (!tableBro.querySelector('tr[data-row-number]')) {
+      this.deliveredRows = undefined;
+    }
   }
 
   /**
@@ -256,7 +265,8 @@ export class TableBroNg<MODEL extends object> implements BroServerFacade<MODEL> 
    */
   private applyState(failed: boolean, loading: boolean) {
     if (failed) {
-      if (!this.appliedFailed) {
+      // The page may keep failed on through a retry: the end of its loading is the next failure
+      if (!this.appliedFailed || (this.retried && !loading)) {
         this.fail();
       }
 
@@ -288,6 +298,8 @@ export class TableBroNg<MODEL extends object> implements BroServerFacade<MODEL> 
      */
     if (detail.action === events.filtersServerLoadedEvent) {
       const query = <BroQuery<MODEL>>detail.data;
+
+      this.retried = this.appliedFailed;
 
       this.ngZone.run(() => this.query.emit(query));
     } else {

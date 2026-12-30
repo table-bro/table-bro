@@ -21,7 +21,11 @@ export class BroTbody implements BroView {
   el!: HTMLElement;
 
   /** The state shown in this body, if any: it is rendered again with the icons of a new theme. */
-  private shownState: {name: BroStateName; height: number} | null = null;
+  private shownState: {name: BroStateName; height: number; retry: boolean; failedPage: boolean} | null = null;
+  /** The row of the shown state. */
+  private stateEl: HTMLElement | null = null;
+  /** The button Retry of the shown state. */
+  private retryEl: HTMLElement | null = null;
   /** The empty rows that fill up the last page. */
   private emptyRowEls: HTMLElement[] = [];
   /** The tabindex, or null for none, of the elements that the body took out of the tab order with the rows of other pages. */
@@ -64,8 +68,6 @@ export class BroTbody implements BroView {
    * @param frame - the frame of the update for the body table; the aux table renders without one
    */
   renderLoadedRows(loadedRows: BroRow[], from: number, frame?: BroFrame): void {
-    this.shownState = null;
-
     for (let i = 0; i < loadedRows.length; i++) {
       const rowNumber = from + (i + 1);
 
@@ -114,21 +116,64 @@ export class BroTbody implements BroView {
   removeEmptyRows(): void {
     this.emptyRowEls.forEach(tr => tr.remove());
     this.emptyRowEls = [];
+
+    if (this.hasFailedPage) {
+      this.shownState = this.stateEl = this.retryEl = null;
+    }
   }
 
-  /** Shows a state with its icon and its message, and gives the message for screen readers. */
-  renderState(name: BroStateName, tableBodyContainerHeight: number): string {
+  /**
+   * Shows a state with its icon and its message, and gives the message for screen readers.
+   * @param name - the state
+   * @param tableBodyContainerHeight - the height of the body, which the state takes
+   * @param retry - the state has the button Retry under it
+   */
+  renderState(name: BroStateName, tableBodyContainerHeight: number, retry: boolean): string {
     this.el.innerHTML = '';
+    this.stateEl = null;
     this.emptyRowEls = [];
 
-    const tr = new BroTbodyTr(this.ctx, this.cols, null).render(undefined, tableBodyContainerHeight);
+    return this.renderStateRow({name, height: tableBodyContainerHeight, retry, failedPage: false});
+  }
 
-    this.el.appendChild(tr);
+  /**
+   * Shows the failure of a page after the rows, in place of its empty rows, and gives the message for screen readers.
+   * @param height - the height of the rows of the page that are not loaded
+   * @param retry - the failure has the button Retry under it
+   */
+  renderFailedPage(height: number, retry: boolean): string {
+    const message = this.renderStateRow({name: 'fail', height, retry, failedPage: true});
+
+    this.emptyRowEls = [<HTMLElement>this.stateEl];
+
+    return message;
+  }
+
+  /** The body has the failure of a page after its rows. */
+  get hasFailedPage(): boolean {
+    return !!this.shownState?.failedPage;
+  }
+
+  /** The row of a state: in place of the shown one, or the last row of the body. */
+  private renderStateRow(state: NonNullable<BroTbody['shownState']>): string {
+    const {name, height, retry} = state;
+    const tr = new BroTbodyTr(this.ctx, this.cols, null).render(undefined, height);
+
+    if (this.stateEl) {
+      this.stateEl.replaceWith(tr);
+    } else {
+      this.el.appendChild(tr);
+    }
+
+    this.stateEl = tr;
+    this.retryEl = null;
 
     // The row of a state has one cell of the full width
     const td = <HTMLElement>tr.firstElementChild;
 
     td.classList.add(selectors.state);
+    // A state of one or two rows has no room for the button Retry under it: the button shows next to it
+    td.classList.toggle('bro-state-short', height < 3 * this.ctx.styles.rowHeight);
 
     const broState = new BroStateView(this.ctx);
     const components = this.ctx.config.components;
@@ -156,16 +201,37 @@ export class BroTbody implements BroView {
 
     broState.renderAnimation();
 
-    this.shownState = {name, height: tableBodyContainerHeight};
+    if (retry) {
+      this.retryEl = broState.renderRetry();
+      td.append(this.retryEl);
+    }
+
+    this.shownState = state;
 
     return message;
   }
 
   /** Renders the shown state again, for example with the icons of a new theme. */
   renderShownState(): void {
-    if (this.shownState) {
-      this.renderState(this.shownState.name, this.shownState.height);
+    const {shownState} = this;
+
+    if (shownState?.failedPage) {
+      this.renderFailedPage(shownState.height, shownState.retry);
+    } else if (shownState) {
+      this.renderState(shownState.name, shownState.height, shownState.retry);
     }
+  }
+
+  /** Moves the focus to the button Retry of the shown state, if it has one. */
+  focusRetry(): boolean {
+    this.retryEl?.querySelector<HTMLElement>(focusableSelector)?.focus({preventScroll: true});
+
+    return this.retryFocused();
+  }
+
+  /** The button Retry of the shown state has the focus. */
+  retryFocused(): boolean {
+    return !!this.retryEl?.contains(this.retryEl.ownerDocument.activeElement);
   }
 
   /** A row whose server details load keeps saying so: a details button that the row renders again reads the loading from it. */

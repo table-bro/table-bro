@@ -389,6 +389,14 @@ Search for Orders, or Search for rows without a title. An empty string that it r
 
 ***
 
+### state
+
+> **state**: `Pick`\<[`BroStateTexts`](../type-aliases/BroStateTexts.md), `"retry"`\>
+
+The button Retry; the messages of the states are in states.
+
+***
+
 ### states
 
 > **states**: `Partial`\<`Record`\<keyof [`BroStates`](BroStates.md), `string`\>\>

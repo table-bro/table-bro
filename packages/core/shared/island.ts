@@ -217,7 +217,7 @@ export function createIslandTable(ctx: BroContext): BroIslandTable {
     window: () => ({
       top: Math.abs(view.scrollingContainer.top),
       height: view.bodyContainer.height - styles.shadowSize * 2,
-      lastRow: state.pagination.page * state.pagination.pageSize
+      lastRow: state.pagination.pageEnd
     }),
 
     headerTable: () => view.headerContainer?.tableEl || null,

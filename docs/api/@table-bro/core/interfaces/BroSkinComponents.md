@@ -333,6 +333,28 @@ The column title goes into the element as its content, not only into the header-
 
 The states of the body: their icons and messages.
 
+#### beforeRender?
+
+> `optional` **beforeRender?**: (`retryButton`) => `void`
+
+Sets the attributes of the button Retry of a failure before it renders.
+
+##### Parameters
+
+###### retryButton
+
+`Element`
+
+the button element of the skin
+
+##### Returns
+
+`void`
+
+##### Since
+
+1.4.0
+
 #### fontIcon?
 
 > `optional` **fontIcon?**: `boolean`
@@ -362,6 +384,18 @@ the address of the animation, the first item of a state in states
 ##### Returns
 
 `string`
+
+#### retry?
+
+> `optional` **retry?**: `boolean`
+
+The button Retry under the message of a failure. The server mode has it by default: it sends the failed query again
+in bro-filters-server-loaded. A local table has it with true: the application loads its rows again at the action
+bro-state-retry.
+
+##### Since
+
+1.4.0
 
 #### states
 

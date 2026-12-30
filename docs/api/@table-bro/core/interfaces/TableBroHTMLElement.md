@@ -381,7 +381,8 @@ the rows of the application to select
 
 > **setState**(`state`): `void`
 
-Shows a state of the loading of the application.
+Shows a state of the loading of the application. In the server mode 'fail' after a query of a page shows the failure
+in the place of its rows that are not loaded: the loaded rows and the selection stay, and the paginator goes back to them.
 
 #### Parameters
 

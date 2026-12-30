@@ -19,6 +19,7 @@ The names of the events that the table and its skins dispatch, as actionEvent fo
 - [paginatorPageEvent](variables/paginatorPageEvent.md)
 - [selectionChangeEvent](variables/selectionChangeEvent.md)
 - [selectionToggleEvent](variables/selectionToggleEvent.md)
+- [stateRetryEvent](variables/stateRetryEvent.md)
 - [themeChangeEvent](variables/themeChangeEvent.md)
 - [toolbarEvent](variables/toolbarEvent.md)
 - [toolbarMoreExportEvent](variables/toolbarMoreExportEvent.md)

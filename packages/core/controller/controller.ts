@@ -1,17 +1,17 @@
-import {columnsWidthEvent, detailsToggleEvent, errorEvent, filtersFilterEvent, filtersServerLoadedEvent, filtersSortEvent, paginatorPageEvent, selectionToggleEvent, themeChangeEvent, toolbarSelectionAllEvent, toolbarSelectionCloseEvent} from '../shared/events';
-import {BroFrame, type BroUpdate}                                                                                                                                                                                                            from '../shared/frame';
-import {dispatchAction}                                                                                                                                                                                                                      from '../shared/interaction';
-import {createIslandTable, getIslandDetails}                                                                                                                                                                                                 from '../shared/island';
-import type {BroFilters, BroQuery}                                                                                                                                                                                                           from '../shared/query';
-import {type BroRowSelection, getRowSelection}                                                                                                                                                                                               from '../shared/row-features';
-import type {BroContext, BroControllerContext}                                                                                                                                                                                               from '../types/context';
-import type {BroPageChange}                                                                                                                                                                                                                  from '../types/pagination';
-import type {BroActionDataMap, BroAppendRowsOptions, BroColSort, BroErrorDetail, BroEventDetail, BroReplaceRowsOptions, BroRow, BroTableAction, BroTableState}                                                                               from '../types/table-bro';
-import {BroBodyController}                                                                                                                                                                                                                   from './body.controller';
-import {BroColumnsController}                                                                                                                                                                                                                from './columns.controller';
-import {BroDetailsController}                                                                                                                                                                                                                from './details.controller';
-import {BroHostWidthController}                                                                                                                                                                                                              from './host-width.controller';
-import {acceptNoRows, acceptRows, appendRows, type BroDataState, filterRows, getAppendRange, requestLoad, setPage, sortRows, startRefresh}                                                                                                   from './state';
+import {columnsWidthEvent, detailsToggleEvent, errorEvent, filtersFilterEvent, filtersServerLoadedEvent, filtersSortEvent, paginatorPageEvent, selectionToggleEvent, stateRetryEvent, themeChangeEvent, toolbarSelectionAllEvent, toolbarSelectionCloseEvent} from '../shared/events';
+import {BroFrame, type BroUpdate}                                                                                                                                                                                                                             from '../shared/frame';
+import {dispatchAction}                                                                                                                                                                                                                                       from '../shared/interaction';
+import {createIslandTable, getIslandDetails}                                                                                                                                                                                                                  from '../shared/island';
+import type {BroFilters, BroQuery}                                                                                                                                                                                                                            from '../shared/query';
+import {type BroRowSelection, getRowSelection}                                                                                                                                                                                                                from '../shared/row-features';
+import type {BroContext, BroControllerContext}                                                                                                                                                                                                                from '../types/context';
+import type {BroPageChange}                                                                                                                                                                                                                                   from '../types/pagination';
+import type {BroActionDataMap, BroAppendRowsOptions, BroColSort, BroErrorDetail, BroEventDetail, BroReplaceRowsOptions, BroRow, BroTableAction, BroTableState}                                                                                                from '../types/table-bro';
+import {BroBodyController}                                                                                                                                                                                                                                    from './body.controller';
+import {BroColumnsController}                                                                                                                                                                                                                                 from './columns.controller';
+import {BroDetailsController}                                                                                                                                                                                                                                 from './details.controller';
+import {BroHostWidthController}                                                                                                                                                                                                                               from './host-width.controller';
+import {acceptNoRows, acceptRows, appendRows, type BroDataState, failPage, filterRows, getAppendRange, requestLoad, setPage, sortRows, startRefresh}                                                                                                          from './state';
 
 export class BroController {
   readonly ctx: BroContext;
@@ -39,6 +39,7 @@ export class BroController {
     [filtersFilterEvent]: change => this.ctx.config.server ? this.onServerFilter(change) : this.onFilterRows(change),
     [filtersSortEvent]: change => this.ctx.config.server ? this.onServerSort(change) : this.onSortRows(change),
     [paginatorPageEvent]: change => this.onPage(change),
+    [stateRetryEvent]: () => this.onRetry(),
     [selectionToggleEvent]: (_, target) => this.selectionCtrl?.onToggle(target),
     [toolbarSelectionAllEvent]: () => this.selectionCtrl?.onSelectAll(),
     [toolbarSelectionCloseEvent]: () => this.selectionCtrl?.onSelectRows([])
@@ -169,13 +170,8 @@ export class BroController {
    * The body of the public appendRows. Relevant only for working with **server**
    * pagination - target pagination to scroll after loading
    *
-   * When the page size changes and the backend returns data
-   * in strict page mode (i.e. only rows for the requested page,
-   * without previously loaded items), the input is trimmed to append
-   * only rows that were not previously loaded.
-   *
-   * For all other cases (page navigation, or when the backend returns
-   * only the latest delta of rows), rows are appended as-is.
+   * After a change of the page size the first rows of a page may be loaded already: an answer with the whole page gives
+   * only the rows after them (getAppendRange). Any other rows are appended as they are.
    * @phase input
    */
   onAppendRows(rows: BroRow[], {total}: BroAppendRowsOptions): void {
@@ -185,15 +181,20 @@ export class BroController {
 
     // Loaded rows follow shown rows: a table that loads, failed or shows no rows takes its rows with replaceRows
     if (this.islandMissing || !sourceRows?.length) {
+      // The answer to a retry of a table without rows: the application saw no new query and adds the rows to the failed ones
+      if (!this.islandMissing && this.state.status === 'refreshing' && this.state.load && !this.state.load.more) {
+        this.onReplaceRows(rows, {total});
+      }
+
       return;
     }
 
     // The rows answer the last load intent: they take its page and its page size, else those that the table shows
-    const {page, pageSize} = this.state.load || this.state.pagination;
-    const {pageSize: previousPageSize} = this.state.pagination;
+    const {load} = this.state;
+    const {page, pageSize} = load || this.state.pagination;
 
-    if (previousPageSize !== pageSize && rows.length > sourceRows.length) {
-      const {start, end} = getAppendRange(sourceRows.length, page, pageSize);
+    if (load?.more) {
+      const {start, end} = getAppendRange(rows.length, sourceRows.length, page, pageSize, total);
 
       // Nothing to append: the answer ends the refresh of the load intent
       if (start >= end) {
@@ -220,6 +221,8 @@ export class BroController {
         }
 
         this.bodyCtrl.renderLoadedRows(frame, rows, from);
+        // Screen readers no longer hear the failure whose place the rows take
+        this.bodyCtrl.renderLiveStatus();
 
         /** Hide progress */
         this.bodyCtrl.renderStatus();
@@ -243,7 +246,7 @@ export class BroController {
 
     this.update('onSetState', {
       state: () => {
-        if (state === 'loading' || state === 'fail') {
+        if (state === 'loading' || (state === 'fail' && !failPage(this.ctx))) {
           acceptNoRows(this.ctx, state);
         } else if (state === 'refreshing') {
           startRefresh(this.ctx);
@@ -251,8 +254,10 @@ export class BroController {
           this.state.status = 'idle';
         }
       },
-      render: () => {
-        if ((state === 'loading' && !loading) || state === 'fail') {
+      render: frame => {
+        if (this.state.failedPage && state === 'fail') {
+          this.bodyCtrl.renderFailedPage(frame);
+        } else if ((state === 'loading' && !loading) || state === 'fail') {
           this.bodyCtrl.renderNoRowsState();
         }
 
@@ -377,7 +382,10 @@ export class BroController {
       return;
     }
 
-    if (config.server && page * pageSize > loaded && (total ?? 0) > loaded) {
+    if (state.failedPage && (page - 1) * pageSize > loaded) {
+      // The rows load in their order: the page after a failed one asks for the failed one again
+      this.onRetry();
+    } else if (config.server && page * pageSize > loaded && (total ?? 0) > loaded) {
       this.onServerPage(pagination);
     } else {
       this.onScrollPage(page, pageSize);
@@ -390,20 +398,52 @@ export class BroController {
    */
   private onServerPage(pagination: BroPageChange): void {
     this.update(paginatorPageEvent, {
-      state: () => requestLoad(this.ctx, pagination.page, pagination.pageSize),
+      state: () => requestLoad(this.ctx, pagination.page, pagination.pageSize, true),
       render: () => this.bodyCtrl.renderStatus(),
       events: () => this.dispatchServerLoad()
     });
   }
 
   /**
-   * A page of loaded rows, or a new page size over them: the rows scroll to the page.
+   * The button Retry of a failure. The server mode sends the failed load intent again: of the failed page, or of the first
+   * page of a table without rows. In the local mode the action is for the application.
+   * @phase input
+   */
+  private onRetry(): void {
+    const {failedPage, load, pagination, sourceRows, status} = this.state;
+
+    // A second press waits for the answer to the first one
+    if (!this.ctx.config.server || status !== 'idle' || (sourceRows?.length && !failedPage)) {
+      return;
+    }
+
+    this.update(stateRetryEvent, {
+      state: () => failedPage && load
+        ? requestLoad(this.ctx, load.page, load.pageSize, true)
+        : requestLoad(this.ctx, 1, pagination.pageSize),
+      render: () => {
+        // The paginator may have gone past the failed page
+        if (failedPage) {
+          this.bodyCtrl.renderPaginator();
+        }
+
+        this.bodyCtrl.renderStatus();
+      },
+      events: () => this.dispatchServerLoad()
+    });
+  }
+
+  /**
+   * A page of loaded rows, or a new page size over them: the rows scroll to the page, also from a failed one.
    * @phase input
    */
   private onScrollPage(page: number, pageSize: number): void {
     this.update(paginatorPageEvent, {
       state: () => setPage(this.ctx, page, pageSize),
-      render: frame => this.bodyCtrl.renderScroll(frame)
+      render: frame => {
+        this.bodyCtrl.renderScroll(frame);
+        this.bodyCtrl.renderLiveStatus();
+      }
     });
   }
 
@@ -470,7 +510,9 @@ export class BroController {
    */
   private update(reason: string, phases: BroUpdate, failed: (error: unknown) => void = error => this.failRender(error)): void {
     const {state, render, events} = phases;
+    const {view} = this.ctx;
     const start = performance.now();
+    const retryFocused = view.tbody?.retryFocused();
     const frame = new BroFrame();
 
     state?.();
@@ -479,6 +521,11 @@ export class BroController {
       render?.(frame);
       // The rows, the page or the selection may have changed: the checkboxes and the toolbar follow them
       this.selectionCtrl?.renderSelection();
+
+      // The button Retry had the focus and is gone: the one of a new failure takes it, the checkbox of the header, else the table
+      if (retryFocused && !view.tbody.retryFocused() && !view.tbody.focusRetry()) {
+        view.tableContainer.takeFocus(() => view.thead.focusSelection());
+      }
 
       frame.flush();
     } catch (error) {

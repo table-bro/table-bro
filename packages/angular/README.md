@@ -107,7 +107,8 @@ interface Order extends BroRow {
   selector: 'app-orders',
   template: `
     <table-bro-ng [cols]="cols()" [rows]="rows()" [conf]="conf()"
-                  [total]="total()" [rowsToAppend]="rowsToAppend()" [failed]="failed()"
+                  [total]="total()" [rowsToAppend]="rowsToAppend()"
+                  [loading]="loading()" [failed]="failed()"
                   (query)="onQueryTable($event)"></table-bro-ng>`,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
@@ -125,6 +126,7 @@ export class OrdersComponent {
   rows = signal<Order[] | undefined>(undefined);
   rowsToAppend = signal<Order[] | undefined>(undefined);
   total = signal<number>(0);
+  loading = signal<boolean>(false);
   failed = signal<boolean>(false);
 
   private lastQuery?: BroQuery<Order>;
@@ -138,6 +140,7 @@ export class OrdersComponent {
     const queryKey = JSON.stringify([query.filter, query.sort]);
 
     this.lastQuery = query;
+    this.loading.set(true);
 
     try {
       const {rows, total} = await loadOrders(query); // your API
@@ -160,6 +163,10 @@ export class OrdersComponent {
       if (query === this.lastQuery) {
         this.failed.set(true);
       }
+    } finally {
+      if (query === this.lastQuery) {
+        this.loading.set(false);
+      }
     }
   }
 }
@@ -172,7 +179,7 @@ export class OrdersComponent {
 | `cols`, `conf` | Columns and config of the table. The element takes them only at `configure`, so a new value creates a new table. |
 | `rows` | An array replaces the rows, `[]` shows an empty state. Without a value (`undefined` or `null`, as before the first value of an `async` pipe) the table keeps what it shows. |
 | `loading` | `true` shows the loading state of a table without rows, or a refresh over the rows it shows. |
-| `failed` | `true` shows the failed state. |
+| `failed` | `true` shows the failed state. A page of the server mode that fails keeps the loaded pages, and the button Retry sends its `query` again. Bind `loading` too: its end with `failed` still `true` shows a second failure. |
 | `total` | The total number of rows on the server. It is read together with `rows` or `rowsToAppend`, as one delivery. |
 | `rowsToAppend` | The rows of the next page or of a larger page size, for the last `query`. |
 | `filter` | The filters of the page outside the table, for example of a filter drawer. The table takes a new value as a change of its own filters. |

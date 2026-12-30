@@ -5,6 +5,9 @@
  */
 export const actionEvent = 'bro-action';
 
+/** The state of a failed loading */
+export const stateRetryEvent = 'bro-state-retry';
+
 /** Toolbar */
 export const toolbarEvent = 'bro-toolbar';
 export const toolbarSearchOpenEvent = 'bro-toolbar-search-open';

@@ -48,7 +48,7 @@ The progress bar.
 
 > **state**: [`BroStateTexts`](../type-aliases/BroStateTexts.md)
 
-The messages of the states.
+The messages of the states and the button Retry of a failure.
 
 ***
 

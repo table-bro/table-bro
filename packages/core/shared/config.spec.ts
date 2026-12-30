@@ -69,7 +69,7 @@ describe('resolveTexts', () => {
         firstText: 'Start', previousText: 'Return', nextText: 'Forward', lastText: 'End', getRangeLabel: range
       },
       progressBar: {label: 'Load progress'},
-      state: {'no-data': 'Nothing here'}
+      state: {'no-data': 'Nothing here', retry: 'Try again'}
     });
     const english = resolveTexts();
 
@@ -77,7 +77,7 @@ describe('resolveTexts', () => {
     expect([texts.search, texts.searchRole('Orders'), texts.buttonRole, texts.menuRole, texts.menuItemRole]).toEqual(['Find', 'in the table', 'action', 'dropdown', 'dropdown item']);
     expect([texts.searchField, texts.back, texts.clear]).toEqual(['Find in table', 'Return', 'Erase']);
     expect([texts.filters, texts.close]).toEqual(['Refine', 'Dismiss']);
-    expect([texts.checkbox.rowLabel({name: 'Ivan'}), texts.checkbox.allLabel]).toEqual(['Pick Ivan', 'Pick the page']);
+    expect([texts.checkbox.rowLabel({name: 'Ivan'}), texts.checkbox.allLabel, texts.state.retry]).toEqual(['Pick Ivan', 'Pick the page', 'Try again']);
     // A field that the config does not give keeps the English text, and the resolved texts resolve to themselves
     expect([texts.toolbarSelection.title(2), texts.toolbarSelection.close, texts.toolbarSelection.all(430)]).toEqual(['2 picked', 'Drop the selection', 'Select all 430']);
     expect(resolveTexts(texts)).toEqual(texts);

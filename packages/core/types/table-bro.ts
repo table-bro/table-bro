@@ -34,7 +34,8 @@ export interface TableBroHTMLElement extends HTMLElement {
   appendRows<T extends object>(rows: T[], options: BroAppendRowsOptions): void;
 
   /**
-   * Shows a state of the loading of the application.
+   * Shows a state of the loading of the application. In the server mode 'fail' after a query of a page shows the failure
+   * in the place of its rows that are not loaded: the loaded rows and the selection stay, and the paginator goes back to them.
    * @param state - loading without rows, refreshing over the rows, fail, or idle, which ends a refresh
    */
   setState(state: BroTableState): void;
@@ -196,6 +197,8 @@ export interface BroActionDataMap<T extends object = BroRow> {
    * of other pages, in the order of their selection.
    */
   'bro-selection-change': {rows: T[]};
+  /** The button Retry of the state of a failure: the server mode sends its query again, a local table leaves it to the application. */
+  'bro-state-retry': undefined;
   /** The filters changed: the search of the table, or the filters that the application sends to the table. */
   'bro-filters-filter': BroFilters<T>;
   /** The filters button of the toolbar: the application opens or closes its filter drawer. */
@@ -656,6 +659,21 @@ export interface BroSkinComponents {
     states: BroStates;
     /** The icon and the message of each state in the dark theme; without it the dark theme takes states. */
     statesDark?: BroStates;
+
+    /**
+     * The button Retry under the message of a failure. The server mode has it by default: it sends the failed query again
+     * in bro-filters-server-loaded. A local table has it with true: the application loads its rows again at the action
+     * bro-state-retry.
+     * @since 1.4.0
+     */
+    retry?: boolean;
+
+    /**
+     * Sets the attributes of the button Retry of a failure before it renders.
+     * @param retryButton - the button element of the skin
+     * @since 1.4.0
+     */
+    beforeRender?: (retryButton: Element) => void;
   };
   /** The switch element of the bootstrap-based skins, for the cells of boolean values. */
   switch?: {
@@ -1119,7 +1137,13 @@ export interface BroProgressBarTexts {
  * @group Configuration
  * @since 1.2.0
  */
-export type BroStateTexts = Record<keyof BroStates, string>;
+export type BroStateTexts = Record<keyof BroStates, string> & {
+  /**
+   * The title of the button under the message of a failure, components.state.retry; Retry by default.
+   * @since 1.4.0
+   */
+  retry: string;
+};
 
 /**
  * The texts of the main line of the toolbar, components.toolbarMain of a skin: the group toolbarMain of the texts of a
@@ -1215,7 +1239,7 @@ export interface BroTextGroupTexts {
   paginator: BroPaginatorTexts;
   /** The progress bar. */
   progressBar: BroProgressBarTexts;
-  /** The messages of the states. */
+  /** The messages of the states and the button Retry of a failure. */
   state: BroStateTexts;
   /** The main line of the toolbar. */
   toolbarMain: BroToolbarMainTexts;
@@ -1332,6 +1356,8 @@ export type BroTextsConfig = Partial<BroCoreTexts> & BroTextGroups & BroFlatText
  * @since 1.4.0
  */
 export interface BroResolvedTexts extends BroTexts, Pick<BroTextGroupTexts, 'checkbox' | 'toolbarSelection'> {
+  /** The button Retry; the messages of the states are in states. */
+  state: Pick<BroStateTexts, 'retry'>;
 }
 
 /**

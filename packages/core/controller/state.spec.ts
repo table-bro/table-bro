@@ -186,7 +186,17 @@ describe('appendRows', () => {
 
 describe('getAppendRange', () => {
   it('asks for the rows up to the end of the page, and for none when they are loaded', () => {
-    expect(getAppendRange(4, 3, 2)).toEqual({start: 4, end: 6});
-    expect(getAppendRange(6, 3, 2)).toEqual({start: 0, end: 0});
+    // The first page of a larger size, whose first rows are loaded: the whole page, or only the rows after them
+    expect(getAppendRange(20, 5, 1, 20, 23)).toEqual({start: 5, end: 20});
+    expect(getAppendRange(15, 5, 1, 20, 23)).toEqual({start: 0, end: 15});
+    // The second page of 10 rows with 15 loaded ones, and the last page of a short total
+    expect(getAppendRange(10, 15, 2, 10, 23)).toEqual({start: 5, end: 10});
+    expect(getAppendRange(8, 15, 2, 10, 18)).toEqual({start: 5, end: 10});
+    expect(getAppendRange(3, 15, 2, 10, 18)).toEqual({start: 0, end: 3});
+    // A page without loaded rows, also with more rows than the page
+    expect(getAppendRange(10, 10, 2, 10)).toEqual({start: 0, end: 10});
+    expect(getAppendRange(30, 10, 2, 10)).toEqual({start: 0, end: 30});
+    // The page came already
+    expect(getAppendRange(10, 20, 2, 10)).toEqual({start: 10, end: 10});
   });
 });

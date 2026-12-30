@@ -3,6 +3,9 @@
 
 // The host and the classes of the cell: above the cells of the skins, as .mat td.mat-cell
 table-bro td#{$bro-state}.bro-cell {
+  // The state of a failed page lies after the rows of the other pages: its icon and message keep the center of its own row
+  position: relative;
+
   border-bottom-width: 0;
 }
 

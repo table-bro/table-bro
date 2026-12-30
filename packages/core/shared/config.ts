@@ -70,8 +70,9 @@ const rangeNumber = new Intl.NumberFormat('en-US');
  */
 export function resolveTexts(texts?: BroTextsConfig): BroResolvedTexts {
   const {rowCounterTitle, rowCounterLabel, rowDetailsLoadingMessage, checkbox, filterDrawer, paginator, progressBar, state, toolbarMain, toolbarSearch, toolbarSelection, ...flat} = texts ?? {};
+  const {retry, ...messages} = state ?? {};
   // The flat fields that are set, and the messages of the group state over the flat ones, each by its state
-  const resolved: Record<string, unknown> = {...defined(flat), states: {...defined(flat.states), ...defined(state)}};
+  const resolved: Record<string, unknown> = {...defined(flat), states: {...defined(flat.states), ...defined(messages)}};
 
   // A text of the core goes into the flat field of its part
   for (const [name, value] of Object.entries(defined({rowCounterTitle, rowCounterLabel, rowDetailsLoadingMessage}))) {
@@ -149,6 +150,7 @@ export function resolveTexts(texts?: BroTextsConfig): BroResolvedTexts {
       rowLabel: () => 'Select row',
       ...defined(checkbox)
     },
+    state: {retry: retry ?? 'Retry'},
     toolbarSelection: {
       title: (count: number) => `${rangeNumber.format(count)} selected`,
       close: 'Clear selection',

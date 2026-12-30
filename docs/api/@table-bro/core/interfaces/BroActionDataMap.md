@@ -105,6 +105,14 @@ The checkbox of a row, or of the header for the rows of its page: the table chan
 
 ***
 
+### bro-state-retry
+
+> **bro-state-retry**: `undefined`
+
+The button Retry of the state of a failure: the server mode sends its query again, a local table leaves it to the application.
+
+***
+
 ### bro-toolbar-more-export
 
 > **bro-toolbar-more-export**: `undefined`

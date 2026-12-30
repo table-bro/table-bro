@@ -100,6 +100,7 @@ export declare const bootstrapSkinConfig: {
             afterRender: (element: Element, value: string) => () => void;
         };
         state: {
+            beforeRender: (retryButton: Element) => void;
             states: {
                 loading: [
                     string,

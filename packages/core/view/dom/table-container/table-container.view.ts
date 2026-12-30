@@ -58,6 +58,19 @@ export class BroTableContainer implements BroView {
     }
   }
 
+  /**
+   * Takes the focus of an element that is gone, so it does not fall out of the table.
+   * @param move - moves the focus to an element of the table that takes it, if there is one
+   */
+  takeFocus(move: () => void): void {
+    move();
+
+    if (!this.el.contains(this.el.ownerDocument.activeElement)) {
+      this.el.setAttribute('tabindex', '-1');
+      this.el.focus({preventScroll: true});
+    }
+  }
+
   /** Tells the width of the host when it changes, while the table is connected. */
   observeHostWidth(onWidth: (width: number) => void): void {
     const {host, signal} = this.ctx;

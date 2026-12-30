@@ -392,6 +392,12 @@ table.addEventListener('bro-action', ({detail}) => {
 load({page: 1, pageSize});
 ```
 
+The state `'fail'` after a query of a page shows the failure in the place of its rows that are not loaded: the loaded rows and
+the selection stay, and the paginator goes back to them. After a failed sort, search or first page the table has no
+rows. The button Retry under the failure sends the failed query again in `bro-filters-server-loaded`, and
+`components.state.retry: false` takes it away. A table without the server mode has the button with `true`: it sends the
+action `bro-state-retry`, and the application loads its rows again. `texts.state.retry` is the title of the button.
+
 ## Skins
 
 `config.skin` names a registered skin: `'mat'`, `'mui'`, `'suid'`, `'m3-svelte'`, `'vuetify'`, `'bs'` or `'nv'`, or one

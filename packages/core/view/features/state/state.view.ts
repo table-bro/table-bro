@@ -1,6 +1,9 @@
+import {actionEvent, stateRetryEvent} from '../../../shared/events';
+import {dispatchAction}               from '../../../shared/interaction';
 import {selectors as sharedSelectors} from '../../../shared/shared-selectors';
 import {selectors}                    from '../../../table-bro-selectors';
 import type {BroContext}              from '../../../types/context';
+import type {BroConfiguredElement}    from '../../../types/table-bro';
 import type {BroView}                 from '../../../types/view';
 import {easeInOutSine}                from '../../shared/animation';
 
@@ -37,6 +40,25 @@ export class BroStateView implements BroView {
 
     this.renderIconAnimation();
     this.renderMessageAnimation();
+  }
+
+  /** The button Retry under the state of a failure: the text button of the skin. The state keeps its place. */
+  renderRetry(): HTMLElement {
+    const {config, dom, host} = this.ctx;
+    const button = dom.createElement<BroConfiguredElement>(config.components.button.selector);
+    const el = dom.createElement('div');
+
+    button.config = config;
+    button.setAttribute('button-title', config.texts.state.retry);
+    config.components.state.beforeRender?.(button);
+    // A button of a vanilla skin sends an action of its own, which the table sends below for every skin
+    button.addEventListener(actionEvent, (event: Event) => event.stopPropagation());
+    button.addEventListener('click', () => dispatchAction(host, stateRetryEvent));
+
+    el.className = 'bro-state-retry';
+    el.append(button);
+
+    return el;
   }
 
   private renderIconAnimation() {
