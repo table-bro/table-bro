@@ -1,8 +1,8 @@
 import {provideAppInitializer, provideZoneChangeDetection} from '@angular/core';
 import {bootstrapApplication}                              from '@angular/platform-browser';
 
-import {provideTableBroMatSkin, withSwitch, withTags, withToolbarMenu} from '@table-bro/angular-material';
-import {defineTableBroFilterDrawerContainer}                           from '@table-bro/core';
+import {provideTableBroMatSkin, withRowContextMenu, withRowSelection, withSwitch, withTags, withToolbarMenu} from '@table-bro/angular-material';
+import {defineTableBroFilterDrawerContainer}                                                                 from '@table-bro/core';
 
 import {FeatureDetailsElement} from './feature-details';
 import {registerStandSkins}    from './stand-skins';
@@ -14,7 +14,7 @@ Promise.allSettled(['400 14px Roboto', '500 14px Roboto'].map(font => document.f
   .then(() => bootstrapApplication(StandComponent, {
     providers: [
       provideZoneChangeDetection(),
-      provideTableBroMatSkin(withTags(), withSwitch(), withToolbarMenu()),
+      provideTableBroMatSkin(withTags(), withRowSelection(), withRowContextMenu(), withSwitch(), withToolbarMenu()),
       // After the skin mat: the skins with a Filters button and a sample menu, the vanilla filter drawer, the details
       provideAppInitializer(() => {
         registerStandSkins();

@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>Row selection, Table, Bro</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet">
+    <style>
+        body {
+            margin: 0;
+            padding: 1.5rem;
+            font-family: Roboto, sans-serif;
+        }
+
+        nav {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        table-bro {
+            margin-top: 1.5rem;
+        }
+
+        body.bro-dark-theme {
+            background: #111114;
+            color: #eee;
+        }
+
+        .bro-dark-theme nav a {
+            color: #9ecaff;
+        }
+    </style>
+</head>
+<body>
+<nav></nav>
+<table-bro id="employees"></table-bro>
+<script type="module" src="row-selection.ts"></script>
+</body>
+</html>

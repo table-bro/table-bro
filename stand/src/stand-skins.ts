@@ -1,5 +1,5 @@
 import {matSkinConfig}                                                                            from '@table-bro/angular-material';
-import {bootstrapSkinConfig, withSwitch, withTags}                                                from '@table-bro/bootstrap';
+import {bootstrapSkinConfig, withRowContextMenu, withRowSelection, withSwitch, withTags}          from '@table-bro/bootstrap';
 import {type BroButton, type BroDropdown, type BroSkin, type BroSkinConfig, events, registerSkin} from '@table-bro/core';
 import {nativeSkinConfig, withTags as withNativeTags}                                             from '@table-bro/native';
 
@@ -37,9 +37,11 @@ const standSkinConfigs: Record<BroSkin, BroSkinConfig> = {
 
 /** Registers the skins of the stand with all their elements, after provideTableBroMatSkin() has registered the skin mat. */
 export function registerStandSkins(): void {
-  // The skins bs and nv share the switch
+  // The skins bs and nv share the checkbox and the switch
   withTags();
   withNativeTags();
+  withRowSelection();
+  withRowContextMenu();
   withSwitch();
 
   registerSkin('mat', standSkinConfigs.mat);
