@@ -14,6 +14,8 @@ export interface BroUpdate {
    * so an exception leaves the table as it was and reaches the caller.
    */
   state?(): void;
+  /** The writes leave the shown rows in their places, as rows after them: a row that still opens or closes goes on. */
+  keepsMotion?: boolean;
   /** Phase 2: the writes of the regions. A region queues its reads, the writes that depend on them and its animations in the frame. */
   render?(frame: BroFrame): void;
   /** Phase 6: the events to the application, in their order. */

@@ -168,11 +168,12 @@ export class BroBodyController {
    * @param frame - the frame of the update
    * @param rows - the copies of the loaded rows in the state
    * @param from - the number of the rows before them
+   * @param scroll - the rows scroll to the page of the state; without it they only fill the shown page
    * @phase render
    */
-  renderLoadedRows(frame: BroFrame, rows: BroRow[], from: number): void {
+  renderLoadedRows(frame: BroFrame, rows: BroRow[], from: number, scroll: boolean = true): void {
     const {model, view} = this.ctx;
-    const {pageSize, total} = this.state.pagination;
+    const {page, pageSize, total} = this.state.pagination;
     const sourceRows = <BroRow[]>this.state.sourceRows;
 
     this.removeEmptyRows(from);
@@ -184,15 +185,19 @@ export class BroBodyController {
     view.shadowContainer.renderLoadedRows(rows.length);
     model.rowHeights.addRows(from, rows.length);
 
-    if (rows.length < pageSize) {
+    if (rows.length < pageSize || this.state.shift) {
       this.fillInUpToPageSize(pageSize, sourceRows);
     }
 
-    /** Scroll to the next page */
-    this.renderScroll(frame);
+    if (scroll) {
+      /** Scroll to the next page */
+      this.renderScroll(frame);
+    } else {
+      this.renderPage();
+    }
 
     /** Re-init paginator */
-    view.paginator.initPaginator({total});
+    view.paginator.initPaginator(this.state.shift ? {page, total} : {total});
   }
 
   /**
@@ -299,9 +304,11 @@ export class BroBodyController {
 
   /**
    * Scrolls the rows to the page of the state: the body takes the height of the page, the rows move to it.
+   * @param frame - the frame of the update
+   * @param onEnd - runs when the scroll ends, also by another one or by a state
    * @phase render
    */
-  renderScroll(frame: BroFrame): void {
+  renderScroll(frame: BroFrame, onEnd?: () => void): void {
     const {styles, model, view, motion} = this.ctx;
 
     const pagination: BroPagination = this.state.pagination;
@@ -345,6 +352,8 @@ export class BroBodyController {
           if (reason !== 'replaced') {
             this.scrolling = false;
           }
+
+          onEnd?.();
         }
       });
     });
@@ -521,10 +530,12 @@ export class BroBodyController {
 
     const shownRows = rows || this.state.rows;
     const rowLength = (shownRows?.length || 0) + model.emptyRows;
-    const remainder = rowLength % pageSize;
+    const {page, pageSize: shownPageSize} = this.state.pagination;
+    // The shown page of the server mode may have lost all its rows, until the next ones come
+    const end = Math.max(Math.ceil(rowLength / pageSize) * pageSize, (this.state.shift && pageSize === shownPageSize) ? page * pageSize : 0);
 
-    if (remainder > 0) {
-      const emptyRowsToAdd = pageSize - remainder;
+    if (end > rowLength) {
+      const emptyRowsToAdd = end - rowLength;
 
       model.emptyRows += emptyRowsToAdd;
 

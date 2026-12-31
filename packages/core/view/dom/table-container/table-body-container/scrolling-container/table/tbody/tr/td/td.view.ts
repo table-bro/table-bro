@@ -10,6 +10,22 @@ import {BroTdContent}                  from './content/td-content.view';
 
 const {escape} = BroHTML;
 
+/**
+ * Marks a cell that opens an editor of Inline Editing: it takes the focus of the keyboard, and a cell of a select has a
+ * class for its arrow.
+ * @param td - the cell
+ * @param col - the column with its editor
+ */
+function renderEditable(td: HTMLElement, col: BroCol): void {
+  td.classList.add('bro-cell_editable');
+  td.setAttribute('tabindex', '0');
+  td.setAttribute('aria-haspopup', 'dialog');
+
+  if (col.editor?.type === 'select') {
+    td.classList.add('bro-cell_select');
+  }
+}
+
 export class BroTd implements BroView {
   template(col: BroCol) {
     return `
@@ -38,6 +54,10 @@ export class BroTd implements BroView {
     if (this.column) {
       td.classList.add(this.column.className);
       td.setAttribute(selectors.columnKeyAttribute, this.column.key);
+    }
+
+    if (this.column && this.col.editor && this.row !== emptyRow) {
+      renderEditable(td, this.col);
     }
 
     if (this.row === emptyRow) {

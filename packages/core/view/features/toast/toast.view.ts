@@ -1,31 +1,38 @@
-import {actionEvent}                                         from '../../../shared/events';
-import {dispatchAction}                                      from '../../../shared/interaction';
-import type {BroContext}                                     from '../../../types/context';
-import type {BroConfiguredElement, BroEventDetail, BroToast} from '../../../types/table-bro';
-import type {BroView}                                        from '../../../types/view';
+import {actionEvent}                               from '../../../shared/events';
+import {dispatchAction}                            from '../../../shared/interaction';
+import type {BroContext}                           from '../../../types/context';
+import type {BroConfiguredElement, BroEventDetail} from '../../../types/table-bro';
+import type {BroView}                              from '../../../types/view';
 
-/** The time that a toast without an action shows, in ms: the snackbar of Material stays from 4 to 10 seconds. */
-const toastDuration: number = 5000;
+/** A toast of the application, or one of Inline Editing. */
+export interface BroShownToast {
+  /** The text of the toast. */
+  text: string;
+  /** The button of the toast: it sends its event to the application, or runs its function. */
+  action?: {buttonTitle: string; eventType?: string; onClick?: () => void};
+  /** The time that the toast shows, in ms; without it the toast stays until the user acts. */
+  duration?: number;
+}
 
 /**
- * A toast of the application in the line of the paginator, as the snackbar of Material: a text and one action, as Undo.
- * A toast with an action stays until the user acts, as Material asks; one without it goes by itself.
+ * A toast in the line of the paginator, as the snackbar of Material: a text and one action, as Undo.
+ * Its time waits while the pointer or the focus is in it.
  */
 export class BroToastView implements BroView {
   el!: HTMLElement;
 
-  /** The end of a toast without an action. */
+  /** The end of a toast with a duration. */
   private timer?: ReturnType<typeof setTimeout>;
   /** The life of the toast: its end takes its listener off the signal of the table. */
   private readonly lifetime = new AbortController();
 
   /**
    * @param ctx - the context of the table
-   * @param toast - the text and the action of the application
+   * @param toast - the text, the action and the time
    * @param close - hides the toast
    */
   constructor(protected readonly ctx: BroContext,
-              private readonly toast: BroToast,
+              private readonly toast: BroShownToast,
               private readonly close: () => void) {
   }
 
@@ -45,11 +52,24 @@ export class BroToastView implements BroView {
     this.el.className = 'bro-toast-container';
     this.el.append(body);
 
-    if (this.toast.action) {
+    // A toast that goes by itself without an action needs no button
+    if (this.toast.action || this.toast.duration === undefined) {
       body.append(...this.renderButtons(this.toast.action));
-    } else {
-      this.timer = setTimeout(this.close, this.toast.duration ?? toastDuration);
-      signal.addEventListener('abort', () => clearTimeout(this.timer), {once: true, signal: this.lifetime.signal});
+    }
+
+    if (this.toast.duration !== undefined) {
+      const {duration} = this.toast;
+      const start = () => {
+        clearTimeout(this.timer);
+        this.timer = setTimeout(this.close, duration);
+      };
+
+      const stop = () => clearTimeout(this.timer);
+
+      ['pointerenter', 'focusin'].forEach(event => body.addEventListener(event, stop, {signal: this.lifetime.signal}));
+      ['pointerleave', 'focusout'].forEach(event => body.addEventListener(event, start, {signal: this.lifetime.signal}));
+      signal.addEventListener('abort', stop, {once: true, signal: this.lifetime.signal});
+      start();
     }
 
     return this.el;
@@ -89,10 +109,10 @@ export class BroToastView implements BroView {
   }
 
   /**
-   * The button of the skin with the title of the action, and the close button for a toast that covers the
-   * controls of the paginator in a narrow table, and stays until the user acts.
+   * The button of the skin with the title of the action, if the toast has one, and the close button for a toast that
+   * covers the controls of the paginator in a narrow table, and stays until the user acts.
    */
-  private renderButtons({buttonTitle, eventType}: NonNullable<BroToast['action']>): HTMLElement[] {
+  private renderButtons({buttonTitle = '', eventType, onClick}: Partial<NonNullable<BroShownToast['action']>> = {}): HTMLElement[] {
     const {config, dom, host} = this.ctx;
     const [button, closeButton] = [0, 1].map(() => dom.createElement<BroConfiguredElement>(config.components.button.selector));
 
@@ -107,16 +127,20 @@ export class BroToastView implements BroView {
 
     // A button of a vanilla skin sends an action of its own, which the table sends below for every skin
     button.addEventListener(actionEvent, (event: Event) => {
-      if ((<CustomEvent<BroEventDetail>>event).detail.action !== eventType) {
+      if ((<CustomEvent<BroEventDetail>>event).detail.action !== eventType || !eventType) {
         event.stopPropagation();
       }
     });
 
     button.addEventListener('click', () => {
       this.close();
-      dispatchAction(host, eventType);
+      onClick?.();
+
+      if (eventType) {
+        dispatchAction(host, eventType);
+      }
     });
 
-    return [button, closeButton];
+    return this.toast.action ? [button, closeButton] : [closeButton];
   }
 }

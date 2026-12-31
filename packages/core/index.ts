@@ -6,7 +6,11 @@ export type {BroPageChange} from './types/pagination';
 export *                    from './types/theme';
 export *                    from './types/view';
 
-export type {BroActionDataMap, BroActionDetail, BroAppendRowsOptions, BroButton, BroCellActionData, BroCellElement, BroCheckbox, BroCheckboxTexts, BroCol, BroColDataType, BroColSort, BroConfig, BroConfigCSS, BroConfiguredElement, BroConfigureOptions, BroCustomElementConfig, BroCustomElementValueFn, BroDeepPartial, BroDropdown, BroDropdownOption, BroEmptyState, BroErrorCode, BroErrorDetail, BroFilterDrawerHTMLElement, BroFilterDrawerHTMLElementEventMap, BroFilterDrawerTexts, BroCoreTexts, BroFiltersTransform, BroFlatTexts, BroMenuOption, BroPaginatorElement, BroPaginatorPageEvent, BroPaginatorTexts, BroProgressBar, BroProgressBarTexts, BroProgressMode, BroReplaceRowsOptions, BroResolvedConfig, BroResolvedTexts, BroRow, BroRowContextMenuConfig, BroRowContextMenuElement, BroRowContextMenuTarget, BroRowContextMenuTexts, BroRowDetailsElement, BroRowsActionData, BroSkin, BroSkinComponents, BroSkinConfig, BroSortHeader, BroStates, BroStateTexts, BroTableAction, BroTableState, BroTextEllipsis, BroTextGroupName, BroTextGroups, BroTextGroupTexts, BroTexts, BroTextsConfig, BroToast, BroToolbarElement, BroToolbarMain, BroToolbarMainTexts, BroToolbarSearchTexts, BroToolbarSelectionAttributes, BroToolbarSelectionTexts, TableBroHTMLElement, TableBroHTMLElementEventMap} from './types/table-bro';
+export type {BroActionDataMap, BroActionDetail, BroAddRowOptions, BroAppendRowsOptions, BroButton, BroCellActionData, BroCellEditor, BroCellEditorTexts, BroCellElement, BroCellForm, BroCellFormElement, BroCheckbox, BroCheckboxTexts, BroCol, BroColDataType, BroColSort, BroConfig, BroConfigCSS, BroConfiguredElement, BroConfigureOptions, BroCoreTexts, BroCustomElementConfig, BroCustomElementValueFn, BroCustomPlaceholder, BroDeepPartial, BroDialogArea, BroDropdown, BroDropdownOption, BroEditor, BroEditorChecks, BroEditorOption, BroEmptyState, BroErrorCode, BroErrorDetail, BroFilterDrawerHTMLElement, BroFilterDrawerHTMLElementEventMap, BroFilterDrawerTexts, BroFiltersTransform, BroFlatTexts, BroInputEditor, BroMenuOption, BroPaginatorElement, BroPaginatorPageEvent, BroPaginatorTexts, BroPlaceholder, BroProgressBar, BroProgressBarTexts, BroProgressMode, BroRemoveRowOptions, BroReplaceRowsOptions, BroResolvedConfig, BroResolvedTexts, BroRow, BroRowAddConfig, BroRowAddData, BroRowAddUndoData, BroRowContextMenuConfig, BroRowContextMenuElement, BroRowContextMenuTarget, BroRowContextMenuTexts, BroRowDetailsElement, BroRowEditData, BroRowRemoveUndoData, BroRowsActionData, BroRowsQuery, BroRowState, BroSelectEditor, BroSkin, BroSkinComponents, BroSkinConfig, BroSortHeader, BroStates, BroStateTexts, BroTableAction, BroTableState, BroTagsEditor, BroTextEllipsis, BroTextGroupName, BroTextGroups, BroTextGroupTexts, BroTextPlaceholder, BroTexts, BroTextsConfig, BroToast, BroToolbarElement, BroToolbarMain, BroToolbarMainTexts, BroToolbarSearchTexts, BroToolbarSelectionAttributes, BroToolbarSelectionTexts, TableBroHTMLElement, TableBroHTMLElementEventMap} from './types/table-bro';
+
+export type {BroFrame, BroUpdate, BroUpdater} from './shared/frame';
+
+export type {BroEditingColumn, BroEditingRow, BroEditingToast, BroInlineEditing, BroInlineEditingModule, BroInlineEditingTable, BroRowPlace} from './shared/inline-editing';
 
 export type {BroAdvancedFilterGroup, BroFilterCondition, BroFilters, BroFilterValue, BroQuery, BroSortDirection, BroSortSpec} from './shared/query';
 
@@ -17,6 +21,7 @@ export * as events                        from './shared/events';
 export {dispatchAction}                   from './shared/interaction';
 export {useRowContextMenu}                from './controller/row-context-menu.controller';
 export {useRowSelection}                  from './controller/selection.controller';
+export {useInlineEditing}                 from './shared/inline-editing';
 export {useIslandDetails}                 from './shared/island';
 export {BroMotion}                        from './shared/motion';
 export {matchesFilterCondition}           from './shared/query';

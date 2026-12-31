@@ -42,6 +42,13 @@ export const detailsServerFailedEvent = 'bro-details-server-failed';
 /** Paginator */
 export const paginatorPageEvent = 'bro-paginator-page';
 
+/** Editing */
+export const rowEditEvent = 'bro-row-edit';
+export const rowAddOpenEvent = 'bro-row-add-open';
+export const rowAddEvent = 'bro-row-add';
+export const rowAddUndoEvent = 'bro-row-add-undo';
+export const rowRemoveUndoEvent = 'bro-row-remove-undo';
+
 export const themeChangeEvent = 'bro-theme-change';
 
 /** An error of the table for the application; detail is BroErrorDetail. */

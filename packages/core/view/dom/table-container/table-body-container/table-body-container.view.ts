@@ -170,6 +170,15 @@ export class BroTableBodyContainer implements BroView {
     }
   }
 
+  /**
+   * The body moves to its height from another one, as from the height before a row left with its open details.
+   * @param height - the height that the body starts from, in px
+   */
+  setHeightFrom(height: number): void {
+    this.writeHeight(height);
+    this.setHeight(true, false);
+  }
+
   calcHeight(): number {
     const {config, styles, model} = this.ctx;
 

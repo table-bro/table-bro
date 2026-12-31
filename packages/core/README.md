@@ -135,6 +135,13 @@ Each package holds its own CSS. A page links the CSS of the core and of its skin
 | `selectRows(rows)` | Selects the rows in place of the selection of a table with `rowSelection`; `[]` clears it. Since 1.4.0 |
 | `showToast(toast)` | Shows a toast over the paginator, at its left, as a snackbar of Material, with one action, as Undo; `null` hides it. Since 1.4.0 |
 | `setState(state)` | `'loading'` without rows, `'refreshing'` over the rows, `'fail'`, or `'idle'`, which ends a refresh |
+| `updateRow(row, previousRow)` | Shows a row in the place of another one, as after a change of another user. Since 1.4.0 |
+| `rejectEdit(edit, errors, message)` | Refuses an edit that the table shows already, `edit` is the data of `bro-row-edit`: the cell takes its previous value back and shows the error, and an editor that the user has opened meanwhile stays. Since 1.4.0 |
+| `openRowDraft()` | Opens the draft of a new row under the header. Since 1.4.0 |
+| `addRow(row, options?)` | Adds a saved row in its place, with a message, and closes the draft of `bro-row-add`. In the server mode `options.position` is its place, see [Editing](#editing). Since 1.4.0 |
+| `rejectRow(errors, message)` | Refuses the draft of `bro-row-add`: the errors by the fields, or a message for an error of no field. Since 1.4.0 |
+| `setRowState(row, state, message)` | `'loading'` shows the progress under a row while the server deletes it, `'idle'` ends it after a failed request, with a message. Since 1.4.0 |
+| `removeRow(row, options?)` | Takes a row out of the table: it closes in its place, with a message that has Undo. In the server mode the next row comes up at the same time, see [Editing](#editing). Since 1.4.0 |
 | `theme` | `'light'`, `'dark'` or `'auto'` for this table; reflects the `theme` attribute |
 
 All body rows have one fixed height, `--bro-row-height` of the skin. All loaded rows are in the DOM. A row may be an
@@ -183,7 +190,8 @@ Since 1.2.0 the texts of the parts that the core renders are flat, named as the 
 The texts of a component of the skin go in a group named as the component, in the order of the components of a skin
 config, and the fields of a group have short names: `filterDrawer` (`title`, `close`), `paginator`, whose labels have
 the names of `MatPaginatorIntl`, as `itemsPerPageLabel` and `getRangeLabel`, `progressBar` (`label`), `state`, with the
-messages of the states by their names, `toolbarMain` and `toolbarSearch`. The text of a cell of tags without items
+messages of the states by their names, `toolbarMain` and `toolbarSearch`. Since 1.4.0 the group `cellEditor` has the
+texts of the editing, as `undo` and `rowAddTitle`. The text of a cell of tags without items
 belongs to the tags of the skin: `withTags({texts: {empty: 'No tags'}})`, and later `TableBroMatTagsTexts` of `mat` or
 `setTagsTexts()` of the other skins.
 
@@ -221,7 +229,7 @@ table, also its warnings with `config.debug`, start with `[table-bro]`.
 | Event | `detail` |
 | --- | --- |
 | `bro-action` | `{action, selector, data}`: every action of the table, of its skin and of custom cells |
-| `bro-error` | `{code, message}`: `render-failed` when a render of the table throws, `island-details-missing` when a table with `rowDetailsIsland` renders without the Island Details module; the table shows its fail state. The event bubbles |
+| `bro-error` | `{code, message}`: `render-failed` when a render of the table throws, `island-details-missing` when a table with `rowDetailsIsland` renders without the Island Details module, `inline-editing-missing` when a table with an `editor` or `rowAdd` renders without the Inline Editing module, and when a method of the editing is called without it. A table that renders without its module or fails to render shows its fail state, a method without the module changes nothing. The event bubbles |
 | `bro-theme-change` | The new computed theme, `'light'` or `'dark'` |
 
 The page sends actions to the table with `dispatchAction(table, action, data)`, for example the filters of a
@@ -240,6 +248,8 @@ are values of a filter, and `config.filtersTransform` of the local mode gets the
 | `className` | A class of the header and body cells of the column |
 | `component` | `{selector, attrs, event}`: a Custom Element for the cells; the table sets its properties `col` and `row`. `attrs` sets the attributes of the element as they are: an address from the data of a row, as `href`, needs the check of the application, as its scheme, before it goes there |
 | `html` | The values are HTML, see below |
+| `editor` | The editor of the cells, see [Editing](#editing). Since 1.4.0 |
+| `placeholder` | What an empty cell of a new row shows: a text, `{type, text}` or a component of the application. Since 1.4.0 |
 
 Name your own elements of the cells and of the row details `bro-cell-*`, as `bro-cell-order-status`: the library
 never defines this prefix and leaves it to the application.
@@ -395,6 +405,55 @@ does not import it: `withRowSelection()` and `withRowContextMenu()` of a skin co
 drops what nobody calls. A table with the option and without its function names the function in the console and shows its
 rows without the feature, and so does a table whose skin has no element of it. A skin of
 your own calls `useRowSelection()` and `useRowContextMenu()` of `@table-bro/core` and defines its checkbox and its menu.
+
+## Editing
+
+Since 1.4.0 a column with `editor` edits its cells in the table, without a modal: a click, Enter or F2 opens a card over
+the cell with the field of the UI library of the skin. Enter saves the value, Tab saves it and opens the next cell, Escape
+cancels it. A click outside always closes the card: a good value is saved, a wrong one goes. The editing is the paid module `@table-bro-extended/inline-editing`, with an entry for every skin. This
+package holds its contract only, `useInlineEditing()`: a table with an `editor` or with `rowAdd` without the module shows
+the fail state and dispatches `bro-error` with the code `inline-editing-missing`.
+
+```ts
+const cols: BroCol<Employee>[] = [
+  {title: 'Person', name: 'person', editor: {type: 'input', required: true}},
+  {title: 'Profession', name: 'profession', editor: {type: 'select', options: ['Lawyer', 'Designer']}},
+  {title: 'Tags', name: 'tags', component: {selector: 'bro-mat-tags'}, editor: {type: 'tags'}},
+  {title: 'Price', name: 'price', dataType: 'number', editor: {type: 'input', fractionDigits: 2, validate: value => Number(value) < 1 ? 'At least 1' : undefined}},
+  {title: 'Address', name: 'country', editor: {component: 'app-address-form', names: ['country', 'city']}}
+];
+```
+
+`input`, `select` and `tags` are the ready editors. Any other card is a form of the application, a Custom Element with its
+own fields and checks: the table sets its property `editor` (`BroEditor`), and the form calls `editor.save(value)`.
+
+A new row is filled in the table too: a button of the toolbar with `eventType: events.rowAddOpenEvent`, or
+`openRowDraft()`, opens a draft under the header. `rowAdd: {cancel: 'dialog'}` of the config asks before a filled draft
+is cancelled; by default it closes at once, and Undo brings it back.
+
+| Action of `bro-action` | `data` | The answer of the application |
+| --- | --- | --- |
+| `bro-row-edit` | `{col, changes, row, previousRow, undo}` | `rejectEdit(data, errors, message)` when its server refuses the edit |
+| `bro-row-add` | `{row, query}` | `addRow(row, {position})` with the saved row, or `rejectRow(errors, message)`, for a failed request too |
+| `bro-row-add-undo` | `{row}` | Deletes the row on its server, then calls `removeRow(row)` in the server mode |
+| `bro-row-remove-undo` | `{row, query}` | Restores the row on its server, then calls `addRow(row, {position})` in the server mode, or `rejectRow({}, message)` after a failed request: the table refreshes until then |
+
+`addRow(row)` and `removeRow(row)` move the rows in the same way in both modes. In the server mode the table knows its rows
+by `id`. Call `setRowState(row, 'loading')` when the user deletes a row, and `removeRow(row)` after your server has deleted
+it. When the page misses a row then, the table sends its usual query for the page and takes only the missing row from the
+answer: the deleted row keeps its progress until then, and closes while the next one comes up. The other rows stay as they
+are, with an open editor.
+
+`position` of `addRow()` is the number of the new row, from 1, by the filters and the sort in `query`: only the server knows
+it. `null` says that the filters leave the row out. The table opens the row on its page, scrolls back to it or one loaded
+page forward, and stays where it is for a row further on: the message tells that the row was added. Without `position` the
+table finds the row by its usual queries of the loaded pages. Any number after the loaded rows means «further on», so the
+server may stop its count at a limit. `scroll: false` and `undo: false` are for a row of another user.
+
+The table never changes the row objects of the application: `row` of an edit is a copy with the changes, and the
+application takes it into its own rows. A later `replaceRows()` with the old ones takes the edit back. An edited row keeps
+its place until the next sort or filter. A table that leaves the document loses its open draft. More in [Inline
+Editing](https://table-bro.com/docs/editing/inline-editing) and [Add Row](https://table-bro.com/docs/editing/add-row).
 
 ## The server mode
 

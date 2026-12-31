@@ -61,6 +61,7 @@ describe('resolveTexts', () => {
       checkbox: {rowLabel: (row: {name: string}) => `Pick ${row.name}`, allLabel: 'Pick the page'},
       rowContextMenu: {label: (row: {name: string}) => `Actions of ${row.name}`},
       toolbarSelection: {title: count => `${count} picked`, close: 'Drop the selection'},
+      cellEditor: {undo: 'Take back', cellEdited: title => `${title} is new`},
       toolbarMain: {search: 'Find', searchRole: () => 'in the table', buttonRole: 'action', menuRole: 'dropdown', menuItemRole: 'dropdown item'},
       toolbarSearch: {field: 'Find in table', back: 'Return', clear: 'Erase'},
       filterDrawer: {title: 'Refine', close: 'Dismiss'},
@@ -81,6 +82,7 @@ describe('resolveTexts', () => {
     expect([texts.checkbox.rowLabel({name: 'Ivan'}), texts.checkbox.allLabel, texts.rowContextMenu.label({name: 'Ivan'}), texts.state.retry]).toEqual(['Pick Ivan', 'Pick the page', 'Actions of Ivan', 'Try again']);
     // A field that the config does not give keeps the English text, and the resolved texts resolve to themselves
     expect([texts.toolbarSelection.title(2), texts.toolbarSelection.close, texts.toolbarSelection.all(430)]).toEqual(['2 picked', 'Drop the selection', 'Select all 430']);
+    expect([texts.cellEditor.undo, texts.cellEditor.cellEdited('Price'), texts.cellEditor.copyValue]).toEqual(['Take back', 'Price is new', 'Copy']);
     expect(resolveTexts(texts)).toEqual(texts);
     expect([texts.pagination, texts.pageNavigation, texts.itemsPerPage]).toEqual(['Pages', 'Page links', 'Rows per page:']);
     expect([texts.firstPage, texts.previousPage, texts.nextPage, texts.lastPage]).toEqual(['Go to first page', 'Go to previous page', 'Go to next page', 'Go to last page']);

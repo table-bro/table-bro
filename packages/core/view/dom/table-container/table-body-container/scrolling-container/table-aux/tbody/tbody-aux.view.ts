@@ -34,9 +34,14 @@ export class BroTbodyAux implements BroView {
     return this.el;
   }
 
-  /** The values of a field in the rows of the row of the longest values, as text, as the cells show them. */
-  values(name: string): string[] {
-    return (this.rows ?? []).map(row => String(row[name] ?? ''));
+  /**
+   * The values of a column in the rows of the row of the longest values, as text, as the cells show them, with the text
+   * of the placeholder that the draft of a new row shows: the draft opens without new widths of the columns.
+   */
+  values(name: string, {placeholder}: BroCol): string[] {
+    const text = (typeof placeholder === 'object') ? 'text' in placeholder && placeholder.text : placeholder;
+
+    return (this.rows ?? []).map(row => String(row[name] ?? '')).concat(text || []);
   }
 
   renderTable(rows: BroRow[]): void {
@@ -193,8 +198,23 @@ export class BroTbodyAux implements BroView {
       this.measureEl.appendChild(
         new BroTbodyTr(this.ctx, cols, longestValues(this.rows, config.rowCounter, total)).render(1)
       );
+
+      // The components of the placeholders have a row of their own after it, and a column takes the wider cell of the two
+      if (cols.some(({placeholder}) => placeholderComponent(placeholder))) {
+        this.measureEl.appendChild(
+          new BroTbodyTr(this.ctx, cols.map(({placeholder}) => ({title: '', component: placeholderComponent(placeholder)})), {}).render()
+        );
+      }
     }
 
     return this.measureEl;
   }
+}
+
+/**
+ * The component of the application that a placeholder shows, if any.
+ * @param placeholder - the placeholder of a column
+ */
+function placeholderComponent(placeholder: BroCol['placeholder']): BroCol['component'] {
+  return (typeof placeholder === 'object' && 'component' in placeholder) ? <BroCol['component']>placeholder.component : undefined;
 }

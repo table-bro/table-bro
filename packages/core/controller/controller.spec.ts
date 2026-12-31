@@ -21,6 +21,7 @@ function setup(): {send: (action: string, data: unknown) => void; loads: BroQuer
     config,
     state,
     host,
+    cols: [],
     model: {},
     // A load intent starts the refresh: the progress in the header, the overlay, a disabled paginator, the table container for screen readers
     view: {

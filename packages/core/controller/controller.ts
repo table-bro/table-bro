@@ -1,17 +1,22 @@
-import {columnsWidthEvent, detailsToggleEvent, errorEvent, filtersFilterEvent, filtersServerLoadedEvent, filtersSortEvent, paginatorPageEvent, selectionToggleEvent, stateRetryEvent, themeChangeEvent, toolbarSelectionAllEvent, toolbarSelectionCloseEvent} from '../shared/events';
-import {BroFrame, type BroUpdate}                                                                                                                                                                                                                             from '../shared/frame';
-import {dispatchAction}                                                                                                                                                                                                                                       from '../shared/interaction';
-import {createIslandTable, getIslandDetails}                                                                                                                                                                                                                  from '../shared/island';
-import type {BroFilters, BroQuery}                                                                                                                                                                                                                            from '../shared/query';
-import {type BroRowContextMenu, type BroRowSelection, getRowContextMenu, getRowSelection}                                                                                                                                                                     from '../shared/row-features';
-import type {BroContext, BroControllerContext}                                                                                                                                                                                                                from '../types/context';
-import type {BroPageChange}                                                                                                                                                                                                                                   from '../types/pagination';
-import type {BroActionDataMap, BroAppendRowsOptions, BroColSort, BroErrorDetail, BroEventDetail, BroReplaceRowsOptions, BroRow, BroTableAction, BroTableState, BroToast}                                                                                      from '../types/table-bro';
-import {BroBodyController}                                                                                                                                                                                                                                    from './body.controller';
-import {BroColumnsController}                                                                                                                                                                                                                                 from './columns.controller';
-import {BroDetailsController}                                                                                                                                                                                                                                 from './details.controller';
-import {BroHostWidthController}                                                                                                                                                                                                                               from './host-width.controller';
-import {acceptNoRows, acceptRows, appendRows, type BroDataState, failPage, filterRows, getAppendRange, requestLoad, setPage, sortRows, startRefresh}                                                                                                          from './state';
+import {columnsWidthEvent, detailsToggleEvent, errorEvent, filtersFilterEvent, filtersServerLoadedEvent, filtersSortEvent, paginatorPageEvent, rowAddOpenEvent, selectionToggleEvent, stateRetryEvent, themeChangeEvent, toolbarSelectionAllEvent, toolbarSelectionCloseEvent} from '../shared/events';
+import {BroFrame, type BroUpdate}                                                                                                                                                                                                                                              from '../shared/frame';
+import type {BroInlineEditing}                                                                                                                                                                                                                                                 from '../shared/inline-editing';
+import {dispatchAction}                                                                                                                                                                                                                                                        from '../shared/interaction';
+import {createIslandTable, getIslandDetails}                                                                                                                                                                                                                                   from '../shared/island';
+import type {BroFilters, BroQuery}                                                                                                                                                                                                                                             from '../shared/query';
+import {type BroRowContextMenu, type BroRowSelection, getRowContextMenu, getRowSelection}                                                                                                                                                                                      from '../shared/row-features';
+import type {BroContext, BroControllerContext}                                                                                                                                                                                                                                 from '../types/context';
+import type {BroPageChange}                                                                                                                                                                                                                                                    from '../types/pagination';
+import type {BroActionDataMap, BroAddRowOptions, BroAppendRowsOptions, BroColSort, BroErrorDetail, BroEventDetail, BroRemoveRowOptions, BroReplaceRowsOptions, BroRow, BroRowEditData, BroRowState, BroTableAction, BroTableState, BroToast}                                   from '../types/table-bro';
+import {BroBodyController}                                                                                                                                                                                                                                                     from './body.controller';
+import {BroColumnsController}                                                                                                                                                                                                                                                  from './columns.controller';
+import {BroDetailsController}                                                                                                                                                                                                                                                  from './details.controller';
+import {createInlineEditing}                                                                                                                                                                                                                                                   from './editing.controller';
+import {BroHostWidthController}                                                                                                                                                                                                                                                from './host-width.controller';
+import {acceptNoRows, acceptPage, acceptRows, appendRows, type BroDataState, type BroLoad, failPage, filterRows, getAppendRange, isAnswerEarly, isPageShort, loadedRows, pagesToFind, requestFill, requestFind, requestLoad, rowsQuery, setPage, sortRows, startRefresh}       from './state';
+
+/** The time that a toast without an action shows, in ms: the snackbar of Material stays from 4 to 10 seconds. */
+const toastDuration: number = 5000;
 
 export class BroController {
   readonly ctx: BroContext;
@@ -27,12 +32,14 @@ export class BroController {
   private readonly detailsCtrl: BroDetailsController;
   /** The columns that follow the width of the host. */
   private readonly hostWidthCtrl: BroHostWidthController;
+  /** Inline Editing of the table; null without its module. */
+  private readonly inlineEditing: BroInlineEditing | null;
   /** The context menu of the rows, of a table with rowContextMenu. */
   private readonly rowContextMenuCtrl: BroRowContextMenu | null;
   /** The selection of the rows, of a table with rowSelection. */
   private readonly selectionCtrl: BroRowSelection | null;
-  /** The table has rowDetailsIsland, and no Island Details module is connected: it shows the fail state and takes no rows. */
-  private readonly islandMissing: boolean = false;
+  /** The table has a config of a module that is not connected: it shows the fail state and takes no rows. */
+  private readonly missingModule: BroErrorDetail | null = null;
   /** The inputs of the actions of the table, by the name of the action: each gets the data of its action and its sender. */
   private readonly actions: {[A in BroTableAction]?: (data: BroActionDataMap[A], target: EventTarget | null) => void} = {
     [detailsToggleEvent]: (_, target) => this.detailsCtrl.onToggle(target),
@@ -41,6 +48,7 @@ export class BroController {
     [filtersFilterEvent]: change => this.ctx.config.server ? this.onServerFilter(change) : this.onFilterRows(change),
     [filtersSortEvent]: change => this.ctx.config.server ? this.onServerSort(change) : this.onSortRows(change),
     [paginatorPageEvent]: change => this.onPage(change),
+    [rowAddOpenEvent]: () => this.onOpenRowDraft(),
     [stateRetryEvent]: () => this.onRetry(),
     [selectionToggleEvent]: (_, target) => this.selectionCtrl?.onToggle(target),
     [toolbarSelectionAllEvent]: () => this.selectionCtrl?.onSelectAll(),
@@ -71,8 +79,28 @@ export class BroController {
       if (islandDetails) {
         ctx.layout.extend(islandDetails.create(createIslandTable(ctx)));
       } else {
-        this.islandMissing = true;
+        this.missingModule = {
+          code: 'island-details-missing',
+          message: '[table-bro] rowDetailsIsland needs the Island Details module, import @table-bro-extended/island-details before the table renders.'
+        };
       }
+    }
+
+    this.inlineEditing = ctx.config.prerender
+      ? null
+      : createInlineEditing(ctx, {
+          update: (reason, update) => this.update(reason, update),
+          renderReplacedRow: frame => this.renderReplacedRow(frame),
+          renderRows: frame => this.renderListedRows(frame),
+          renderStatus: () => this.bodyCtrl.renderStatus(),
+          reload: reason => this.onReload(reason),
+          showPage: (page, onEnd) => this.onShowPage(page, onEnd),
+          fillPage: check => this.onFillPage(check),
+          findRows: () => this.onFindRows()
+        });
+
+    if (!this.inlineEditing && !ctx.config.prerender && (ctx.config.rowAdd || ctx.cols.some(col => col.editor))) {
+      this.missingModule ??= this.inlineEditingMissing;
     }
 
     // One theme subscription per table: the body that shows a state renders it with the icons of the new theme
@@ -89,15 +117,13 @@ export class BroController {
    * @phase input
    */
   mount(rows: BroRow[] | null | undefined): void {
-    const {host} = this.ctx;
-
     this.debug('mount', rows);
 
     this.update('mount', {
-      // Without its module, a table of Island Details shows the fail state instead of its rows
+      // Without its module, a table of Island Details or of Inline Editing shows the fail state instead of its rows
       state: () => {
         // null is the failure of an earlier render, which a new render keeps
-        if (this.islandMissing || rows === null) {
+        if (this.missingModule || rows === null) {
           acceptNoRows(this.ctx, 'fail');
         } else if (rows === undefined) {
           acceptNoRows(this.ctx, 'loading');
@@ -121,15 +147,13 @@ export class BroController {
         this.bodyCtrl.renderStatus();
       },
       events: () => {
-        if (this.islandMissing) {
-          host.dispatchEvent(new CustomEvent<BroErrorDetail>(errorEvent, {
-            bubbles: true,
-            detail: {code: 'island-details-missing', message: '[table-bro] rowDetailsIsland needs the Island Details module, import @table-bro-extended/island-details before the table renders.'}
-          }));
+        if (this.missingModule) {
+          this.dispatchError(this.missingModule);
         }
       }
     });
 
+    this.inlineEditing?.mounted();
     this.hostWidthCtrl.observe();
     this.hostWidthCtrl.remeasureAfterFonts();
   }
@@ -150,9 +174,27 @@ export class BroController {
   onReplaceRows(rows: BroRow[], {total, emptyState}: BroReplaceRowsOptions): void {
     this.debug('onReplaceRows', rows, total, emptyState);
 
-    if (this.islandMissing) {
+    if (this.missingModule) {
       return;
     }
+
+    const {load, shift} = this.state;
+
+    if (load?.find && load.page === 1) {
+      return this.onFoundRows(rows, total);
+    }
+
+    // The first page fills the hole of a removed row: the shown rows stay
+    if (shift && load?.page === 1 && (load.quiet || load.to) && rows.length) {
+      return this.onPageAnswer(rows, total);
+    }
+
+    // A row was removed while the query was on its way
+    if (shift && load) {
+      rows = rows.filter(({id}) => !shift.removed.has(id));
+    }
+
+    this.inlineEditing?.rowsReplacing();
 
     // The answer of the server to a sort, a search or a page of the table keeps the widths of the columns, as the local mode does
     const answer = this.ctx.config.server && this.state.status === 'refreshing';
@@ -185,14 +227,28 @@ export class BroController {
 
     const sourceRows = this.state.sourceRows;
 
+    if (this.state.load?.find) {
+      return this.onFoundRows(rows, total);
+    }
+
     // Loaded rows follow shown rows: a table that loads, failed or shows no rows takes its rows with replaceRows
-    if (this.islandMissing || !sourceRows?.length) {
+    if (this.missingModule || !sourceRows?.length) {
       // The answer to a retry of a table without rows: the application saw no new query and adds the rows to the failed ones
-      if (!this.islandMissing && this.state.status === 'refreshing' && this.state.load && !this.state.load.more) {
+      if (!this.missingModule && this.state.status === 'refreshing' && this.state.load && !this.state.load.more) {
         this.onReplaceRows(rows, {total});
       }
 
       return;
+    }
+
+    this.inlineEditing?.rowsLoading();
+
+    if (this.ctx.config.server && isAnswerEarly(this.state)) {
+      return this.onEarlyAnswer();
+    }
+
+    if (this.state.shift) {
+      return this.onPageAnswer(rows, total);
     }
 
     // The rows answer the last load intent: they take its page and its page size, else those that the table shows
@@ -237,15 +293,186 @@ export class BroController {
   }
 
   /**
+   * The answer to a page came before the end of a deletion that the server may know already: the page waits for the end
+   * and is asked for again. A page that fills the shown one is asked for by the end of the deletion itself.
+   * @phase input
+   */
+  private onEarlyAnswer(): void {
+    const {load} = this.state;
+
+    this.update('onEarlyAnswer', {
+      keepsMotion: true,
+      state: () => {
+        if (load && !load.quiet) {
+          this.state.heldPage = load.to ?? {page: load.page, pageSize: load.pageSize};
+        }
+
+        this.state.load = undefined;
+      }
+    });
+  }
+
+  /**
+   * A page of the server mode after a new or a removed row: the rows that the table does not have follow the shown ones.
+   * A row that still opens or closes goes on meanwhile.
+   * @phase input
+   */
+  private onPageAnswer(answer: BroRow[], total: number | undefined): void {
+    this.inlineEditing?.rowsLoading();
+
+    const from = this.state.sourceRows?.length ?? 0;
+    let page: ReturnType<typeof acceptPage>;
+
+    this.update('onPageAnswer', {
+      keepsMotion: !!this.state.load?.quiet,
+      state: () => page = acceptPage(this.ctx, answer, total),
+      render: frame => {
+        this.bodyCtrl.renderLoadedRows(frame, page.rows, from, page.arrived);
+        this.bodyCtrl.renderStatus();
+      },
+      events: () => {
+        const {load} = this.state;
+
+        // The deleted rows close first: an application that answers at once finds them gone. The module may send a query of its own
+        this.inlineEditing?.rowsLoaded();
+
+        if (load) {
+          this.dispatchServerLoad();
+        }
+      }
+    });
+  }
+
+  /**
+   * After a new or a removed row of the server mode: the shown page asks for the rows that it misses. A query of the
+   * first page on its way, as of a sort, goes out again, since its answer may not know the change; any other one is
+   * followed by another query (acceptPage).
+   * @param check - the table asks in any case, for the total after a row that it has not loaded
+   * @phase input
+   */
+  private onFillPage(check: boolean): void {
+    const {heldPage, heldRows, load, sourceRows} = this.state;
+
+    if (!this.ctx.config.server) {
+      return;
+    }
+
+    if (heldPage && !heldRows) {
+      this.state.heldPage = undefined;
+
+      return this.onServerPage(heldPage);
+    }
+
+    if (sourceRows === undefined) {
+      this.onReload('onFillPage');
+    } else if (load && !load.quiet && !load.to && load.page === 1) {
+      this.dispatchServerLoad();
+    } else if (!load && (check || isPageShort(this.state))) {
+      this.update('onFillPage', {
+        state: () => requestFill(this.ctx),
+        events: () => this.dispatchServerLoad()
+      });
+    }
+  }
+
+  /**
+   * Inline Editing looks for its new rows without a position in the shown page, then in the other loaded ones: their usual queries. A query on
+   * its way goes first, and its answer tells the module (rowsLoaded). A search on its way may not know the last row, so it
+   * starts again.
+   * @phase input
+   */
+  private onFindRows(): void {
+    const {load, sourceRows} = this.state;
+
+    if (load?.find) {
+      load.again = true;
+    } else if (!load && sourceRows) {
+      this.update('onFindRows', {
+        keepsMotion: true,
+        state: () => requestFind(this.ctx),
+        events: () => this.dispatchServerLoad()
+      });
+    }
+  }
+
+  /**
+   * The answer to the query of onFindRows(), which only tells the places of the new rows. An answer that may not know a
+   * later change is asked for again, and a row that is not there may be in another loaded page. Then comes the page that the user has asked for meanwhile.
+   * @phase input
+   */
+  private onFoundRows(answer: BroRow[], total?: number): void {
+    const load = <BroLoad>this.state.load;
+    const {again, page, pageSize, to} = load;
+
+    this.update('onFoundRows', {
+      keepsMotion: true,
+      state: () => {
+        this.state.load = undefined;
+
+        if (again) {
+          requestFind(this.ctx, to);
+        } else if (to) {
+          this.state.status = 'idle';
+        }
+      },
+      render: () => this.bodyCtrl.renderStatus(),
+      events: () => {
+        if (again) {
+          return this.dispatchServerLoad();
+        }
+
+        const pages = pagesToFind(this.state, load, answer);
+
+        if (this.inlineEditing?.rowsFound(answer, (page - 1) * pageSize, total, !pages)) {
+          return this.update('onFindRows', {
+            keepsMotion: true,
+            state: () => requestFind(this.ctx, to, pages),
+            events: () => this.dispatchServerLoad()
+          });
+        }
+
+        if (to) {
+          this.onPage(to);
+        }
+      }
+    });
+  }
+
+  /**
    * The body of the public setState.
    * @phase input
    */
   onSetState(state: BroTableState): void {
     this.debug('onSetState', state);
 
-    if (this.islandMissing) {
+    if (this.missingModule) {
       return;
     }
+
+    // A query that fills the shown page is no refresh: the table stays in use, and its rows and its editor with it
+    if (this.state.load?.quiet && (state === 'refreshing' || state === 'idle')) {
+      if (state === 'idle') {
+        const {find} = this.state.load;
+
+        this.state.load = undefined;
+
+        if (find) {
+          this.inlineEditing?.rowsFound([], 0, undefined, true);
+        }
+
+        // The query failed: the deleted rows wait no longer
+        this.inlineEditing?.rowsLoaded();
+      }
+
+      return;
+    }
+
+    // The end of a loading that the table has not shown, as of a query that filled the page: the rows are there
+    if (state === 'idle' && this.state.status === 'idle') {
+      return;
+    }
+
+    this.inlineEditing?.rowsReplacing();
 
     // A table that loads already keeps its loading state
     const loading = (state === 'loading' && this.state.status === 'loading');
@@ -289,15 +516,117 @@ export class BroController {
   onShowToast(toast: BroToast | null): void {
     this.debug('onShowToast', toast);
 
+    // A toast with an action stays until the user acts, as Material asks; one without it goes by itself
+    const shown = toast && {...toast, duration: toast.action ? undefined : toast.duration ?? toastDuration};
+
     this.update('onShowToast', {
       render: () => {
         const {regions, thead} = this.ctx.view;
 
         // The focus was in the toast, which is gone: the checkbox of the header takes it
-        if (regions.renderToast(toast, () => this.onShowToast(null)) && !toast) {
+        if (regions.renderToast(shown, () => this.onShowToast(null)) && !toast) {
           thead.focusSelection();
         }
       }
+    });
+  }
+
+  /**
+   * The body of the public updateRow.
+   * @phase input
+   */
+  onUpdateRow(row: BroRow, previousRow: BroRow): void {
+    this.withInlineEditing(editing => editing.updateRow(row, previousRow));
+  }
+
+  /**
+   * The body of the public rejectEdit.
+   * @phase input
+   */
+  onRejectEdit(edit: BroRowEditData, errors: Record<string, string>, message?: string): void {
+    this.withInlineEditing(editing => editing.rejectEdit(edit, errors, message));
+  }
+
+  /**
+   * The body of the public openRowDraft.
+   * @phase input
+   */
+  onOpenRowDraft(): void {
+    this.withInlineEditing(editing => editing.openRowDraft());
+  }
+
+  /**
+   * The body of the public addRow.
+   * @phase input
+   */
+  onAddRow(row: BroRow, options: BroAddRowOptions): void {
+    this.withInlineEditing(editing => editing.addRow(row, options));
+  }
+
+  /**
+   * The body of the public removeRow.
+   * @phase input
+   */
+  onRemoveRow(row: BroRow, options: BroRemoveRowOptions): void {
+    this.withInlineEditing(editing => editing.removeRow(row, options));
+  }
+
+  /**
+   * The body of the public setRowState.
+   * @phase input
+   */
+  onSetRowState(row: BroRow, state: BroRowState, message?: string): void {
+    this.withInlineEditing(editing => editing.setRowState(row, state, message));
+  }
+
+  /**
+   * The body of the public rejectRow.
+   * @phase input
+   */
+  onRejectRow(errors: Record<string, string>, message?: string): void {
+    this.withInlineEditing(editing => editing.rejectRow(errors, message));
+  }
+
+  /**
+   * Hands a call of a method of the editing to the module; a table without it reports that it is missing.
+   * @phase input
+   */
+  private withInlineEditing(call: (editing: BroInlineEditing) => void): void {
+    if (this.inlineEditing) {
+      call(this.inlineEditing);
+    } else {
+      this.dispatchError(this.inlineEditingMissing);
+    }
+  }
+
+  /**
+   * The error of a table without the module Inline Editing of its skin.
+   * @phase events
+   */
+  private get inlineEditingMissing(): BroErrorDetail {
+    return {
+      code: 'inline-editing-missing',
+      message: `[table-bro] The editing needs the Inline Editing module, connect @table-bro-extended/inline-editing for the skin "${this.ctx.config.skin}" before the table renders.`
+    };
+  }
+
+  /**
+   * The bro-error event for the application.
+   * @phase events
+   */
+  private dispatchError(detail: BroErrorDetail): void {
+    this.ctx.host.dispatchEvent(new CustomEvent<BroErrorDetail>(errorEvent, {bubbles: true, detail}));
+  }
+
+  /**
+   * The load intent of the first page of the server mode with the current filters and sort, as after a new or a removed row.
+   * @phase input
+   */
+  private onReload(reason: string): void {
+    this.update(reason, {
+      state: () => requestLoad(this.ctx, 1, this.state.pagination.pageSize),
+      render: () => this.bodyCtrl.renderStatus(),
+      events: () => this.dispatchServerLoad()
     });
   }
 
@@ -312,12 +641,15 @@ export class BroController {
     this.debug(action, data);
 
     // A table of Island Details without its module takes no rows: a sort, a search or a page would wait for them forever
-    if (this.islandMissing) {
+    if (this.missingModule) {
       return;
     }
 
     // An action of the table goes to its input with its data; the map types the data of each action
     if (Object.prototype.hasOwnProperty.call(this.actions, action)) {
+      // A sort, a filter, a page or open details move the cells: the open editor goes with them
+      this.inlineEditing?.rowsChanging();
+
       (<(data: unknown, target: EventTarget | null) => void>this.actions[<BroTableAction>action])(data, event.target);
     }
   }
@@ -400,7 +732,7 @@ export class BroController {
   private onPage(pagination: BroPageChange): void {
     const {page, pageSize} = pagination;
     const {config, state} = this.ctx;
-    const loaded = state.sourceRows?.length ?? 0;
+    const loaded = loadedRows(state);
     const total = config.server ? state.pagination.total : state.rows?.length;
 
     if (page < 1 || (page - 1) * pageSize >= (total ?? Infinity)) {
@@ -413,6 +745,17 @@ export class BroController {
     } else if (config.server && page * pageSize > loaded && (total ?? 0) > loaded) {
       this.onServerPage(pagination);
     } else {
+      // The user goes to a page that is there instead of the one that waits for a deletion
+      if (state.heldPage) {
+        this.update('onPage', {
+          state: () => {
+            this.state.heldPage = undefined;
+            this.state.status = 'idle';
+          },
+          render: () => this.bodyCtrl.renderStatus()
+        });
+      }
+
       this.onScrollPage(page, pageSize);
     }
   }
@@ -421,9 +764,35 @@ export class BroController {
    * The paginator of the server mode needs rows that are not loaded: the load intent of its page and page size.
    * @phase input
    */
-  private onServerPage(pagination: BroPageChange): void {
+  private onServerPage({page, pageSize}: BroPageChange): void {
+    this.inlineEditing?.rowsLoading();
+
+    const {heldRows, load, shift} = this.state;
+
+    // The application still deletes a row: the pages of its server move by it, so the query follows the deletion
+    if (heldRows && !load) {
+      return this.update(paginatorPageEvent, {
+        state: () => {
+          this.state.heldPage = {page, pageSize};
+          startRefresh(this.ctx);
+        },
+        render: () => this.bodyCtrl.renderStatus()
+      });
+    }
+
+    // The page waits for the query that is on its way after a new or a removed row, so two answers never cross
+    if (load?.quiet || load?.to || (shift && load && load.page > 1)) {
+      return this.update(paginatorPageEvent, {
+        state: () => {
+          this.state.load = {...load, quiet: false, to: {page, pageSize}};
+          startRefresh(this.ctx);
+        },
+        render: () => this.bodyCtrl.renderStatus()
+      });
+    }
+
     this.update(paginatorPageEvent, {
-      state: () => requestLoad(this.ctx, pagination.page, pagination.pageSize, true),
+      state: () => shift ? requestFill(this.ctx, {page, pageSize}) : requestLoad(this.ctx, page, pageSize, true),
       render: () => this.bodyCtrl.renderStatus(),
       events: () => this.dispatchServerLoad()
     });
@@ -435,7 +804,7 @@ export class BroController {
    * @phase input
    */
   private onRetry(): void {
-    const {failedPage, load, pagination, sourceRows, status} = this.state;
+    const {failedPage, load, pagination, shift, sourceRows, status} = this.state;
 
     // A second press waits for the answer to the first one
     if (!this.ctx.config.server || status !== 'idle' || (sourceRows?.length && !failedPage)) {
@@ -443,9 +812,15 @@ export class BroController {
     }
 
     this.update(stateRetryEvent, {
-      state: () => failedPage && load
-        ? requestLoad(this.ctx, load.page, load.pageSize, true)
-        : requestLoad(this.ctx, 1, pagination.pageSize),
+      state: () => {
+        if (!failedPage || !load) {
+          requestLoad(this.ctx, 1, pagination.pageSize);
+        } else if (shift) {
+          requestFill(this.ctx, load.to ?? {page: load.page, pageSize: load.pageSize});
+        } else {
+          requestLoad(this.ctx, load.page, load.pageSize, true);
+        }
+      },
       render: () => {
         // The paginator may have gone past the failed page
         if (failedPage) {
@@ -473,6 +848,22 @@ export class BroController {
   }
 
   /**
+   * Inline Editing shows a page of the loaded rows: they scroll to it, and the paginator follows.
+   * @param page - the page
+   * @param onEnd - runs after the scroll
+   * @phase input
+   */
+  private onShowPage(page: number, onEnd: () => void): void {
+    this.update('onShowPage', {
+      state: () => setPage(this.ctx, page, this.state.pagination.pageSize),
+      render: frame => {
+        this.bodyCtrl.renderScroll(frame, onEnd);
+        this.ctx.view.paginator.initPaginator({page});
+      }
+    });
+  }
+
+  /**
    * The rows of the filters of the local mode in the body, on the page of the state, and the paginator of their number;
    * no rows show the empty state of the filters.
    * @phase render
@@ -490,9 +881,43 @@ export class BroController {
 
     this.bodyCtrl.renderRows(frame);
 
-    view.paginator.initPaginator({page: this.state.pagination.page, total: total});
+    view.paginator.initPaginator({page: this.state.pagination.page, total: this.ctx.config.server ? this.state.pagination.total : total});
 
     this.bodyCtrl.renderStatus();
+  }
+
+  /**
+   * The rows of the local mode after one is added or removed: the first row of an empty table measures its columns, as
+   * the rows of replaceRows do, and a table without its last row shows that it has no data.
+   * @phase render
+   */
+  private renderListedRows(frame: BroFrame): void {
+    if (!this.state.sourceRows?.length) {
+      const filtered = this.ctx.config.server && Object.values(this.state.filter ?? {}).some(value => value !== undefined && value !== null && value !== '');
+
+      this.bodyCtrl.renderNoRowsState(filtered ? 'not-found' : undefined);
+      this.bodyCtrl.renderStatus();
+    } else if (this.state.rows?.length && !this.ctx.model.slots?.list.length) {
+      this.bodyCtrl.renderRows(frame, true);
+      this.bodyCtrl.renderPaginator();
+      this.bodyCtrl.renderStatus();
+    } else {
+      this.renderDerivedRows(frame);
+    }
+  }
+
+  /**
+   * The rows of the state after one of them gave way to another in its place: the row keeps its layers and its open
+   * details. A body that shows a state has no rows to render.
+   * @phase render
+   */
+  private renderReplacedRow(frame: BroFrame): void {
+    const {slots} = this.ctx.model;
+
+    if (slots?.list.length) {
+      slots.rekey(<BroRow[]>this.state.rows);
+      this.bodyCtrl.renderRows(frame);
+    }
   }
 
   /**
@@ -506,22 +931,8 @@ export class BroController {
   private dispatchServerLoad(): void {
     // requestLoad() sets the load right before its event
     const {page, pageSize} = <{page: number; pageSize: number}>this.state.load;
-    const {sortKey, sortDirection} = this.state.sort || {};
-    const query: BroQuery = {page, pageSize};
 
-    if (this.state.filter) {
-      query.filter = {...this.state.filter};
-    }
-
-    // A cleared sort leaves no sort in the query
-    if (sortDirection && sortKey) {
-      query.sort = {
-        keys: {[sortKey]: {direction: sortDirection}},
-        order: [sortKey]
-      };
-    }
-
-    dispatchAction(this.ctx.host, filtersServerLoadedEvent, query);
+    dispatchAction(this.ctx.host, filtersServerLoadedEvent, <BroQuery>{page, pageSize, ...rowsQuery(this.state)});
   }
 
   /**
@@ -544,6 +955,10 @@ export class BroController {
     state?.();
 
     try {
+      if (render) {
+        this.inlineEditing?.changing(!!phases.keepsMotion);
+      }
+
       render?.(frame);
       // The rows, the page or the selection may have changed: the checkboxes and the toolbar follow them
       this.selectionCtrl?.renderSelection();
@@ -557,6 +972,8 @@ export class BroController {
       if (retryFocused && !view.tbody.retryFocused() && !view.tbody.focusRetry()) {
         view.tableContainer.takeFocus(() => view.thead.focusSelection());
       }
+
+      this.inlineEditing?.changed();
 
       frame.flush();
     } catch (error) {
@@ -607,10 +1024,7 @@ export class BroController {
     // The exception reaches the window after the fail state: a handler of the error that gives new rows finds a table that takes them
     reportError(error);
 
-    this.ctx.host.dispatchEvent(new CustomEvent<BroErrorDetail>(errorEvent, {
-      bubbles: true,
-      detail: {code: 'render-failed', message: (<Error>error)?.message || String(error)}
-    }));
+    this.dispatchError({code: 'render-failed', message: (<Error>error)?.message || String(error)});
   }
 
   /**

@@ -30,7 +30,7 @@ export class BroSelectionToolbar {
 
       el?.remove();
       this.selection = null;
-      this.container.hideLine(false);
+      this.container.setSelection(null);
 
       return focused;
     }
@@ -67,9 +67,10 @@ export class BroSelectionToolbar {
         return el;
       });
     } else {
-      this.container.hideLine(true);
       this.container.el.prepend(el);
     }
+
+    this.container.setSelection(el);
 
     return false;
   }

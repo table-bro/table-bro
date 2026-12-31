@@ -1,21 +1,21 @@
-import {BroController}                                                                                                                                                          from './controller/controller';
-import {copyRows, setRowNumbers}                                                                                                                                                from './controller/state';
-import {copyAppObject}                                                                                                                                                          from './shared/app-objects';
-import {resolveConfig}                                                                                                                                                          from './shared/config';
-import {createContext}                                                                                                                                                          from './shared/context';
-import {selectionChangeEvent}                                                                                                                                                   from './shared/events';
-import {BroHTMLElement}                                                                                                                                                         from './shared/html';
-import {dispatchAction}                                                                                                                                                         from './shared/interaction';
-import {getRowContextMenu, getRowSelection, reportMissingElement}                                                                                                               from './shared/row-features';
-import {selectors as sharedSelectors}                                                                                                                                           from './shared/shared-selectors';
-import {getSkin}                                                                                                                                                                from './shared/skins';
-import {selectors}                                                                                                                                                              from './table-bro-selectors';
-import type {BroAppendRowsOptions, BroCol, BroConfigureOptions, BroEventDetail, BroReplaceRowsOptions, BroResolvedConfig, BroRow, BroTableState, BroToast, TableBroHTMLElement} from './types/table-bro';
-import type {BroUserTheme}                                                                                                                                                      from './types/theme';
-import {BroTableHTMLCellComponent}                                                                                                                                              from './view/dom/table-container/table-body-container/scrolling-container/table/tbody/tr/td/content/bro-table-html-cell';
-import {renderedTables}                                                                                                                                                         from './view/dom/table-container/table-body-container/scrolling-container/table/tbody/tr/td/content/td-content.view';
-import {BroTableRegions}                                                                                                                                                        from './view/dom/table-regions.view';
-import {BroDetailsButton, detailsButtonSelector}                                                                                                                                from './view/features/details/details-button.view';
+import {BroController}                                                                                                                                                                                                                              from './controller/controller';
+import {copyRows, setRowNumbers}                                                                                                                                                                                                                    from './controller/state';
+import {copyAppObject}                                                                                                                                                                                                                              from './shared/app-objects';
+import {resolveConfig}                                                                                                                                                                                                                              from './shared/config';
+import {createContext}                                                                                                                                                                                                                              from './shared/context';
+import {selectionChangeEvent}                                                                                                                                                                                                                       from './shared/events';
+import {BroHTMLElement}                                                                                                                                                                                                                             from './shared/html';
+import {dispatchAction}                                                                                                                                                                                                                             from './shared/interaction';
+import {getRowContextMenu, getRowSelection, reportMissingElement}                                                                                                                                                                                   from './shared/row-features';
+import {selectors as sharedSelectors}                                                                                                                                                                                                               from './shared/shared-selectors';
+import {getSkin}                                                                                                                                                                                                                                    from './shared/skins';
+import {selectors}                                                                                                                                                                                                                                  from './table-bro-selectors';
+import type {BroAddRowOptions, BroAppendRowsOptions, BroCol, BroConfigureOptions, BroEventDetail, BroRemoveRowOptions, BroReplaceRowsOptions, BroResolvedConfig, BroRow, BroRowEditData, BroRowState, BroTableState, BroToast, TableBroHTMLElement} from './types/table-bro';
+import type {BroUserTheme}                                                                                                                                                                                                                          from './types/theme';
+import {BroTableHTMLCellComponent}                                                                                                                                                                                                                  from './view/dom/table-container/table-body-container/scrolling-container/table/tbody/tr/td/content/bro-table-html-cell';
+import {renderedTables}                                                                                                                                                                                                                             from './view/dom/table-container/table-body-container/scrolling-container/table/tbody/tr/td/content/td-content.view';
+import {BroTableRegions}                                                                                                                                                                                                                            from './view/dom/table-regions.view';
+import {BroDetailsButton, detailsButtonSelector}                                                                                                                                                                                                    from './view/features/details/details-button.view';
 
 /*
  * © Table, Bro. 2025
@@ -184,6 +184,41 @@ export class TableBro extends BroHTMLElement implements TableBroHTMLElement {
     }
 
     this.call('showToast', controller => controller.onShowToast(toast));
+  }
+
+  /** Replaces one row of the application by another in its place, as after a change of another user. */
+  updateRow<T extends object>(row: T, previousRow: T): void {
+    this.call('updateRow', controller => controller.onUpdateRow(<BroRow>row, <BroRow>previousRow));
+  }
+
+  /** Refuses an edit: its cell takes the previous value back and shows the error. */
+  rejectEdit<T extends object>(edit: BroRowEditData<T>, errors: Record<string, string> = {}, message?: string): void {
+    this.call('rejectEdit', controller => controller.onRejectEdit(<BroRowEditData><unknown>edit, errors, message));
+  }
+
+  /** Opens the draft of a new row under the header. */
+  openRowDraft(): void {
+    this.call('openRowDraft', controller => controller.onOpenRowDraft());
+  }
+
+  /** Ends the saving of the draft: the row joins the table, and the draft closes. */
+  addRow<T extends object>(row: T, options: BroAddRowOptions = {}): void {
+    this.call('addRow', controller => controller.onAddRow(<BroRow>row, options));
+  }
+
+  /** Takes a row of the application out of the table, as after the server deleted it. */
+  removeRow<T extends object>(row: T, options: BroRemoveRowOptions = {}): void {
+    this.call('removeRow', controller => controller.onRemoveRow(<BroRow>row, options));
+  }
+
+  /** The state of one row: the progress under it while the application works on it, as while its server deletes it. */
+  setRowState<T extends object>(row: T, state: BroRowState, message?: string): void {
+    this.call('setRowState', controller => controller.onSetRowState(<BroRow>row, state, message));
+  }
+
+  /** Refuses the draft: it stays open and shows the errors by the fields of the row, or a message of its own. */
+  rejectRow(errors: Record<string, string> = {}, message?: string): void {
+    this.call('rejectRow', controller => controller.onRejectRow(errors, message));
   }
 
   /**

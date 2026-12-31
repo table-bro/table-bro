@@ -61,6 +61,82 @@ export interface TableBroHTMLElement extends HTMLElement {
   showToast(toast: BroToast | null): void;
 
   /**
+   * Replaces one row of the application by another in its place: the cells of the row render again, and the row keeps
+   * its place until the next sort or filter. An edit that the server refuses goes back by rejectEdit(). When
+   * the user has edited the row again meanwhile, only the fields in which the two rows differ change, and the later edits
+   * stay. A row that the table does not have changes nothing.
+   * @param row - the new row of the application
+   * @param previousRow - the row of the application that goes, as row of the bro-row-edit event
+   * @since 1.4.0
+   */
+  updateRow<T extends object>(row: T, previousRow: T): void;
+
+  /**
+   * Refuses an edit (bro-row-edit) that the table shows already: the cell takes its previous value back and shows that it
+   * has an error, and the message next to the paginator tells it. The user may be in another cell by then: its open editor
+   * and the focus stay. The cell opens with the refused value and its error, so the user corrects it and does not type it again.
+   * Later edits of the row stay, and a refusal of a value that the user has changed again does nothing.
+   * @param edit - the data of the bro-row-edit event
+   * @param errors - the messages by the fields of the row, none for an error that belongs to no field
+   * @param message - the message next to the paginator, the errors of the fields by default
+   * @since 1.4.0
+   */
+  rejectEdit<T extends object>(edit: BroRowEditData<T>, errors?: Record<string, string>, message?: string): void;
+
+  /**
+   * Opens the draft of a new row under the header, as the button of the toolbar with the event bro-row-add-open does.
+   * @since 1.4.0
+   */
+  openRowDraft(): void;
+
+  /**
+   * Adds a row in its place, with a message: the table shows its page when that one is before the shown one, or the next one
+   * and loaded, and the row opens there after the scroll. A row further on, one outside the loaded rows and one that the
+   * filters leave out have the message only. The answer to bro-row-add closes the draft too, and a row from another source
+   * keeps a draft that the user still fills. The local mode knows the place of the row by its filters and sort.
+   *
+   * In the server mode only the server knows it: options.position. Without it the table asks for the shown page again, by
+   * the usual query, and the row opens when the answer has it. The rows of the server mode need an id: without it the
+   * table asks for the first page again. A row whose id the table has already only changes, without a message.
+   * @param row - the saved row of the application, with the fields that the server gave it, as its id
+   * @param options - the place of the row in the server mode, and what the table does for a row of another user
+   * @since 1.4.0
+   */
+  addRow<T extends object>(row: T, options?: BroAddRowOptions): void;
+
+  /**
+   * Takes a row out of the table, as after the server deleted it: the row closes in its place, and the rows below move
+   * up. In the server mode a page that misses a row then asks for it first, by the usual query of the page, and takes only
+   * the rows that it does not have from the answer: the row closes with its progress when the next one can come up. The rows of the server mode need an id: without it the table asks for
+   * the first page again. A message with the undo tells that the row is gone (bro-row-remove-undo).
+   * @param row - the row of the application that the table shows, or another object with its id
+   * @param options - undo: false for a row that another user has deleted
+   * @since 1.4.0
+   */
+  removeRow<T extends object>(row: T, options?: BroRemoveRowOptions): void;
+
+  /**
+   * The state of one row while the application works on it, as while its server deletes it: 'loading' shows the progress
+   * under the row, and its cells take no click and no key. removeRow() ends it, or 'idle' after a failed request. The query
+   * of a next page of the server mode waits for this end.
+   * @param row - the row of the application that the table shows, or another object with its id
+   * @param state - 'loading' or 'idle'
+   * @param message - the message next to the paginator, as why the server has not deleted the row
+   * @since 1.4.0
+   */
+  setRowState<T extends object>(row: T, state: BroRowState, message?: string): void;
+
+  /**
+   * Refuses the draft of a new row (bro-row-add): it stays open with its values, and its cells show the errors. A draft
+   * waits for addRow() or rejectRow(), so a failed request ends with rejectRow() too. For a row that did not come from the
+   * draft, as from a button of the application, it shows the message only.
+   * @param errors - the messages by the fields of the row, none for an error that belongs to no field
+   * @param message - the message next to the paginator, the errors of the fields by default
+   * @since 1.4.0
+   */
+  rejectRow(errors?: Record<string, string>, message?: string): void;
+
+  /**
    * Adds a listener of the actions of the table; a listener that takes CustomEvent<BroActionDetail<Order>> gets
    * the columns and the rows of the application of type Order, and one of BroActionDetail<Order, 'edit'> also the data
    * of the actions of the table by their names.
@@ -170,6 +246,13 @@ export interface BroToast {
 export type BroTableState = 'loading' | 'refreshing' | 'fail' | 'idle';
 
 /**
+ * The states of setRowState(): loading while the application works on the row, or idle, which ends it.
+ * @group Element
+ * @since 1.4.0
+ */
+export type BroRowState = 'loading' | 'idle';
+
+/**
  * The events of the <table-bro> element.
  * @group Element
  */
@@ -246,6 +329,127 @@ export interface BroActionDataMap<T extends object = BroRow> {
    * it first by a new load intent when its rows are not loaded.
    */
   'bro-paginator-page': BroPageChange;
+  /**
+   * A cell was edited, and the table shows the new row: the application saves it, and refuses it by rejectEdit() when its
+   * server does. Undo sends the event again, with the rows changed over and undo.
+   * @since 1.4.0
+   */
+  'bro-row-edit': BroRowEditData<T>;
+  /**
+   * The draft of a new row opens: the event of a button of the toolbar.
+   * @since 1.4.0
+   */
+  'bro-row-add-open': undefined;
+  /**
+   * The draft of a new row is ready: the application saves it and answers by addRow() or rejectRow().
+   * @since 1.4.0
+   */
+  'bro-row-add': BroRowAddData<T>;
+  /**
+   * Undo of a row that addRow() added: the application deletes it on its server and calls
+   * removeRow(). The local mode took the row out already, the server mode shows it with its progress until then.
+   * @since 1.4.0
+   */
+  'bro-row-add-undo': BroRowAddUndoData<T>;
+  /**
+   * Undo of a row that removeRow() took out. The local mode has put the row back in its place already. In the server mode
+   * the application restores it on its server and calls addRow() with its position.
+   * @since 1.4.0
+   */
+  'bro-row-remove-undo': BroRowRemoveUndoData<T>;
+}
+
+/**
+ * The data of the bro-row-edit event.
+ * @group Editing
+ * @since 1.4.0
+ */
+export interface BroRowEditData<T extends object = BroRow> {
+  /** The column object of the application. */
+  col: BroCol<T>;
+  /** The changed fields of the row with their new values: one for a cell with one field. An empty number is null, and so is a field that the undo takes out again. */
+  changes: Partial<T>;
+  /**
+   * The new row object: a copy of the previous one with the changes. The table shows it, and the rows of the application
+   * stay as they are: the application takes it into its own rows. The copy keeps the class of the row, but a class with
+   * private fields (#field) can not be copied: its rows can not be edited.
+   */
+  row: T;
+  /** The row object before the edit; the table does not change it. */
+  previousRow: T;
+  /** The edit is the undo of the last one. */
+  undo?: boolean;
+}
+
+/**
+ * The data of the bro-row-add event.
+ * @group Editing
+ * @since 1.4.0
+ */
+export interface BroRowAddData<T extends object = BroRow> {
+  /** The filters and the sort of the table: the server finds the position of the saved row by them, for addRow(). */
+  query: BroRowsQuery<T>;
+  /** The fields of the draft with their values. */
+  row: Partial<T>;
+}
+
+/**
+ * The filters and the sort of the shown rows, as in the query of the server mode.
+ * @group Editing
+ * @since 1.4.0
+ */
+export type BroRowsQuery<T extends object = BroRow> = Pick<BroQuery<T>, 'filter' | 'sort'>;
+
+/**
+ * The options of addRow().
+ * @group Editing
+ * @since 1.4.0
+ */
+export interface BroAddRowOptions {
+  /**
+   * The number of the row, from 1, among all the rows of the server by the filters and the sort of the table. Any number
+   * after the loaded rows says that the row is further on, so a server may stop its count there. null for a row that the
+   * filters leave out. The local mode does not need it.
+   */
+  position?: number | null;
+  /** false leaves the table on its page, as for a row of another user. true by default. */
+  scroll?: boolean;
+  /** The number of the rows with the new one. Without it the table counts the new row itself. */
+  total?: number;
+  /** false shows the message without Undo, as for a row of another user. true by default. */
+  undo?: boolean;
+}
+
+/**
+ * The options of removeRow().
+ * @group Editing
+ * @since 1.4.0
+ */
+export interface BroRemoveRowOptions {
+  /** false shows the message without Undo, as for a row that another user has deleted. true by default. */
+  undo?: boolean;
+}
+
+/**
+ * The data of the bro-row-remove-undo event.
+ * @group Editing
+ * @since 1.4.0
+ */
+export interface BroRowRemoveUndoData<T extends object = BroRow> {
+  /** The filters and the sort of the table: the server finds the position of the restored row by them, for addRow(). */
+  query: BroRowsQuery<T>;
+  /** The row object that the table showed. */
+  row: T;
+}
+
+/**
+ * The data of the bro-row-add-undo event.
+ * @group Editing
+ * @since 1.4.0
+ */
+export interface BroRowAddUndoData<T extends object = BroRow> {
+  /** The row object of addRow(). */
+  row: T;
 }
 
 /**
@@ -299,10 +503,12 @@ export interface BroErrorDetail {
 
 /**
  * Stable codes of the bro-error event: render-failed when a write of the table throws, island-details-missing when
- * a table with rowDetailsIsland renders without the Island Details module; the table shows the fail state in both cases.
+ * a table with rowDetailsIsland renders without the Island Details module, inline-editing-missing when a table with an
+ * editor of a column or with rowAdd renders without the Inline Editing module of its skin; the table shows the fail state
+ * in these cases. A method of the editing without the module sends inline-editing-missing too, and changes nothing.
  * @group Events
  */
-export declare type BroErrorCode = 'render-failed' | 'island-details-missing';
+export declare type BroErrorCode = 'render-failed' | 'island-details-missing' | 'inline-editing-missing';
 
 // The columns
 /**
@@ -325,6 +531,23 @@ export interface BroCol<T extends object = BroRow> extends BroColSort {
    * so pass only trusted values. Without the flag the values are shown as text.
    */
   html?: boolean;
+
+  /**
+   * The editor of the cells of the column: a click, Enter or F2 opens it over the cell. A column without it is read-only.
+   * It is one of the ready ones, by its type, or a form of the application, by its component. It needs the module Inline
+   * Editing, @table-bro-extended/inline-editing. In a column with html: true the typed text becomes markup too: check it
+   * by validate.
+   * @since 1.4.0
+   */
+  editor?: BroCellEditor<T>;
+  /**
+   * What the empty cell of the column shows in the draft of a new row; the title of a column with an editor by default. A
+   * text takes the look of the editor of the column: a tag for tags, an arrow for a select. An object chooses the look by
+   * its type, or gives a component of the application. The component of a column without an editor shows for the whole
+   * draft, as the avatar of a person. The column is wide enough for it.
+   * @since 1.4.0
+   */
+  placeholder?: string | BroPlaceholder<T>;
 
   /** The colspan of the body cells of the column. */
   colSpan?: number;
@@ -390,6 +613,208 @@ export interface BroCustomElementConfig<T extends object = BroRow> {
  * @group Columns and cells
  */
 export declare type BroCustomElementValueFn<T extends object = BroRow> = {valueFn(col: BroCol<T>, row: T): string | number | boolean}['valueFn'];
+
+// The editing
+/**
+ * An option of a select or of tags.
+ * @group Editing
+ * @since 1.4.0
+ */
+export interface BroEditorOption {
+  /** The value of the option in the row. */
+  value: string | number;
+  /** The title of the option, as text; without it the value. */
+  title?: string;
+}
+
+/**
+ * The editor of the cells of a column: a ready one of the skin, or a form of the application.
+ * @group Editing
+ * @since 1.4.0
+ */
+export type BroCellEditor<T extends object = BroRow> = BroInputEditor<T> | BroSelectEditor<T> | BroTagsEditor<T> | BroCellForm<T>;
+
+/**
+ * The checks of the ready editors, and of the field of the column of a form before the save of a new row.
+ * @group Editing
+ * @since 1.4.0
+ */
+export interface BroEditorChecks<T extends object = BroRow> {
+  /** An empty value is an error. */
+  required?: boolean;
+  /**
+   * The check of the application: the message of an error, or nothing for a good value. The draft of a new row has only
+   * the fields that are filled. The type of a method, whose parameters TypeScript checks both ways.
+   */
+  validate?: {validate(value: unknown, row: Partial<T>): string | undefined | null}['validate'];
+}
+
+/**
+ * The ready editor of a text, and of a number in a column with dataType: 'number' or with a number in the row.
+ * @group Editing
+ * @since 1.4.0
+ */
+export interface BroInputEditor<T extends object = BroRow> extends BroEditorChecks<T> {
+  /** The type of the editor. */
+  type: 'input';
+  /** A button that copies the value. */
+  copy?: boolean;
+  /** The digits after the point that a number opens with, as 2 of a price: the text of its cell and of its field are the same. */
+  fractionDigits?: number;
+}
+
+/**
+ * The ready editor of one of the options, a dropdown.
+ * @group Editing
+ * @since 1.4.0
+ */
+export interface BroSelectEditor<T extends object = BroRow> extends BroEditorChecks<T> {
+  /** The type of the editor. */
+  type: 'select';
+  /** The options. A string is the value and the title of its option. */
+  options: (string | BroEditorOption)[];
+}
+
+/**
+ * The ready editor of a list of values, as tags.
+ * @group Editing
+ * @since 1.4.0
+ */
+export interface BroTagsEditor<T extends object = BroRow> extends BroEditorChecks<T> {
+  /** The type of the editor. */
+  type: 'tags';
+  /** The options to choose from; the user types the tags without them. A string is the value and the title of its option. */
+  options?: (string | BroEditorOption)[];
+}
+
+/**
+ * A form of the application as the editor of a cell: a Custom Element with a form element in it, whose fields, checks and
+ * messages are its own. The table gives it the property editor (BroEditor), shows it in the card of the skin, and submits
+ * its form element on Enter, on a click outside and before the save of a new row: the form checks itself then and calls
+ * save() of its editor, or stays open. A form that the user has not opened checks nothing: required and validate check the
+ * field of its column in the draft of a new row, which then marks the cell.
+ *
+ * V is the value of the form: the fields of the row by default. A form with a value of its own needs both value and changes.
+ * @group Editing
+ * @since 1.4.0
+ */
+export interface BroCellForm<T extends object = BroRow, V = unknown> extends BroEditorChecks<T> {
+  /** A form has no type of a ready editor. */
+  type?: undefined;
+  /** The tag of the element with the form. */
+  component: string;
+  /** The value that the form opens with, from the row or the draft; without it the row itself. */
+  value?: {value(row: Partial<T>): V}['value'];
+  /** The fields of the row from the value that the form saves; without it the value itself. */
+  changes?: {changes(value: V, row: Partial<T>): Partial<T>}['changes'];
+  /**
+   * The fields of the row that the form changes, the one of the column by default: an error of rejectRow() for any of them
+   * marks the cell in the draft of a new row.
+   */
+  names?: Extract<keyof T, string>[];
+  /**
+   * Where the card opens: 'over' the value of the cell by default, or 'below' it, for a cell whose text no field has, as a
+   * range of prices.
+   */
+  placement?: 'over' | 'below';
+}
+
+/**
+ * What the table gives a form of the application, in the property editor of its element.
+ *
+ * T is the row type of the application, and V the value of the form: the fields of the row by default.
+ * @group Editing
+ * @since 1.4.0
+ */
+export interface BroEditor<T extends object = BroRow, V = Partial<T>> {
+  /** The value that the form opens with: a copy of the row, or what value() of the column gave. */
+  readonly value: V;
+  /** A copy of the row, or the fields of the draft of a new row that are filled. */
+  readonly row: Partial<T>;
+  /** The column of the cell. */
+  readonly col: BroCol<T>;
+  /** The errors that rejectRow() gave for the draft of a new row, or rejectEdit() for the row, by the names of the fields; else empty. */
+  readonly errors: Record<string, string>;
+
+  /**
+   * Saves the value and closes the card. The table compares it with the row, so a value may have unchanged fields, up to
+   * the whole row: the action bro-row-edit gets the changed ones. The form may call it later too, as after a check on a server.
+   * @param value - the value of the form
+   */
+  save(value: V): void;
+  /** Closes the card without its changes. */
+  cancel(): void;
+}
+
+/**
+ * The element of a form of the application (BroCellForm.component).
+ * @group Editing
+ * @since 1.4.0
+ */
+export interface BroCellFormElement<T extends object = BroRow, V = Partial<T>> extends HTMLElement {
+  /** What the table gives the form, before the element comes into the DOM. */
+  editor: BroEditor<T, V>;
+}
+
+/**
+ * The placeholder of a column in the draft of a new row: a ready one, or a component of the application.
+ * @group Editing
+ * @since 1.4.0
+ */
+export type BroPlaceholder<T extends object = BroRow> = BroTextPlaceholder | BroCustomPlaceholder<T>;
+
+/**
+ * A ready placeholder, with the look of a ready editor.
+ * @group Editing
+ * @since 1.4.0
+ */
+export interface BroTextPlaceholder {
+  /** The look: a text, a text with the arrow of a dropdown, or a tag of the component of the column. */
+  type: 'input' | 'select' | 'tags';
+  /** The text. */
+  text: string;
+}
+
+/**
+ * A component of the application as a placeholder.
+ * @group Editing
+ * @since 1.4.0
+ */
+export interface BroCustomPlaceholder<T extends object = BroRow> {
+  /** A component has no type of a ready placeholder. */
+  type?: undefined;
+  /**
+   * The Custom Element: its tag, or its tag with its attributes and its event, as BroCol.component. The functions of the
+   * attributes get the fields of the draft that are filled, at each change of the draft.
+   */
+  component: string | BroCustomElementConfig<Partial<T>>;
+}
+
+/**
+ * The adding of rows.
+ * @group Editing
+ * @since 1.4.0
+ */
+export interface BroRowAddConfig {
+  /**
+   * What the cancel of a filled draft does: 'undo', by default, closes it at once with a message that brings it back;
+   * 'dialog' asks first. An empty draft closes at once in both.
+   */
+  cancel?: 'undo' | 'dialog';
+  /**
+   * What the dialog of cancel: 'dialog' lies over: 'page', by default, is the modal dialog of Material Design, which
+   * takes the whole page until its answer; 'table' puts the dialog and its scrim over the table only, and the page
+   * around the table stays in use.
+   */
+  dialogArea?: BroDialogArea;
+}
+
+/**
+ * What the dialog before the cancel of a new row lies over: the whole page or the table.
+ * @group Editing
+ * @since 1.4.0
+ */
+export declare type BroDialogArea = 'page' | 'table';
 
 // The config
 /**
@@ -487,6 +912,14 @@ export interface BroConfig<T extends object = BroRow> {
    * @since 1.4.0
    */
   rowContextMenu?: BroRowContextMenuConfig<T>;
+
+  // Editing
+  /**
+   * The adding of rows by the draft under the header. The draft opens by a button of the toolbar with the event
+   * bro-row-add-open or by openRowDraft(). It needs the module Inline Editing, @table-bro-extended/inline-editing.
+   * @since 1.4.0
+   */
+  rowAdd?: BroRowAddConfig;
 
   // Row details
   /**
@@ -1211,6 +1644,45 @@ export interface BroCoreTexts {
 }
 
 /**
+ * The texts of Inline Editing, the editing of the cells and the adding of rows: the group cellEditor of the texts of a
+ * config.
+ * @group Configuration
+ * @since 1.4.0
+ */
+export interface BroCellEditorTexts {
+  /** The button that takes the last change back. */
+  undo: string;
+  /** The message after an edit, by the title of the column. */
+  cellEdited: (title: string) => string;
+  /** The message of an edit that the server refused, by the title of the column and the error, which may be empty. */
+  cellRejected: (title: string, error: string) => string;
+  /** The name of the button that copies the value of a field. */
+  copyValue: string;
+  /** The name of the button that removes a tag, by its title. */
+  removeTag: (title: string) => string;
+  /** The message of an empty required field. */
+  fieldRequired: string;
+  /** The message of a number field whose text is no number. */
+  numberInvalid: string;
+  /** The title of the toolbar while a draft of a new row is open. */
+  rowAddTitle: string;
+  /** The button that saves the draft. */
+  rowAddSave: string;
+  /** The button that cancels the draft. */
+  rowAddCancel: string;
+  /** The message after a row is added. */
+  rowAdded: string;
+  /** The message after a row is deleted. */
+  rowRemoved: string;
+  /** The message after a draft is cancelled. */
+  rowAddCancelled: string;
+  /** The question of the dialog before the cancel of a draft. */
+  rowAddQuestion: string;
+  /** The button of the dialog that keeps the draft. */
+  rowAddKeep: string;
+}
+
+/**
  * The names of the checkboxes of the selection for screen readers, components.checkbox of a skin: the group checkbox of
  * the texts of a config.
  * @group Configuration
@@ -1383,11 +1855,11 @@ export interface BroToolbarSelectionTexts {
 /**
  * The names of the groups of the texts of a config: the components of a skin whose texts they hold, by their keys in
  * BroSkinComponents, as paginator for components.paginator. Pick takes only keys of BroSkinComponents, so a component
- * renamed there fails to compile here.
+ * renamed there fails to compile here. The group cellEditor belongs to the module Inline Editing, whose components are not in the config.
  * @group Configuration
  * @since 1.2.0
  */
-export type BroTextGroupName = keyof Pick<BroSkinComponents, 'checkbox' | 'filterDrawer' | 'paginator' | 'progressBar' | 'rowContextMenu' | 'state' | 'toolbarMain' | 'toolbarSearch' | 'toolbarSelection'>;
+export type BroTextGroupName = 'cellEditor' | keyof Pick<BroSkinComponents, 'checkbox' | 'filterDrawer' | 'paginator' | 'progressBar' | 'rowContextMenu' | 'state' | 'toolbarMain' | 'toolbarSearch' | 'toolbarSelection'>;
 
 /**
  * The texts of each part of the table, by the name of its group.
@@ -1395,6 +1867,11 @@ export type BroTextGroupName = keyof Pick<BroSkinComponents, 'checkbox' | 'filte
  * @since 1.2.0
  */
 export interface BroTextGroupTexts {
+  /**
+   * The editing of the cells and the adding of rows.
+   * @since 1.4.0
+   */
+  cellEditor: BroCellEditorTexts;
   /**
    * The checkboxes of the selection.
    * @since 1.4.0
@@ -1527,7 +2004,7 @@ export type BroTextsConfig = Partial<BroCoreTexts> & BroTextGroups & BroFlatText
  * @group Configuration
  * @since 1.4.0
  */
-export interface BroResolvedTexts extends BroTexts, Pick<BroTextGroupTexts, 'checkbox' | 'rowContextMenu' | 'toolbarSelection'> {
+export interface BroResolvedTexts extends BroTexts, Pick<BroTextGroupTexts, 'cellEditor' | 'checkbox' | 'rowContextMenu' | 'toolbarSelection'> {
   /** The button Retry; the messages of the states are in states. */
   state: Pick<BroStateTexts, 'retry'>;
 }
@@ -1907,10 +2384,3 @@ declare global {
     'table-bro-filter-drawer-container': BroFilterDrawerHTMLElement;
   }
 }
-
-/**
- * The filters and the sort of the shown rows, as in the query of the server mode.
- * @group Editing
- * @since 1.4.0
- */
-export type BroRowsQuery<T extends object = BroRow> = Pick<BroQuery<T>, 'filter' | 'sort'>;

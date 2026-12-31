@@ -141,7 +141,10 @@ export class BroTableAux implements BroView {
         } else {
           // Up to a whole pixel: a value of the body measures a little wider than the one of the aux table and than its
           // width in the canvas, and a column cut by a fraction of a pixel would wrap its longest value to an ellipsis
-          clientWidth = Math.ceil(Math.max(clientWidth + this.widerValue(td, i), this.widestComponent(i)));
+          // The second row of the body has the components of the placeholders
+          const placeholder = trContainer.children[1]?.children[i].children[0]?.getBoundingClientRect().width ?? 0;
+
+          clientWidth = Math.ceil(Math.max(clientWidth + this.widerValue(td, i), this.widestComponent(i), placeholder));
           contentWidth = clientWidth;
         }
       } catch {
@@ -328,7 +331,7 @@ export class BroTableAux implements BroView {
     let widest = 0;
 
     context.font = `${style.fontStyle} ${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
-    new Set(this.tbodyAux.values(col.name)).forEach(value => widest = Math.max(widest, context.measureText(value).width));
+    new Set(this.tbodyAux.values(col.name, col)).forEach(value => widest = Math.max(widest, context.measureText(value).width));
 
     return Math.max(0, widest - context.measureText(node.textContent ?? '').width);
   }

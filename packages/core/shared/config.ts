@@ -69,7 +69,7 @@ const rangeNumber = new Intl.NumberFormat('en-US');
  * @group Configuration
  */
 export function resolveTexts(texts?: BroTextsConfig): BroResolvedTexts {
-  const {rowCounterTitle, rowCounterLabel, rowDetailsLoadingMessage, checkbox, filterDrawer, paginator, progressBar, rowContextMenu, state, toolbarMain, toolbarSearch, toolbarSelection, ...flat} = texts ?? {};
+  const {rowCounterTitle, rowCounterLabel, rowDetailsLoadingMessage, cellEditor, checkbox, filterDrawer, paginator, progressBar, rowContextMenu, state, toolbarMain, toolbarSearch, toolbarSelection, ...flat} = texts ?? {};
   const {retry, ...messages} = state ?? {};
   // The flat fields that are set, and the messages of the group state over the flat ones, each by its state
   const resolved: Record<string, unknown> = {...defined(flat), states: {...defined(flat.states), ...defined(messages)}};
@@ -145,6 +145,24 @@ export function resolveTexts(texts?: BroTextsConfig): BroResolvedTexts {
     ...resolved,
 
     // The texts since 1.4.0 stay in their groups
+    cellEditor: {
+      undo: 'Undo',
+      cellEdited: (title: string) => `${title || 'Value'} was changed`,
+      cellRejected: (title: string, error: string) => `${title || 'Value'} was not saved${error ? `: ${error}` : ''}`,
+      copyValue: 'Copy',
+      removeTag: (title: string) => `Remove ${title}`,
+      fieldRequired: 'Required to fill',
+      numberInvalid: 'Error: Not a number',
+      rowAddTitle: 'Add',
+      rowAddSave: 'Add',
+      rowAddCancel: 'Don\'t add',
+      rowAdded: 'The row was added',
+      rowRemoved: 'The row was deleted',
+      rowAddCancelled: 'The row was not added',
+      rowAddQuestion: 'Don\'t add the new row?',
+      rowAddKeep: 'Cancel',
+      ...defined(cellEditor)
+    },
     checkbox: {
       allLabel: 'Select all rows on the page',
       rowLabel: () => 'Select row',
