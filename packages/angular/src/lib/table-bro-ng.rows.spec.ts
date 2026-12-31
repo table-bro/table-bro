@@ -86,12 +86,14 @@ describe('a failed page of TableBroNg', () => {
 });
 
 describe('the methods of TableBroNg', () => {
-  it('select rows', async () => {
-    const {fixture, actions} = await create();
+  it('select rows and show a toast', async () => {
+    const {fixture, host, actions} = await create();
 
     fixture.componentInstance.selectRows([{id: 2, name: 'Order 2'}]);
+    fixture.componentInstance.showToast({text: 'Saved'});
 
     expect(actions.at(-1)).toMatchObject({action: 'bro-selection-change', data: {rows: [{id: 2, name: 'Order 2'}]}});
+    expect(host.querySelector('.bro-toast-text')!.textContent).toBe('Saved');
   });
 
   it('tell that the table of a new config starts without the selection', async () => {

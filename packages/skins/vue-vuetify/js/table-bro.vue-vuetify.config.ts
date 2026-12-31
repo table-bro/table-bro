@@ -93,6 +93,11 @@ export const vuetifySkinConfig = {
     textEllipsis: {
       selector: 'bro-vuetify-text-ellipsis'
     },
+    toast: {
+      beforeRender: (_actionButton: Element, closeButton: Element) => {
+        closeButton.setAttribute('icon', 'close');
+      }
+    },
     toolbar: {
       selector: 'bro-vuetify-toolbar'
     },

@@ -109,6 +109,9 @@ export declare const suidSkinConfig: {
         textEllipsis: {
             selector: string;
         };
+        toast: {
+            beforeRender: (_actionButton: Element, closeButton: Element) => void;
+        };
         toolbar: {
             selector: string;
         };

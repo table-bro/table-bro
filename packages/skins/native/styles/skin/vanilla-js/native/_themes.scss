@@ -21,6 +21,22 @@ $bro-border-color-dark: #495057;
         rgba(#212529, .75),
         #00e
     );
+
+    // The action of a toast is a text button in the primary color, as in the other skins: the native button has no
+    // contrast with that color in a dark theme
+    .bro-toast button {
+      border: 0;
+
+      background: none;
+      color: #00e;
+
+      cursor: pointer;
+    }
+
+    // The close button of a toast has no underline, as the one of the toolbar of the selection
+    .bro-toast-close a {
+      text-decoration: none;
+    }
   }
 
   // Apply the dark theme only when the `.bro-dark-theme` CSS class is applied
@@ -41,7 +57,12 @@ $bro-border-color-dark: #495057;
           #dee2e6,
           rgba(#dee2e6, .75),
           #7dafff,
+          $bro-toast-bg: #3a3a3a
       );
+
+      .bro-toast button {
+        color: #7dafff;
+      }
     }
   }
 }

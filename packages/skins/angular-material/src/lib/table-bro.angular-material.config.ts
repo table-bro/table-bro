@@ -86,6 +86,11 @@ export const matSkinConfig = {
     textEllipsis: {
       selector: 'bro-mat-text-ellipsis'
     },
+    toast: {
+      beforeRender: (_actionButton: Element, closeButton: Element) => {
+        closeButton.setAttribute('icon', 'close');
+      }
+    },
     toolbar: {
       selector: 'ng-mat-toolbar'
     },

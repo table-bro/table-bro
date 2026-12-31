@@ -89,6 +89,11 @@ export const m3SvelteSkinConfig = {
     textEllipsis: {
       selector: 'bro-m3-svelte-text-ellipsis'
     },
+    toast: {
+      beforeRender: (_actionButton: Element, closeButton: Element) => {
+        closeButton.setAttribute('icon', 'close');
+      }
+    },
     toolbar: {
       selector: 'bro-m3-svelte-toolbar'
     },

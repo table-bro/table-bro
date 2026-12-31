@@ -9,4 +9,10 @@
   #{$bro-paginator-container} #{$mat-paginator-selector} {
     background-color: $mat-bg;
   }
+
+  // The text of a toast, the text of the rows, as the snackbar of Material
+  .bro-toast-text {
+    font: var(--mat-sys-body-medium);
+    letter-spacing: var(--mat-sys-body-medium-tracking);
+  }
 }

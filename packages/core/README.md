@@ -133,6 +133,7 @@ Each package holds its own CSS. A page links the CSS of the core and of its skin
 | `replaceRows(rows, options?)` | Replaces the rows; `[]` shows the empty state. In the server mode `options` carry `total` and `emptyState` |
 | `appendRows(rows, {total})` | Adds the rows of the next page in the server mode; the local mode shows the added rows through its filters and sort |
 | `selectRows(rows)` | Selects the rows in place of the selection of a table with `rowSelection`; `[]` clears it. Since 1.4.0 |
+| `showToast(toast)` | Shows a toast over the paginator, at its left, as a snackbar of Material, with one action, as Undo; `null` hides it. Since 1.4.0 |
 | `setState(state)` | `'loading'` without rows, `'refreshing'` over the rows, `'fail'`, or `'idle'`, which ends a refresh |
 | `theme` | `'light'`, `'dark'` or `'auto'` for this table; reflects the `theme` attribute |
 
@@ -296,6 +297,7 @@ table.addEventListener('bro-action', event => {
   if (action === 'orders-delete' && data) {
     remove(data.rows);
     table.replaceRows(orders);
+    table.showToast({text: `${data.rows.length} orders were deleted`, action: {buttonTitle: 'Undo', eventType: 'orders-restore'}});
   }
 });
 
@@ -338,6 +340,8 @@ table.configure({
 - Rows that only leave the table, as by a deletion, and rows that only come back to it keep the widths of the columns: a
   column becomes wider for a longer value, never narrower.
 - The close button and Escape in a checkbox clear the selection.
+- A toast with an action stays until the user presses the action or selects the first row. A toast without one goes after
+  `duration`, 5000 ms by default.
 - `texts.checkbox.rowLabel` names the checkbox of a row for screen readers, as `(row: Order) => `Select order ${row.id}``,
   `texts.checkbox.allLabel` the one of the header, and the group `texts.toolbarSelection` holds the `title` by the
   number of the rows, the name of the button `close` and the button `all` by the number of all the rows.

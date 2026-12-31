@@ -5,6 +5,7 @@
 - [BroAppendRowsOptions](interfaces/BroAppendRowsOptions.md)
 - [BroConfigureOptions](interfaces/BroConfigureOptions.md)
 - [BroReplaceRowsOptions](interfaces/BroReplaceRowsOptions.md)
+- [BroToast](interfaces/BroToast.md)
 - [TableBroHTMLElement](interfaces/TableBroHTMLElement.md)
 - [TableBroHTMLElementEventMap](interfaces/TableBroHTMLElementEventMap.md)
 - [BroEmptyState](type-aliases/BroEmptyState.md)

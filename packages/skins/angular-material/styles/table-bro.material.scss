@@ -13,6 +13,7 @@
 @use "./skin/shared/table-bro/state" as shared-state;
 @use "./skin/shared/table-bro/table" as shared-table;
 @use "./skin/shared/table-bro/text-ellipsis" as shared-text-ellipsis;
+@use "./skin/shared/table-bro/toast" as shared-toast;
 @use "./skin/angular-material/components/shadows" as mat-shadows;
 @use "./skin/angular-material/table-bro/checkbox" as mat-checkbox;
 @use "./skin/angular-material/table-bro/filter-drawer" as mat-filter-drawer;
@@ -31,6 +32,7 @@
 #{$bro-skin} {
   @include shared-details.styles;
   @include shared-filter-drawer.styles;
+  @include shared-toast.styles;
   @include shared-shadows.styles;
   @include shared-state.styles;
   @include shared-table.styles;

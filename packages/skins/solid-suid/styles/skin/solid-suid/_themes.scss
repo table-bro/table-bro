@@ -15,5 +15,7 @@
       $suid-text-color,
       $suid-text-secondary-color,
       $suid-primary-color,
+      // The theme of SUID sets no color-scheme, so setSuidTheme() writes the gray of its mode
+      $bro-toast-bg: var(--bro-suid-toast-bg)
   );
 }

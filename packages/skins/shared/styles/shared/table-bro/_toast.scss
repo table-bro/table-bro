@@ -1,0 +1,93 @@
+@use "../variables" as *;
+
+// The toast of the table, showToast(): a snackbar of Material in the line of the paginator, at its left
+@mixin styles {
+  // The animations of the snackbar of Angular Material
+  @keyframes bro-toast-enter {
+    from {
+      opacity: 0;
+
+      transform: scale(.8);
+    }
+  }
+
+  @keyframes bro-toast-leave {
+    to {
+      opacity: 0;
+    }
+  }
+
+  .bro-toast-container {
+    position: absolute;
+    z-index: $bro-header-paginator-z-index + 1;
+    top: 0;
+    left: var(--bro-shadow-size);
+
+    width: 100%;
+    height: $bro-paginator-height;
+
+    // The controls of the paginator under it take the clicks
+    pointer-events: none;
+
+    container-type: inline-size;
+  }
+
+  .bro-toast {
+    position: absolute;
+    top: calc(50% - 1.25rem);
+    left: .5rem;
+
+    display: flex;
+
+    box-sizing: border-box;
+
+    // The controls of the paginator keep their line
+    max-width: calc(100% - #{$bro-table-min-width} - 1rem);
+    height: 2.5rem;
+    padding: 0 .5rem 0 1rem;
+
+    gap: .5rem;
+
+    align-items: center;
+
+    border-radius: .25rem;
+
+    font-size: .875rem;
+
+    // --bro-duration-scale is 0 under prefers-reduced-motion: reduce
+    animation: bro-toast-enter calc(150ms * var(--bro-duration-scale)) cubic-bezier(0, 0, .2, 1);
+
+    pointer-events: auto;
+  }
+
+  .bro-toast-leaving .bro-toast {
+    animation: bro-toast-leave calc(75ms * var(--bro-duration-scale)) cubic-bezier(.4, 0, 1, 1) forwards;
+  }
+
+  .bro-toast-text {
+    overflow: hidden;
+
+    text-overflow: ellipsis;
+
+    white-space: nowrap;
+  }
+
+  // Next to the controls of a wide table the toast covers nothing and needs no close button
+  .bro-toast-close {
+    display: none;
+
+    // The icon keeps the middle of its button under any line height of the page
+    line-height: 1;
+  }
+
+  // A narrow table has no room next to the controls: the toast covers them, and its close button gives them back
+  @container (max-width: calc(#{$bro-table-min-width} + 18rem)) {
+    .bro-toast {
+      max-width: calc(100% - 1rem);
+    }
+
+    .bro-toast-close {
+      display: block;
+    }
+  }
+}

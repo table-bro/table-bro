@@ -45,4 +45,9 @@
       margin: 0;
     }
   }
+
+  // The text of a toast, the text of the rows, as the snackbar of Material
+  .bro-toast-text {
+    font: var(--mui-font-body2);
+  }
 }

@@ -16,5 +16,7 @@
       $vuetify-text-color,
       $vuetify-text-secondary-color,
       $vuetify-primary-color,
+      // The neutral background of a code, which both themes of Vuetify have
+      $bro-toast-bg: rgb(var(--v-theme-code))
   );
 }

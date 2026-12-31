@@ -14,6 +14,7 @@
 @use "../../shared/table-bro/state" as shared-state;
 @use "../../shared/table-bro/table" as shared-table;
 @use "../../shared/table-bro/text-ellipsis" as shared-text-ellipsis;
+@use "../../shared/table-bro/toast" as shared-toast;
 @use "./components/bootstrap-based/button" as bootstrap-based-button;
 @use "./components/material-based/table" as material-based-table;
 @use "./vendor-extensions/material-based/paginator" as material-based-paginator-extension;
@@ -26,6 +27,7 @@
   #{$bro-skin} {
     @include shared-details.styles;
     @include shared-filter-drawer.styles;
+    @include shared-toast.styles;
     @include shared-row-context-menu.styles;
     @include shared-shadows.styles;
     @include shared-state.styles;

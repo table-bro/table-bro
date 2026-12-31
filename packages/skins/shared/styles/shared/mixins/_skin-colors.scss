@@ -1,7 +1,7 @@
 @use "sass:selector";
 @use "shared-selector-map" as *;
 
-@mixin bro-table-theme($table-selector, $toolbar-selector, $bro-bg, $bro-border-color, $bro-text-color, $bro-text-secondary-color, $bro-primary-color) {
+@mixin bro-table-theme($table-selector, $toolbar-selector, $bro-bg, $bro-border-color, $bro-text-color, $bro-text-secondary-color, $bro-primary-color, $bro-toast-bg: light-dark(#f5f5f5, #3a3a3a)) {
   #{$table-selector} {
     background: transparent;
   }
@@ -52,6 +52,17 @@
 
   .bro-table tr.bro-row[aria-selected="true"] {
     background: color-mix(in srgb, #{$bro-primary-color} var(--bro-selected-row-tint), #{$bro-bg});
+  }
+
+  // A toast is neutral gray, with the text of the table: the surfaces of a theme of Material have a tint of its primary
+  // color. Its button keeps the color of a text button of the skin
+  .bro-toast {
+    background: $bro-toast-bg;
+    color: $bro-text-color;
+
+    .bro-toast-close :is(button, a) {
+      color: inherit;
+    }
   }
 
   .bro-table #{$bro-details_tr} {

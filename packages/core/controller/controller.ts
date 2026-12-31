@@ -6,7 +6,7 @@ import type {BroFilters, BroQuery}                                              
 import {type BroRowContextMenu, type BroRowSelection, getRowContextMenu, getRowSelection}                                                                                                                                                                     from '../shared/row-features';
 import type {BroContext, BroControllerContext}                                                                                                                                                                                                                from '../types/context';
 import type {BroPageChange}                                                                                                                                                                                                                                   from '../types/pagination';
-import type {BroActionDataMap, BroAppendRowsOptions, BroColSort, BroErrorDetail, BroEventDetail, BroReplaceRowsOptions, BroRow, BroTableAction, BroTableState}                                                                                                from '../types/table-bro';
+import type {BroActionDataMap, BroAppendRowsOptions, BroColSort, BroErrorDetail, BroEventDetail, BroReplaceRowsOptions, BroRow, BroTableAction, BroTableState, BroToast}                                                                                      from '../types/table-bro';
 import {BroBodyController}                                                                                                                                                                                                                                    from './body.controller';
 import {BroColumnsController}                                                                                                                                                                                                                                 from './columns.controller';
 import {BroDetailsController}                                                                                                                                                                                                                                 from './details.controller';
@@ -280,6 +280,25 @@ export class BroController {
     this.debug('onSelectRows', rows);
 
     this.selectionCtrl?.onSelectRows(rows);
+  }
+
+  /**
+   * The body of the public showToast.
+   * @phase input
+   */
+  onShowToast(toast: BroToast | null): void {
+    this.debug('onShowToast', toast);
+
+    this.update('onShowToast', {
+      render: () => {
+        const {regions, thead} = this.ctx.view;
+
+        // The focus was in the toast, which is gone: the checkbox of the header takes it
+        if (regions.renderToast(toast, () => this.onShowToast(null)) && !toast) {
+          thead.focusSelection();
+        }
+      }
+    });
   }
 
   /**

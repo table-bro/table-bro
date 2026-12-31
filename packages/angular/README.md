@@ -196,11 +196,12 @@ export class OrdersComponent {
 
 ## Methods
 
-Since 1.4.0 the component, as `viewChild.required(TableBroNg)` gives it, has a method of the `<table-bro>` element:
+Since 1.4.0 the component, as `viewChild.required(TableBroNg)` gives it, has two methods of the `<table-bro>` element:
 
 | Method | Meaning |
 | --- | --- |
 | `selectRows(rows)` | Selects rows in place of the selection of a table with `rowSelection`, `[]` clears it. |
+| `showToast(toast)` | Shows a toast in the line of the paginator, as `{text: '2 orders were deleted', action: {buttonTitle: 'Undo', eventType: 'orders-restore'}}`. `null` hides it. |
 
 A new `cols` or `conf` creates a new table without the selection of the previous one, and `action` tells it by
 `bro-selection-change` with empty `rows`.

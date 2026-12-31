@@ -1,21 +1,21 @@
-import {BroController}                                                                                                                                                from './controller/controller';
-import {copyRows, setRowNumbers}                                                                                                                                      from './controller/state';
-import {copyAppObject}                                                                                                                                                from './shared/app-objects';
-import {resolveConfig}                                                                                                                                                from './shared/config';
-import {createContext}                                                                                                                                                from './shared/context';
-import {selectionChangeEvent}                                                                                                                                         from './shared/events';
-import {BroHTMLElement}                                                                                                                                               from './shared/html';
-import {dispatchAction}                                                                                                                                               from './shared/interaction';
-import {getRowContextMenu, getRowSelection, reportMissingElement}                                                                                                     from './shared/row-features';
-import {selectors as sharedSelectors}                                                                                                                                 from './shared/shared-selectors';
-import {getSkin}                                                                                                                                                      from './shared/skins';
-import {selectors}                                                                                                                                                    from './table-bro-selectors';
-import type {BroAppendRowsOptions, BroCol, BroConfigureOptions, BroEventDetail, BroReplaceRowsOptions, BroResolvedConfig, BroRow, BroTableState, TableBroHTMLElement} from './types/table-bro';
-import type {BroUserTheme}                                                                                                                                            from './types/theme';
-import {BroTableHTMLCellComponent}                                                                                                                                    from './view/dom/table-container/table-body-container/scrolling-container/table/tbody/tr/td/content/bro-table-html-cell';
-import {renderedTables}                                                                                                                                               from './view/dom/table-container/table-body-container/scrolling-container/table/tbody/tr/td/content/td-content.view';
-import {BroTableRegions}                                                                                                                                              from './view/dom/table-regions.view';
-import {BroDetailsButton, detailsButtonSelector}                                                                                                                      from './view/features/details/details-button.view';
+import {BroController}                                                                                                                                                          from './controller/controller';
+import {copyRows, setRowNumbers}                                                                                                                                                from './controller/state';
+import {copyAppObject}                                                                                                                                                          from './shared/app-objects';
+import {resolveConfig}                                                                                                                                                          from './shared/config';
+import {createContext}                                                                                                                                                          from './shared/context';
+import {selectionChangeEvent}                                                                                                                                                   from './shared/events';
+import {BroHTMLElement}                                                                                                                                                         from './shared/html';
+import {dispatchAction}                                                                                                                                                         from './shared/interaction';
+import {getRowContextMenu, getRowSelection, reportMissingElement}                                                                                                               from './shared/row-features';
+import {selectors as sharedSelectors}                                                                                                                                           from './shared/shared-selectors';
+import {getSkin}                                                                                                                                                                from './shared/skins';
+import {selectors}                                                                                                                                                              from './table-bro-selectors';
+import type {BroAppendRowsOptions, BroCol, BroConfigureOptions, BroEventDetail, BroReplaceRowsOptions, BroResolvedConfig, BroRow, BroTableState, BroToast, TableBroHTMLElement} from './types/table-bro';
+import type {BroUserTheme}                                                                                                                                                      from './types/theme';
+import {BroTableHTMLCellComponent}                                                                                                                                              from './view/dom/table-container/table-body-container/scrolling-container/table/tbody/tr/td/content/bro-table-html-cell';
+import {renderedTables}                                                                                                                                                         from './view/dom/table-container/table-body-container/scrolling-container/table/tbody/tr/td/content/td-content.view';
+import {BroTableRegions}                                                                                                                                                        from './view/dom/table-regions.view';
+import {BroDetailsButton, detailsButtonSelector}                                                                                                                                from './view/features/details/details-button.view';
 
 /*
  * © Table, Bro. 2025
@@ -175,6 +175,15 @@ export class TableBro extends BroHTMLElement implements TableBroHTMLElement {
     const selected = [...<BroRow[]>rows];
 
     this.call('selectRows', controller => controller.onSelectRows(selected));
+  }
+
+  /** Shows a toast in the line of the paginator, as after a deletion with its Undo; null hides it. */
+  showToast(toast: BroToast | null): void {
+    if (toast && typeof toast.text !== 'string') {
+      throw new TypeError('[table-bro] showToast() takes a toast with a text, or null.');
+    }
+
+    this.call('showToast', controller => controller.onShowToast(toast));
   }
 
   /**

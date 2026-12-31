@@ -132,7 +132,8 @@ export function suidThemeVariables(theme: Theme): string {
     --suid-font-caption: ${font('caption')};
     --suid-font-h6: ${font('h6')};
     --suid-font-subtitle2: ${font('subtitle2')};
-    --suid-shadows-16: ${shadows[16]};`;
+    --suid-shadows-16: ${shadows[16]};
+    --bro-suid-toast-bg: ${palette.mode === 'dark' ? '#3a3a3a' : '#f5f5f5'};`;
 }
 
 /**

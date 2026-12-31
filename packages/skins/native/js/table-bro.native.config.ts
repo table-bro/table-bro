@@ -145,6 +145,13 @@ export const nativeSkinConfig = {
         element.setAttribute('title', value);
       }
     },
+    toast: {
+      beforeRender: (_actionButton: Element, closeButton: Element) => {
+        (<Element & BroButton>closeButton).iconHTML = '&times;';
+        closeButton.setAttribute('button-class', 'bro-nav-link');
+        closeButton.setAttribute('mode', 'link');
+      }
+    },
     toolbar: {
       selector: 'bro-toolbar',
 

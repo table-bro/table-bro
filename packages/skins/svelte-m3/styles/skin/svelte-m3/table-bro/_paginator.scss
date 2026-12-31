@@ -72,4 +72,9 @@
       background-color: transparent;
     }
   }
+
+  // The text of a toast, the text of the rows, as the snackbar of Material
+  .bro-toast-text {
+    @include m3-body-medium;
+  }
 }

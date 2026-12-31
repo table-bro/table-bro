@@ -372,6 +372,15 @@ describe('the toolbar of the selection', () => {
     expect(selected(actions)).toEqual(['Ivan']);
   });
 
+  it('takes the place of the toast of a previous action', () => {
+    const {table} = selectionTable(people());
+
+    table.showToast({text: 'Deleted', action: {buttonTitle: 'Undo', eventType: 'restore'}});
+    boxes(table)[0].click();
+
+    expect(table.querySelector('.bro-toast')).toBeNull();
+  });
+
   it('leaves the checkbox of a prerendered table alone until the table renders', () => {
     const prerendered = document.createElement('div');
 

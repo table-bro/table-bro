@@ -396,6 +396,31 @@ loading without rows, refreshing over the rows, fail, or idle, which ends a refr
 
 `void`
 
+***
+
+### showToast()
+
+> **showToast**(`toast`): `void`
+
+Shows a toast in the line of the paginator, as the snackbar of Material: what an action did, with one action, as
+Undo after a deletion. A new toast takes the place of the shown one.
+
+#### Parameters
+
+##### toast
+
+[`BroToast`](BroToast.md) \| `null`
+
+the toast, or null to hide the shown one
+
+#### Returns
+
+`void`
+
+#### Since
+
+1.4.0
+
 ## Properties
 
 ### theme

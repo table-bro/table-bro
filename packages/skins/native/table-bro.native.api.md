@@ -145,6 +145,9 @@ export declare const nativeSkinConfig: {
             selector: string;
             afterRender: (element: Element, value: string) => void;
         };
+        toast: {
+            beforeRender: (_actionButton: Element, closeButton: Element) => void;
+        };
         toolbar: {
             selector: string;
             css: {

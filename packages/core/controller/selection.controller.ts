@@ -122,12 +122,14 @@ export class BroSelectionController implements BroRowSelection {
       }
     });
 
+    // A new selection is the next step of the user after the toast of the previous one
+    const toastFocused = !previous.size && view.regions.renderToast(null);
     const toolbarFocused = this.toolbar()?.render(this.selectedRows());
 
     this.renderSelectAll();
 
     // The focus was in the toolbar of the selection, which is gone: the checkbox of the header takes it
-    if (toolbarFocused) {
+    if (toastFocused || toolbarFocused) {
       view.thead.focusSelection();
     }
 

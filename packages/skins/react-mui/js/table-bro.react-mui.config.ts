@@ -91,6 +91,11 @@ export const muiSkinConfig = {
     textEllipsis: {
       selector: 'bro-mui-text-ellipsis'
     },
+    toast: {
+      beforeRender: (_actionButton: Element, closeButton: Element) => {
+        closeButton.setAttribute('icon', 'close');
+      }
+    },
     toolbar: {
       selector: 'bro-mui-toolbar'
     },

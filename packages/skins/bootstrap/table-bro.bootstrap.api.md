@@ -153,6 +153,9 @@ export declare const bootstrapSkinConfig: {
             selector: string;
             afterRender: (element: Element, value: string) => () => void;
         };
+        toast: {
+            beforeRender: (actionButton: Element, closeButton: Element) => void;
+        };
         toolbar: {
             selector: string;
             css: {

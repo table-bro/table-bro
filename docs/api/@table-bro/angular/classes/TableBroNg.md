@@ -51,6 +51,31 @@ the rows of the page to select
 
 1.4.0
 
+***
+
+### showToast()
+
+> **showToast**(`toast`): `void`
+
+Shows a toast in the line of the paginator, as showToast() of the element: what an action did, with one action,
+as Undo.
+
+#### Parameters
+
+##### toast
+
+`BroToast` \| `null`
+
+the toast, or null to hide the shown one
+
+#### Returns
+
+`void`
+
+#### Since
+
+1.4.0
+
 ## Properties
 
 ### action

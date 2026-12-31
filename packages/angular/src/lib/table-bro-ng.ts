@@ -1,7 +1,7 @@
 import {isPlatformBrowser}                                                                                                                                                 from '@angular/common';
 import {ChangeDetectionStrategy, Component, type ComponentRef, DestroyRef, effect, ElementRef, EnvironmentInjector, inject, input, NgZone, output, PLATFORM_ID, untracked} from '@angular/core';
 
-import {type BroActionDetail, type BroCol, type BroConfig, type BroEmptyState, type BroFilters, type BroQuery, type BroUserTheme, dispatchAction, events, getSkin, type TableBroHTMLElement} from '@table-bro/core';
+import {type BroActionDetail, type BroCol, type BroConfig, type BroEmptyState, type BroFilters, type BroQuery, type BroToast, type BroUserTheme, dispatchAction, events, getSkin, type TableBroHTMLElement} from '@table-bro/core';
 
 import {prerenderTableBroNg, TABLE_BRO_ELEMENTS} from './table-bro-prerender';
 import type {BroServerFacade}                    from './table-bro.facade';
@@ -150,6 +150,16 @@ export class TableBroNg<MODEL extends object> implements BroServerFacade<MODEL> 
   selectRows(rows: MODEL[]): void {
     // The server render has no table to select in
     this.ngZone.runOutsideAngular(() => this.tableBro?.selectRows(rows));
+  }
+
+  /**
+   * Shows a toast in the line of the paginator, as showToast() of the element: what an action did, with one action,
+   * as Undo.
+   * @param toast - the toast, or null to hide the shown one
+   * @since 1.4.0
+   */
+  showToast(toast: BroToast | null): void {
+    this.ngZone.runOutsideAngular(() => this.tableBro?.showToast(toast));
   }
 
   private createTableBro(cols: BroCol<MODEL>[], conf: BroConfig<MODEL>, tableId?: string) {

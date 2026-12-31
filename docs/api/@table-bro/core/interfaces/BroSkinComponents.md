@@ -584,6 +584,43 @@ The tag of the text element.
 
 ***
 
+### toast?
+
+> `optional` **toast?**: `object`
+
+The buttons of the toast of the table, showToast(): the action, as Undo, and the close button. A skin sets
+their classes and icons here; the application gives the text and the action to showToast().
+
+#### beforeRender?
+
+> `optional` **beforeRender?**: (`actionButton`, `closeButton`) => `void`
+
+Sets the attributes of the buttons before they render.
+
+##### Parameters
+
+###### actionButton
+
+`Element`
+
+the button element of the action
+
+###### closeButton
+
+`Element`
+
+the close button element, which shows while the toast covers the controls of the paginator of a narrow table
+
+##### Returns
+
+`void`
+
+#### Since
+
+1.4.0
+
+***
+
 ### toolbar
 
 > **toolbar**: `object`

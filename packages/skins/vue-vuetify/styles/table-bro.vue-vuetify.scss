@@ -13,6 +13,7 @@
 @use "./skin/shared/table-bro/state" as shared-state;
 @use "./skin/shared/table-bro/table" as shared-table;
 @use "./skin/shared/table-bro/text-ellipsis" as shared-text-ellipsis;
+@use "./skin/shared/table-bro/toast" as shared-toast;
 @use "./skin/vue-vuetify/table-bro/checkbox" as vuetify-checkbox;
 @use "./skin/vue-vuetify/table-bro/elements" as vuetify-elements;
 @use "./skin/vue-vuetify/table-bro/paginator" as vuetify-paginator;
@@ -30,6 +31,7 @@
 #{$bro-skin} {
   @include shared-details.styles;
   @include shared-filter-drawer.styles;
+  @include shared-toast.styles;
   @include shared-shadows.styles;
   @include shared-state.styles;
   @include shared-table.styles;

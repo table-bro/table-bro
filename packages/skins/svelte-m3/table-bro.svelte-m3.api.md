@@ -91,6 +91,9 @@ export declare const m3SvelteSkinConfig: {
         textEllipsis: {
             selector: string;
         };
+        toast: {
+            beforeRender: (_actionButton: Element, closeButton: Element) => void;
+        };
         toolbar: {
             selector: string;
         };

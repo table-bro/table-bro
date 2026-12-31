@@ -115,6 +115,11 @@ export const suidSkinConfig = {
     textEllipsis: {
       selector: 'bro-suid-text-ellipsis'
     },
+    toast: {
+      beforeRender: (_actionButton: Element, closeButton: Element) => {
+        closeButton.setAttribute('icon', 'close');
+      }
+    },
     toolbar: {
       selector: 'bro-suid-toolbar'
     },

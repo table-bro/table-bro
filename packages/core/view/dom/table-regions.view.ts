@@ -1,7 +1,9 @@
 import {selectors}                  from '../../table-bro-selectors';
 import type {BroContext}            from '../../types/context';
 import type {BroPaginatorOptions}   from '../../types/pagination';
+import type {BroToast}              from '../../types/table-bro';
 import type {BroView}               from '../../types/view';
+import {BroToastView}               from '../features/toast/toast.view';
 import {BroTableContainer}          from './table-container/table-container.view';
 import {BroTableHeaderContainer}    from './table-container/table-header-container/table-header-container.view';
 import {BroTablePaginatorContainer} from './table-paginator-container/table-paginator-container.view';
@@ -15,6 +17,10 @@ import {BroTableToolbarContainer}   from './table-toolbar-container/table-toolba
 export class BroTableRegions implements BroView {
   /** The live region of the table: screen readers say its text, as the states of the table. */
   private liveStatus!: HTMLElement;
+  /** The toast in the line of the paginator while it shows. */
+  private toast: BroToastView | null = null;
+  /** The container of the paginator, which holds the toast. */
+  private paginatorContainer!: HTMLElement;
 
   constructor(protected readonly ctx: BroContext) {
   }
@@ -50,14 +56,41 @@ export class BroTableRegions implements BroView {
 
   /**
    * Has screen readers say a text: the state of the table, the loading of row details or the number of the selected rows.
-   * An empty text says nothing.
+   * An empty text says nothing, and leaves the toast that shows, as new rows after a deletion come with it.
    */
   announce(text: string): void {
-    this.liveStatus.textContent = text;
+    const status = text || this.toast?.text || '';
+
+    // The same text again would be said twice
+    if (this.liveStatus.textContent !== status) {
+      this.liveStatus.textContent = status;
+    }
+  }
+
+  /**
+   * Shows a toast in the line of the paginator in place of the shown one, or hides it.
+   * @param toast - the toast, or null to hide the shown one
+   * @param close - hides the toast, at its action or at the end of its time
+   * @returns whether the focus was in the toast that went
+   */
+  renderToast(toast: BroToast | null, close: () => void = () => undefined): boolean {
+    const focused = !!this.toast?.unrender();
+
+    this.toast = null;
+
+    if (toast) {
+      this.toast = new BroToastView(this.ctx, toast, close);
+      this.paginatorContainer.prepend(this.toast.render());
+    }
+
+    this.announce('');
+
+    return focused;
   }
 
   /** The paginator after the table: it renders with the pagination of the rows. */
   renderPaginator(options: BroPaginatorOptions): void {
-    this.ctx.host.append(new BroTablePaginatorContainer(this.ctx).render(options));
+    this.paginatorContainer = new BroTablePaginatorContainer(this.ctx).render(options);
+    this.ctx.host.append(this.paginatorContainer);
   }
 }

@@ -53,6 +53,14 @@ export interface TableBroHTMLElement extends HTMLElement {
   selectRows<T extends object>(rows: T[]): void;
 
   /**
+   * Shows a toast in the line of the paginator, as the snackbar of Material: what an action did, with one action, as
+   * Undo after a deletion. A new toast takes the place of the shown one.
+   * @param toast - the toast, or null to hide the shown one
+   * @since 1.4.0
+   */
+  showToast(toast: BroToast | null): void;
+
+  /**
    * Adds a listener of the actions of the table; a listener that takes CustomEvent<BroActionDetail<Order>> gets
    * the columns and the rows of the application of type Order, and one of BroActionDetail<Order, 'edit'> also the data
    * of the actions of the table by their names.
@@ -136,6 +144,23 @@ export type BroEmptyState = 'no-data' | 'not-found';
 export interface BroAppendRowsOptions {
   /** The number of the rows of the query on the server. */
   total: number;
+}
+
+/**
+ * A toast of showToast().
+ * @group Element
+ * @since 1.4.0
+ */
+export interface BroToast {
+  /** The text of the toast; screen readers say it. */
+  text: string;
+  /**
+   * The action of the toast, as Undo: a text button that hides the toast and sends its eventType as a bro-action
+   * event. A toast with an action stays until the user presses it or selects the first row, one without it goes by itself.
+   */
+  action?: Pick<BroButton, 'buttonTitle' | 'eventType'>;
+  /** The time that a toast without an action shows, in ms, 5000 by default. */
+  duration?: number;
 }
 
 /**
@@ -754,6 +779,19 @@ export interface BroSkinComponents {
      * @param value - the text of the element
      */
     afterRender?: (element: Element, value: string) => void | (() => void);
+  };
+  /**
+   * The buttons of the toast of the table, showToast(): the action, as Undo, and the close button. A skin sets
+   * their classes and icons here; the application gives the text and the action to showToast().
+   * @since 1.4.0
+   */
+  toast?: {
+    /**
+     * Sets the attributes of the buttons before they render.
+     * @param actionButton - the button element of the action
+     * @param closeButton - the close button element, which shows while the toast covers the controls of the paginator of a narrow table
+     */
+    beforeRender?: (actionButton: Element, closeButton: Element) => void;
   };
   /** The toolbar element of the skin: the bar of the search line and of the filter drawer. */
   toolbar: {
