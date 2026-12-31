@@ -68,6 +68,12 @@ export const vuetifySkinConfig = {
     progressBar: {
       selector: 'bro-vuetify-progress-bar'
     },
+    rowContextMenu: {
+      selector: 'bro-vuetify-row-context-menu',
+      beforeRender: (button: Element) => {
+        button.setAttribute('icon', 'more_vert');
+      }
+    },
     sortHeader: {
       selector: 'bro-vuetify-sort-header',
       contentSelector: '.bro-vuetify-sort-header-content'

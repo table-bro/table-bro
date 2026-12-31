@@ -1,0 +1,39 @@
+@mixin styles {
+  // The button is in line with the buttons of the toolbar and of the paginator. Its offset takes no part in the width of
+  // the column: a negative margin makes the cells of the body narrower than the header
+  .bro-row-context-menu-button {
+    position: relative;
+    right: -.5rem;
+
+    overflow: visible;
+  }
+}
+
+// The menu lies in the overlay container of Vuetify in the body of the page
+@mixin overlay-styles {
+  .bro-vuetify-row-context-menu {
+    // The mark of a checked item and the icon of the item
+    .v-list-item__prepend > .v-icon + .v-icon {
+      margin-inline-start: .75rem;
+    }
+
+    .v-list-item__append {
+      font-size: .875rem;
+
+      padding-inline-start: 1.5rem;
+    }
+
+    // The title of a group, the label of a small title of Material
+    .v-list-subheader {
+      min-height: 2.25rem;
+
+      font-weight: 500;
+      font-size: .875rem;
+    }
+  }
+
+  // An item that is not checked keeps the place of the mark
+  .bro-vuetify-row-context-menu-unchecked {
+    visibility: hidden;
+  }
+}

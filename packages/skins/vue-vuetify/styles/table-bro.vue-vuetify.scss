@@ -17,6 +17,7 @@
 @use "./skin/vue-vuetify/table-bro/elements" as vuetify-elements;
 @use "./skin/vue-vuetify/table-bro/paginator" as vuetify-paginator;
 @use "./skin/vue-vuetify/table-bro/progress-bar" as vuetify-progress-bar;
+@use "./skin/vue-vuetify/table-bro/row-context-menu" as vuetify-row-context-menu;
 @use "./skin/vue-vuetify/table-bro/sort-header" as vuetify-sort-header;
 @use "./skin/vue-vuetify/table-bro/switch" as vuetify-switch;
 @use "./skin/vue-vuetify/table-bro/table" as vuetify-table;
@@ -50,6 +51,7 @@
   @include vuetify-checkbox.styles;
   @include vuetify-paginator.styles;
   @include vuetify-progress-bar.styles;
+  @include vuetify-row-context-menu.styles;
   @include vuetify-sort-header.styles;
   @include vuetify-switch.styles;
   @include vuetify-table.styles;
@@ -58,6 +60,7 @@
   @include vuetify-toolbar-search.styles;
 }
 @include meta.load-css("./skin/vue-vuetify/themes");
+@include vuetify-row-context-menu.overlay-styles;
 
 
 #{$bro-skin} {

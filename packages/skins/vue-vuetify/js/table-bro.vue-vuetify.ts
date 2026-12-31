@@ -1,9 +1,10 @@
-import {registerSkin, useRowSelection} from '@table-bro/core';
+import {registerSkin, useRowContextMenu, useRowSelection} from '@table-bro/core';
 
 import {BroVuetifyButtonComponent}                                from './bro-button.vue-vuetify';
 import {BroVuetifyCheckboxComponent}                              from './bro-checkbox.vue-vuetify';
 import {BroVuetifyPaginatorComponent}                             from './bro-paginator.vue-vuetify';
 import {BroVuetifyProgressBarComponent}                           from './bro-progress-bar.vue-vuetify';
+import {BroVuetifyRowContextMenuComponent}                        from './bro-row-context-menu.vue-vuetify';
 import {BroVuetifySortHeaderComponent}                            from './bro-sort-header.vue-vuetify';
 import {BroVuetifySwitchComponent}                                from './bro-switch.vue-vuetify';
 import {type BroTagsTexts, BroVuetifyTagsComponent, setTagsTexts} from './bro-tags.vue-vuetify';
@@ -36,6 +37,16 @@ registerSkin('vuetify', vuetifySkinConfig);
 export function withTags(options: {texts?: Partial<BroTagsTexts>} = {}): void {
   setTagsTexts(options.texts ?? {});
   defineElement('bro-vuetify-tags', BroVuetifyTagsComponent);
+}
+
+/**
+ * Connects the context menu of the rows (rowContextMenu of the config) and defines its element bro-vuetify-row-context-menu, a
+ * menu of Vuetify, unless it is defined. A page without the call does not carry the code of the menu.
+ * @since 1.4.0
+ */
+export function withRowContextMenu(): void {
+  useRowContextMenu();
+  defineElement('bro-vuetify-row-context-menu', BroVuetifyRowContextMenuComponent);
 }
 
 /**
