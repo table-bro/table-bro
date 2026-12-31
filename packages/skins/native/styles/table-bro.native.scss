@@ -10,6 +10,7 @@
 @use "./skin/vanilla-js/native/table-bro/filter-drawer" as native-filter-drawer;
 @use "./skin/vanilla-js/native/table-bro/button" as native-button;
 @use "./skin/vanilla-js/native/table-bro/progress-bar" as native-progress-bar;
+@use "./skin/vanilla-js/native/table-bro/row-context-menu" as native-row-context-menu;
 @use "./skin/vanilla-js/native/table-bro/table" as native-table;
 @use "./skin/vanilla-js/native/table-bro/toolbar" as native-toolbar;
 @use "./skin/vanilla-js/native/table-bro/toolbar-search" as native-toolbar-search;
@@ -35,6 +36,7 @@
     @include native-checkbox.styles;
     @include native-button.styles;
     @include native-progress-bar.styles;
+    @include native-row-context-menu.styles;
     @include native-table.styles;
     @include native-toolbar.styles;
     @include native-toolbar-search.styles;

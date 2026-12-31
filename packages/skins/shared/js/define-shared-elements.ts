@@ -1,13 +1,14 @@
-import {useRowSelection} from '@table-bro/core';
+import {useRowContextMenu, useRowSelection} from '@table-bro/core';
 
-import {BroCheckboxComponent}     from './bootstrap-based/bro-checkbox';
-import {BroSwitchComponent}       from './bootstrap-based/bro-switch';
-import {BroToolbarComponent}      from './bootstrap-based/toolbar/bro-toolbar';
-import {BroToolbarMainComponent}  from './bootstrap-based/toolbar/bro-toolbar-main';
-import {BroButtonComponent}       from './bro-button';
-import {BroTextEllipsisComponent} from './bro-text-ellipsis';
-import {BroSortHeaderComponent}   from './material-based/bro-sort-header';
-import {BroPaginatorComponent}    from './material-based/paginator/bro-paginator';
+import {BroCheckboxComponent}       from './bootstrap-based/bro-checkbox';
+import {BroRowContextMenuComponent} from './bootstrap-based/bro-row-context-menu';
+import {BroSwitchComponent}         from './bootstrap-based/bro-switch';
+import {BroToolbarComponent}        from './bootstrap-based/toolbar/bro-toolbar';
+import {BroToolbarMainComponent}    from './bootstrap-based/toolbar/bro-toolbar-main';
+import {BroButtonComponent}         from './bro-button';
+import {BroTextEllipsisComponent}   from './bro-text-ellipsis';
+import {BroSortHeaderComponent}     from './material-based/bro-sort-header';
+import {BroPaginatorComponent}      from './material-based/paginator/bro-paginator';
 
 /** The elements that the bs and nv skins share. */
 const sharedElements: Record<string, CustomElementConstructor> = {
@@ -25,6 +26,16 @@ const sharedElements: Record<string, CustomElementConstructor> = {
  */
 export function withSwitch(): void {
   defineElement('bro-switch', BroSwitchComponent);
+}
+
+/**
+ * Connects the context menu of the rows (rowContextMenu of the config) and defines its element bro-row-context-menu, a menu
+ * in a popover, unless it is defined. A page without the call does not carry the code of the menu.
+ * @since 1.4.0
+ */
+export function withRowContextMenu(): void {
+  useRowContextMenu();
+  defineElement('bro-row-context-menu', BroRowContextMenuComponent);
 }
 
 /**

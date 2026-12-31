@@ -84,6 +84,28 @@ export const nativeSkinConfig = {
     progressBar: {
       selector: 'bro-nv-progress-bar'
     },
+    rowContextMenu: {
+      selector: 'bro-row-context-menu',
+      css: {
+        menu: {
+          className: 'bro-menu'
+        },
+        item: {
+          className: 'bro-menu-item'
+        },
+        header: {
+          className: 'bro-menu-header'
+        },
+        divider: {
+          className: 'bro-menu-divider'
+        }
+      },
+      beforeRender: (button: Element) => {
+        (<Element & BroButton>button).iconHTML = '&#8942;';
+        button.setAttribute('button-class', 'bro-nav-link');
+        button.setAttribute('mode', 'link');
+      }
+    },
     sortHeader: {
       selector: 'bro-sort-header',
       contentSelector: '.bro-sort-header-content',

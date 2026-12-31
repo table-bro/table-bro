@@ -66,8 +66,9 @@ second warns about it.
 ## Elements for cells
 
 The elements of the cells are optional: a page carries their code only when it defines them. After the import of the
-skin, `withTags()` defines `bro-nv-tags`, `withSwitch()` defines `bro-switch`, and `withRowSelection()` defines
-`bro-checkbox`, the checkbox of `rowSelection` (since 1.4.0):
+skin, `withTags()` defines `bro-nv-tags`, `withSwitch()` defines `bro-switch`, `withRowSelection()` defines
+`bro-checkbox`, the checkbox of `rowSelection` (since 1.4.0), and `withRowContextMenu()` defines `bro-row-context-menu`,
+the menu of `rowContextMenu` (since 1.4.0):
 
 ```ts
 import {withSwitch, withTags} from '@table-bro/native';

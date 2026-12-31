@@ -1,0 +1,76 @@
+@use "../themes" as *;
+
+@mixin styles {
+  // The link More has the width of a target of the pointer, 24px
+  .bro-row-context-menu-button a {
+    display: inline-block;
+
+    padding: 0 .625rem;
+
+    text-decoration: none;
+  }
+
+  // The menu has the system colors of the theme of the table, as the native select of the toolbar
+  .bro-menu {
+    padding: .25rem 0;
+
+    border: 1px solid $bro-border-color;
+
+    border-radius: .25rem;
+
+    background: canvas;
+    color: canvastext;
+  }
+
+  .bro-menu-item {
+    display: flex;
+
+    width: 100%;
+    padding: .25rem 1rem;
+
+    gap: .5rem;
+
+    align-items: center;
+
+    border: 0;
+
+    font: inherit;
+
+    text-align: start;
+
+    background: none;
+    color: inherit;
+
+    &:is(:hover, :focus):enabled {
+      outline: none;
+
+      background: color-mix(in sRGB, currentColor 12%, transparent);
+    }
+
+    &:disabled {
+      opacity: .5;
+    }
+  }
+
+  .bro-menu-header {
+    padding: .25rem 1rem;
+
+    font-weight: 700;
+    font-size: .875em;
+  }
+
+  .bro-menu-divider {
+    margin: .25rem 0;
+
+    border: 0;
+    border-top: 1px solid $bro-border-color;
+  }
+
+  .bro-dark-theme &:not(.bro-light-theme),
+  &.bro-dark-theme {
+    .bro-menu,
+    .bro-menu-divider {
+      border-color: $bro-border-color-dark;
+    }
+  }
+}

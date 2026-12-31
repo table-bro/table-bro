@@ -132,7 +132,7 @@ async function checkVanilla(dir, tarballs) {
   });
 
   run(dir, 'npm', ['install', '--no-audit', '--no-fund', 'bootstrap@^5.3.0', tarballs['@table-bro/core'], tarballs['@table-bro/bootstrap'], tarballs['@table-bro/native']]);
-  run(dir, 'node', ['--input-type=module', '-e', 'await import("@table-bro/core"); const bs = await import("@table-bro/bootstrap"); const nv = await import("@table-bro/native"); bs.withTags(); bs.withSwitch(); nv.withTags(); nv.withSwitch();']);
+  run(dir, 'node', ['--input-type=module', '-e', 'await import("@table-bro/core"); const bs = await import("@table-bro/bootstrap"); const nv = await import("@table-bro/native"); bs.withTags(); bs.withRowSelection(); bs.withRowContextMenu(); bs.withSwitch(); nv.withTags(); nv.withRowSelection(); nv.withRowContextMenu(); nv.withSwitch();']);
 
   await build({entryPoints: [path.join(dir, 'main.js')], bundle: true, format: 'esm', outdir: path.join(dir, 'dist'), absWorkingDir: dir, logLevel: 'warning'});
 

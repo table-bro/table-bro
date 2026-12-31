@@ -1,0 +1,19 @@
+@mixin styles {
+  // The menu of Bootstrap shows in its popover, without the script of a dropdown
+  .bro-row-context-menu-panel {
+    display: block;
+  }
+
+  .bro-row-context-menu-item {
+    display: flex;
+
+    gap: .5rem;
+
+    align-items: center;
+  }
+
+  // The button keeps the height of the text of its row
+  .bro-row-context-menu-button .btn {
+    --bs-btn-padding-y: 0;
+  }
+}

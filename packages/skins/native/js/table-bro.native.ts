@@ -25,10 +25,11 @@ export function withTags(options: {texts?: Partial<BroTagsTexts>} = {}): void {
   defineElement('bro-nv-tags', BroNativeTagsComponent);
 }
 
-export *                              from './table-bro.native.config';
-export {BroNativeTagsComponent}       from './bro-tags.native';
-export {BroCheckboxComponent}         from '../../shared/js/bootstrap-based/bro-checkbox';
-export {BroSwitchComponent}           from '../../shared/js/bootstrap-based/bro-switch';
-export {setTagsTexts}                 from '../../shared/js/bro-tags';
-export type {BroTagsTexts}            from '../../shared/js/bro-tags';
-export {withRowSelection, withSwitch} from '../../shared/js/define-shared-elements';
+export *                                                  from './table-bro.native.config';
+export {BroNativeTagsComponent}                           from './bro-tags.native';
+export {BroCheckboxComponent}                             from '../../shared/js/bootstrap-based/bro-checkbox';
+export {BroRowContextMenuComponent}                       from '../../shared/js/bootstrap-based/bro-row-context-menu';
+export {BroSwitchComponent}                               from '../../shared/js/bootstrap-based/bro-switch';
+export {setTagsTexts}                                     from '../../shared/js/bro-tags';
+export type {BroTagsTexts}                                from '../../shared/js/bro-tags';
+export {withRowContextMenu, withRowSelection, withSwitch} from '../../shared/js/define-shared-elements';

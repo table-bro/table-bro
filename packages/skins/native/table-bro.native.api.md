@@ -3,7 +3,7 @@
 Written by `npm run check:api -- --update` from the types of the build, without their comments.
 
 ```ts
-import { BroCellElement, BroCol, BroConfiguredElement, BroHTMLElement, BroResolvedConfig, BroRow, BroView } from "@table-bro/core";
+import { BroCellElement, BroCol, BroConfiguredElement, BroHTMLElement, BroMenuOption, BroResolvedConfig, BroRow, BroRowContextMenuElement, BroView } from "@table-bro/core";
 interface BroTagsTexts {
     empty: string;
 }
@@ -85,6 +85,24 @@ export declare const nativeSkinConfig: {
         };
         progressBar: {
             selector: string;
+        };
+        rowContextMenu: {
+            selector: string;
+            css: {
+                menu: {
+                    className: string;
+                };
+                item: {
+                    className: string;
+                };
+                header: {
+                    className: string;
+                };
+                divider: {
+                    className: string;
+                };
+            };
+            beforeRender: (button: Element) => void;
         };
         sortHeader: {
             selector: string;
@@ -180,6 +198,18 @@ export declare class BroCheckboxComponent extends BroHTMLElement implements BroV
     attributeChangedCallback(): void;
     private renderState;
 }
+export declare class BroRowContextMenuComponent extends BroHTMLElement implements BroView, BroConfiguredElement, BroRowContextMenuElement {
+    template(): string;
+    config: BroResolvedConfig;
+    options: BroMenuOption[];
+    anchor: BroRowContextMenuElement["anchor"];
+    label: string;
+    private value;
+    events(): void;
+    render(): void;
+    connectedCallback(): void;
+    private templateOption;
+}
 export declare class BroSwitchComponent extends BroHTMLElement implements BroView, BroConfiguredElement {
     template(): string;
     config: BroResolvedConfig;
@@ -192,6 +222,7 @@ export declare class BroSwitchComponent extends BroHTMLElement implements BroVie
     connectedCallback(): void;
 }
 export declare function withSwitch(): void;
+export declare function withRowContextMenu(): void;
 export declare function withRowSelection(): void;
 export declare function withTags(options?: {
     texts?: Partial<BroTagsTexts>;

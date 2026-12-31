@@ -9,6 +9,7 @@
 
 @use "../../shared/table-bro/details" as shared-details;
 @use "../../shared/table-bro/filter-drawer" as shared-filter-drawer;
+@use "../../shared/table-bro/row-context-menu" as shared-row-context-menu;
 @use "../../shared/table-bro/shadows" as shared-shadows;
 @use "../../shared/table-bro/state" as shared-state;
 @use "../../shared/table-bro/table" as shared-table;
@@ -25,6 +26,7 @@
   #{$bro-skin} {
     @include shared-details.styles;
     @include shared-filter-drawer.styles;
+    @include shared-row-context-menu.styles;
     @include shared-shadows.styles;
     @include shared-state.styles;
     @include shared-table.styles;
