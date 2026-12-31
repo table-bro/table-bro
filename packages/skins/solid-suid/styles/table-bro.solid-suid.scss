@@ -19,6 +19,7 @@
 @use "./skin/solid-suid/table-bro/filter-drawer" as suid-filter-drawer;
 @use "./skin/solid-suid/table-bro/paginator" as suid-paginator;
 @use "./skin/solid-suid/table-bro/progress-bar" as suid-progress-bar;
+@use "./skin/solid-suid/table-bro/row-context-menu" as suid-row-context-menu;
 @use "./skin/solid-suid/table-bro/sort-header" as suid-sort-header;
 @use "./skin/solid-suid/table-bro/switch" as suid-switch;
 @use "./skin/solid-suid/table-bro/table" as suid-table;
@@ -63,6 +64,7 @@
   @include suid-filter-drawer.styles;
   @include suid-paginator.styles;
   @include suid-progress-bar.styles;
+  @include suid-row-context-menu.styles;
   @include suid-sort-header.styles;
   @include suid-switch.styles;
   @include suid-table.styles;

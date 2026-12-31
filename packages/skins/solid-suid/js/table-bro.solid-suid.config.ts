@@ -84,6 +84,12 @@ export const suidSkinConfig = {
     progressBar: {
       selector: 'bro-suid-progress-bar'
     },
+    rowContextMenu: {
+      selector: 'bro-suid-row-context-menu',
+      beforeRender: (button: Element) => {
+        button.setAttribute('icon', 'more_vert');
+      }
+    },
     sortHeader: {
       selector: 'bro-suid-sort-header',
       contentSelector: '.bro-sort-header-content',

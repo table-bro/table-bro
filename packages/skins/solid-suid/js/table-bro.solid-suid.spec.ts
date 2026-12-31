@@ -5,8 +5,8 @@ import {createComponent, createSignal, onMount} from 'solid-js';
 import {Dynamic, render}                        from 'solid-js/web';
 import {afterEach, describe, expect, it, vi}    from 'vitest';
 
-import {setServerRender}                                                                                                           from './bro-suid-element';
-import {attachSuidTooltip, setSuidTheme, setTagsTexts, suidSkinConfig, suidThemeVariables, withRowSelection, withSwitch, withTags} from './table-bro.solid-suid';
+import {setServerRender}                                                                                                                               from './bro-suid-element';
+import {attachSuidTooltip, setSuidTheme, setTagsTexts, suidSkinConfig, suidThemeVariables, withRowContextMenu, withRowSelection, withSwitch, withTags} from './table-bro.solid-suid';
 
 // The CSS of the core and of the skin from their builds: the table measures its columns in them
 const skinCssModule: string = '../dist/table-bro.solid-suid.min.css?inline';
@@ -18,6 +18,7 @@ const {default: coreCss} = <{default: string}>await import(/* @vite-ignore */ co
 // the application, whose palette follows a signal of its color scheme
 withTags();
 withRowSelection();
+withRowContextMenu();
 withSwitch();
 
 const [dark, setDark] = createSignal(false);
@@ -500,5 +501,59 @@ describe('a table of the skin suid', () => {
 
     dispose();
     errors.mockRestore();
+  });
+});
+
+describe('the context menu of a row in the SUID skin', () => {
+  const options = [
+    {value: 'open', title: 'Open', disabled: true},
+    {value: 'copy', title: 'Copy', trailingText: 'C'},
+    {divider: true},
+    {header: 'Department'},
+    {value: 'design', title: 'Design', type: 'radio', checked: true},
+    {value: 'hidden', title: 'Show hidden', type: 'checkbox'}
+  ];
+  const items = () => Array.from(document.querySelectorAll<HTMLElement>('[role^="menuitem"]'));
+
+  function menu(): {closed: (string | null)[]; el: HTMLElement} {
+    const el = document.createElement('bro-suid-row-context-menu');
+    const closed: (string | null)[] = [];
+
+    Object.assign(el, {config, options, label: 'Actions of Ivan', anchor: {x: 20, y: 20, width: 0, height: 0}});
+    el.addEventListener('bro-menu', event => closed.push((<CustomEvent<string | null>>event).detail));
+    document.body.append(el);
+
+    return {closed, el};
+  }
+
+  /** The table removes the element, which takes its menu out of the body of the page. */
+  async function remove(el: HTMLElement): Promise<void> {
+    el.remove();
+    await Promise.resolve();
+  }
+
+  it('opens at once with its items, the focus on the first one that is not disabled, and sends the value of the chosen one', async () => {
+    const {closed, el} = menu();
+
+    await vi.waitFor(() => expect(document.activeElement).toBe(items()[1]));
+    expect(items().map(item => [item.getAttribute('role'), item.getAttribute('aria-checked')])).toEqual([
+      ['menuitem', null], ['menuitem', null], ['menuitemradio', 'true'], ['menuitemcheckbox', 'false']
+    ]);
+    expect(document.querySelector('[role="menu"]')!.getAttribute('aria-label')).toBe('Actions of Ivan');
+    expect(document.body.textContent).toContain('Department');
+
+    items()[2].click();
+    await vi.waitFor(() => expect(closed).toEqual(['design']));
+    await remove(el);
+  });
+
+  it('sends null once when a key closes it', async () => {
+    const {closed, el} = menu();
+
+    await vi.waitFor(() => expect(document.activeElement).toBe(items()[1]));
+    document.activeElement!.dispatchEvent(new KeyboardEvent('keydown', {key: 'Tab', bubbles: true, cancelable: true}));
+
+    await vi.waitFor(() => expect(closed).toEqual([null]));
+    await remove(el);
   });
 });

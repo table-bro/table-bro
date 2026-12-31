@@ -1,0 +1,10 @@
+@mixin styles {
+  // The button is in line with the buttons of the toolbar and of the paginator. Its offset takes no part in the width of
+  // the column: a negative margin makes the cells of the body narrower than the header
+  .bro-row-context-menu-button {
+    position: relative;
+    right: -.5rem;
+
+    overflow: visible;
+  }
+}

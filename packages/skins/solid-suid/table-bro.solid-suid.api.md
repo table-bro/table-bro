@@ -73,6 +73,10 @@ export declare const suidSkinConfig: {
         progressBar: {
             selector: string;
         };
+        rowContextMenu: {
+            selector: string;
+            beforeRender: (button: Element) => void;
+        };
         sortHeader: {
             selector: string;
             contentSelector: string;
@@ -128,6 +132,7 @@ export declare function attachSuidTooltip(target: Element, text: string | (() =>
 export declare function withTags(options?: {
     texts?: Partial<BroTagsTexts>;
 }): void;
+export declare function withRowContextMenu(): void;
 export declare function withRowSelection(): void;
 export declare function withSwitch(): void;
 export type { BroSuidTooltipOptions, BroSuidTooltipPlacement, BroTagsTexts };

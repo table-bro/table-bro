@@ -1,9 +1,10 @@
-import {type BroSkinConfig, registerSkin, useRowSelection} from '@table-bro/core';
+import {type BroSkinConfig, registerSkin, useRowContextMenu, useRowSelection} from '@table-bro/core';
 
 import {BroSuidButtonComponent}                                                              from './bro-button.solid-suid';
 import {BroSuidCheckboxComponent}                                                            from './bro-checkbox.solid-suid';
 import {BroSuidDropdownComponent}                                                            from './bro-dropdown.solid-suid';
 import {BroSuidProgressBarComponent}                                                         from './bro-progress-bar.solid-suid';
+import {BroSuidRowContextMenuComponent}                                                      from './bro-row-context-menu.solid-suid';
 import {defineElement}                                                                       from './bro-suid-element';
 import {attachSuidTooltip}                                                                   from './bro-suid-tooltip';
 import {BroSuidSwitchComponent}                                                              from './bro-switch.solid-suid';
@@ -55,6 +56,16 @@ registerSkin('suid', withTooltips(suidSkinConfig));
 export function withTags(options: {texts?: Partial<BroTagsTexts>} = {}): void {
   setTagsTexts(options.texts ?? {});
   defineElement('bro-suid-tags', BroSuidTagsComponent);
+}
+
+/**
+ * Connects the context menu of the rows (rowContextMenu of the config) and defines its element bro-suid-row-context-menu, a
+ * menu of SUID, unless it is defined. A page without the call does not carry the code of the menu.
+ * @since 1.4.0
+ */
+export function withRowContextMenu(): void {
+  useRowContextMenu();
+  defineElement('bro-suid-row-context-menu', BroSuidRowContextMenuComponent);
 }
 
 /**
