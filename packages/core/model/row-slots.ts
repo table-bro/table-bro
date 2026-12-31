@@ -57,7 +57,7 @@ export class BroRowSlot {
    */
   constructor(protected readonly ctx: BroContext,
               readonly id: number,
-              readonly key: unknown,
+              public key: unknown,
               public row: BroRow,
               public number: number) {
   }
@@ -136,6 +136,22 @@ export class BroRowSlots {
 
       this.list.push(slot);
       this.byKey.set(key, slot);
+    });
+  }
+
+  /**
+   * The rows in the same places after one of them gave way to another, as after an edit: every slot stays with its layers
+   * and takes the key of its row, which changes with the row object of a row without an id.
+   * @param rows - the displayed rows, as many as the slots
+   */
+  rekey(rows: BroRow[]): void {
+    const keys = rowKeys(rows, undefined, this.repeatedIds(rows));
+
+    this.byKey.clear();
+
+    this.list.forEach((slot, i) => {
+      slot.key = keys[i];
+      this.byKey.set(slot.key, slot);
     });
   }
 

@@ -1,10 +1,12 @@
-import {BroPagination}                                                      from '../model/pagination';
-import {repeatedIds, rowKeys}                                               from '../model/row-keys';
-import {appObject, copyAppObject}                                           from '../shared/app-objects';
-import type {BroFilters}                                                    from '../shared/query';
-import {selectors}                                                          from '../table-bro-selectors';
-import type {BroCol, BroColDataType, BroColSort, BroResolvedConfig, BroRow} from '../types/table-bro';
-import {BroRowsSearch}                                                      from '../view/features/filters/rows-search';
+import {BroPagination}                                                                    from '../model/pagination';
+import {repeatedIds, rowKeys}                                                             from '../model/row-keys';
+import {appObject, copyAppObject}                                                         from '../shared/app-objects';
+import type {BroRowPlace}                                                                 from '../shared/inline-editing';
+import type {BroFilters}                                                                  from '../shared/query';
+import {selectors}                                                                        from '../table-bro-selectors';
+import type {BroPageChange}                                                               from '../types/pagination';
+import type {BroCol, BroColDataType, BroColSort, BroResolvedConfig, BroRow, BroRowsQuery} from '../types/table-bro';
+import {BroRowsSearch}                                                                    from '../view/features/filters/rows-search';
 
 /**
  * The table status: loading without rows (the loading state), refreshing over the shown rows, or idle.
@@ -30,11 +32,14 @@ export interface BroDataState {
   firstRowBeforeFilter?: number;
   /** Loading, refreshing, or idle; the paginator is disabled while the status is not idle or there are no rows. */
   status: BroTableStatus;
-  /**
-   * The page and the page size of the last load intent of the server mode: its answer, replaceRows() or appendRows(), takes
-   * them and ends the intent. With more, it asks for more rows of the shown query, as a page does, not for the rows of a new one.
-   */
-  load?: {page: number; pageSize: number; more?: boolean};
+  /** The page and the page size of the last load intent of the server mode: its answer, replaceRows() or appendRows(), takes them and ends the intent. */
+  load?: BroLoad;
+  /** The page of the server mode that the user asked for while the application still deletes rows: its query follows the deletion. */
+  heldPage?: BroPageChange;
+  /** The number of the shown rows that the application still works on, as while its server deletes them. */
+  heldRows?: number;
+  /** What the loaded rows of the server mode have been through since replaceRows(): there after a new or a removed row. */
+  shift?: BroRowsShift;
   /**
    * The page of the pagination failed to load in the server mode: the body shows the failure in the place of its rows that
    * are not loaded, and the loaded rows stay in the state.
@@ -45,6 +50,38 @@ export interface BroDataState {
    * controller tells a new selection by it.
    */
   selection: ReadonlyMap<unknown, BroRow>;
+}
+
+/** A load intent of the server mode, until its answer. */
+export interface BroLoad {
+  /** The page and the page size of its query. */
+  page: number;
+  pageSize: number;
+  /** The page that the table shows once its rows are there, when it is another one than that of the query. */
+  to?: {page: number; pageSize: number};
+  /** The query asks for more rows of the shown one, as a page does, not for the rows of a new query. */
+  more?: boolean;
+  /** The query fills a hole of the shown page: the table stays in use without a refresh, and keeps its page. */
+  quiet?: boolean;
+  /** A row was added or removed after the query was sent: its answer may not know it, so another query follows. */
+  again?: boolean;
+  /** The rows removed after the query was sent. */
+  lag?: number;
+  /** A new row that the table does not have came into the page after the query was sent: the answer may not have it. */
+  missed?: boolean;
+  /**
+   * The query looks for new rows whose places the application has not told, among the loaded pages from the first to the last
+   * one: its answer brings no other rows.
+   */
+  find?: {first: number; last: number};
+}
+
+/** The loaded rows after a new or a removed one: they are no longer whole pages of the server. */
+export interface BroRowsShift {
+  /** The rows of the server, from its first one, that the table has for certain: the next query starts after them. */
+  served: number;
+  /** The ids of the removed rows: an answer that was on its way does not bring them back. */
+  readonly removed: Set<unknown>;
 }
 
 /**
@@ -229,6 +266,8 @@ export function acceptRows(ctx: BroStateContext, value: BroRow[], total?: number
     state.rows = state.sourceRows;
     state.load = undefined;
     state.failedPage = undefined;
+    state.shift = undefined;
+    state.heldPage = undefined;
     state.status = 'idle';
 
     return;
@@ -253,6 +292,8 @@ export function acceptRows(ctx: BroStateContext, value: BroRow[], total?: number
   // The answer ends the load intent: a later appendRows without a new intent takes the shown page
   state.load = undefined;
   state.failedPage = undefined;
+  state.shift = undefined;
+  state.heldPage = undefined;
 
   state.pagination.page = 1;
   state.pagination.total = (!config.server) ? rows.length : total;
@@ -272,6 +313,13 @@ export function acceptNoRows(ctx: BroStateContext, kind: 'loading' | 'fail'): vo
   state.sourceRows = (kind === 'loading') ? undefined : null;
   state.rows = state.sourceRows;
   state.status = (kind === 'loading') ? 'loading' : 'idle';
+  state.shift = undefined;
+  state.heldPage = undefined;
+
+  // No rows, no hole to fill
+  if (state.load?.quiet) {
+    state.load = undefined;
+  }
 
   // The rows of the server mode may come back by the next answer, the ones of the local mode left with their selection
   keepSelection(ctx, [], ctx.config.server);
@@ -369,12 +417,10 @@ export function appendRows(ctx: BroStateContext, rows: BroRow[], from: number, t
   const allRows = sourceRows.concat(rows);
   const shownRows = config.server ? allRows : deriveRows(ctx, allRows, state.filter, state.sort);
 
-  if (config.server && state.selection.size) {
+  if (config.server) {
     const loadedIds = new Set(sourceRows.map(({id}) => id));
-    const newRows = new Map(rows.filter(({id}) => !loadedIds.has(id)).map(row => [<unknown>row.id, row]));
 
-    // A row that stayed selected without its page, as through a sort, takes the row of the page once it comes
-    selectRows(ctx, new Map([...state.selection].map(([key, row]) => [key, newRows.get(key) ?? row])));
+    selectLoadedRows(ctx, rows.filter(({id}) => !loadedIds.has(id)));
   }
 
   sourceRows.push(...rows);
@@ -384,10 +430,24 @@ export function appendRows(ctx: BroStateContext, rows: BroRow[], from: number, t
   state.pagination.total = config.server ? total : state.rows.length;
 
   setPage(ctx, page, pageSize);
+  state.load = undefined;
 
   state.status = 'idle';
 
   return rows;
+}
+
+/**
+ * The selection of the server mode with new rows of a page: a row that stayed selected without its page, as through a
+ * sort, takes the row of the page once it comes.
+ * @param ctx - what the state phase sees
+ * @param rows - the rows that the table did not have
+ * @phase state
+ */
+function selectLoadedRows(ctx: BroStateContext, rows: BroRow[]): void {
+  const newRows = new Map(rows.map(row => [<unknown>row.id, row]));
+
+  selectRows(ctx, new Map([...ctx.state.selection].map(([key, row]) => [key, newRows.get(key) ?? row])));
 }
 
 /**
@@ -409,7 +469,7 @@ export function getAppendRange(rowsLength: number, loadedCount: number, page: nu
 }
 
 /**
- * The state of a page change: the page and the page size.
+ * The state of a page change: the page and the page size. A failed page gives way to it.
  * @phase state
  */
 export function setPage({state}: Pick<BroStateContext, 'state'>, page: number, pageSize: number): void {
@@ -418,8 +478,11 @@ export function setPage({state}: Pick<BroStateContext, 'state'>, page: number, p
   pagination.page = page;
   pagination.pageSize = pageSize;
 
-  state.load = undefined;
-  state.failedPage = undefined;
+  // The load intent of a failed page waits for a retry of that page only; any other one is on its way
+  if (state.failedPage) {
+    state.load = undefined;
+    state.failedPage = undefined;
+  }
 }
 
 /**
@@ -435,7 +498,9 @@ export function failPage({state}: BroStateContext): boolean {
     return false;
   }
 
-  setPage({state}, load.page, load.pageSize);
+  const {page, pageSize} = load.to ?? load;
+
+  setPage({state}, page, pageSize);
   state.load = load;
   state.failedPage = true;
   state.status = 'idle';
@@ -453,6 +518,7 @@ export function failPage({state}: BroStateContext): boolean {
  */
 export function requestLoad(ctx: BroStateContext, page: number, pageSize: number, more?: boolean): void {
   ctx.state.load = {page, pageSize, more};
+  ctx.state.heldPage = undefined;
 
   startRefresh(ctx);
 }
@@ -465,6 +531,16 @@ export function requestLoad(ctx: BroStateContext, page: number, pageSize: number
 export function startRefresh({state}: BroStateContext): void {
   if (state.status === 'idle') {
     state.status = 'refreshing';
+  }
+}
+
+/**
+ * The end of a refresh without new rows. A query of a page or of a filter that is on its way, or that waits, keeps it.
+ * @phase state
+ */
+export function endRefresh({state}: BroStateContext): void {
+  if (state.status === 'refreshing' && !state.heldPage && (!state.load || state.load.quiet)) {
+    state.status = 'idle';
   }
 }
 
@@ -489,4 +565,406 @@ export function setRowNumbers(rows: BroRow[], start?: number): BroRow[] {
       [selectors.rowCounter]: (start || 0) + (i + 1)
     });
   });
+}
+
+/**
+ * The state of a row of the application in the place of a shown one: the rows keep their order until the next sort or
+ * filter. A row that the table does not have changes nothing.
+ * @param state - the state of the table
+ * @param previousRow - the row object of the application that goes
+ * @param row - the row object of the application that comes
+ * @phase state
+ */
+export function replaceRow(state: BroDataState, previousRow: BroRow, row: BroRow): void {
+  const replace = (rows: BroRow[]) => rows.map(tableRow => {
+    return (appObject(tableRow) === previousRow) ? copyAppObject(row, {[selectors.rowCounter]: tableRow[selectors.rowCounter]}) : tableRow;
+  });
+
+  const shared = (state.rows === state.sourceRows);
+
+  state.sourceRows = state.sourceRows && replace(state.sourceRows);
+  // Without filters and sort the shown rows are the source array itself
+  state.rows = shared ? state.sourceRows : state.rows && replace(state.rows);
+
+  const newRow = state.sourceRows?.find(tableRow => appObject(tableRow) === row);
+
+  if (newRow) {
+    // A selected row stays selected with its changes; a row without an id has its object as the key
+    selectRows({state}, new Map([...state.selection].map(([key, selected]) => {
+      return (appObject(selected) === previousRow) ? [(key === previousRow) ? row : key, newRow] : [key, selected];
+    })));
+  }
+}
+
+/**
+ * The filters and the sort of the table, as the query of the server mode has them. A cleared sort leaves no sort in it.
+ * @param state - the state of the table
+ * @phase state
+ */
+export function rowsQuery({filter, sort}: BroDataState): BroRowsQuery {
+  const {sortDirection, sortKey} = sort ?? {};
+
+  return {
+    ...(filter && {filter: {...filter}}),
+    ...(sortDirection && sortKey && {sort: {keys: {[sortKey]: {direction: sortDirection}}, order: [sortKey]}})
+  };
+}
+
+/**
+ * The rows with another one at an index.
+ * @param rows - the rows
+ * @param row - the other row
+ * @param index - its index, the first one by default
+ * @phase state
+ */
+function withRow(rows: BroRow[], row: BroRow, index: number = 0): BroRow[] {
+  return [...rows.slice(0, index), row, ...rows.slice(index)];
+}
+
+/**
+ * The number that a new row would have among the shown rows, from 1, or none for a row that they would not have: the filters
+ * leave it out, or the server has it after the loaded rows.
+ * @param ctx - what the state phase sees
+ * @param row - the row object of the application
+ * @param place - its place
+ * @phase state
+ */
+export function rowNumberOf(ctx: BroStateContext, row: BroRow, {index, position}: BroRowPlace): number | undefined {
+  const {filter, pagination, shift, sort, sourceRows} = ctx.state;
+
+  if (!ctx.config.server) {
+    const copy = copyAppObject(row);
+
+    return deriveRows(ctx, withRow(sourceRows ?? [], copy, index), filter, sort).findIndex(shown => appObject(shown) === row) + 1 || undefined;
+  }
+
+  if (!position || !sourceRows) {
+    return undefined;
+  }
+
+  const loaded = sourceRows.filter(({id}) => id !== row.id && !shift?.removed.has(id)).length;
+  // A table without rows keeps the total of its previous ones
+  const total = sourceRows.length ? pagination.total ?? Infinity : 0;
+
+  // The row after the last loaded one joins them only when the server has no other row before it
+  return (position <= loaded || (position === loaded + 1 && loaded >= total)) ? position : undefined;
+}
+
+/**
+ * The state of a new row. In the local mode the filters and the sort give its place among the shown rows, in the server
+ * mode the server does: a row that the shown rows do not have changes the total only.
+ * @param ctx - what the state phase sees
+ * @param row - the row object of the application
+ * @param page - the page that the table shows then
+ * @param place - its place
+ * @phase state
+ */
+export function insertRow(ctx: BroStateContext, row: BroRow, page: number, place: BroRowPlace = {}): void {
+  if (ctx.config.server) {
+    insertServerRow(ctx, row, place);
+  } else {
+    acceptRows(ctx, withRow((ctx.state.sourceRows ?? []).map(appObject), row, place.index));
+  }
+
+  ctx.state.pagination.page = page;
+}
+
+/**
+ * The server mode with a new row, which goes after as many rows as the server has before it.
+ * @param ctx - what the state phase sees
+ * @param row - the row object of the application
+ * @param place - its place
+ * @phase state
+ */
+function insertServerRow(ctx: BroStateContext, row: BroRow, {position, total}: BroRowPlace): void {
+  const {pagination} = ctx.state;
+  const sourceRows = ctx.state.sourceRows ?? [];
+  const number = rowNumberOf(ctx, row, {position});
+  const shift = shiftRows(ctx);
+  const {load} = ctx.state;
+  // Also a deleted row that has not closed yet comes back as a new one
+  const restored = shift.removed.delete(row.id);
+  const added = restored || sourceRows.every(({id}) => id !== row.id);
+  // A row that has come with its page meanwhile keeps its place without another one
+  const rows = sourceRows.filter(({id}) => id !== row.id || (!number && !restored));
+
+  if (number) {
+    const next = rows.filter(({id}) => !shift.removed.has(id))[number - 1];
+
+    rows.splice(next ? rows.indexOf(next) : rows.length, 0, copyAppObject(row));
+  }
+
+  if (!number && position && load && position <= load.page * load.pageSize) {
+    load.missed = true;
+  }
+
+  // A table without rows keeps the total of its previous ones
+  const previous = sourceRows.length ? pagination.total : 0;
+
+  acceptShiftedRows(ctx, rows, total ?? (previous === undefined ? undefined : previous + (added && position ? 1 : 0)));
+}
+
+/**
+ * The state without a row: the table keeps its page, or goes to the last one when the row was the only
+ * one there.
+ * @param ctx - what the state phase sees
+ * @param row - the row object of the application
+ * @phase state
+ */
+export function removeRow(ctx: BroStateContext, row: BroRow): void {
+  const {page} = ctx.state.pagination;
+
+  if (ctx.config.server) {
+    removeServerRow(ctx, row);
+
+    return;
+  }
+
+  acceptRows(ctx, (ctx.state.sourceRows ?? []).map(appObject).filter(sourceRow => sourceRow !== row));
+
+  const {pagination, rows} = ctx.state;
+
+  pagination.page = Math.max(1, Math.min(page, pagination.getPageByRowNumber(rows?.length ?? 0)));
+}
+
+/**
+ * The server has deleted a row. The row stays until the page has a row for its place (leavingRows), and leaves the total and
+ * the rows that the table counts as loaded at once. A row that is not loaded leaves the total only.
+ * @param ctx - what the state phase sees
+ * @param row - the row object of the application
+ * @phase state
+ */
+export function leaveRow(ctx: BroStateContext, row: BroRow): void {
+  const {pagination, sourceRows} = ctx.state;
+  const shift = shiftRows(ctx);
+
+  if (shift.removed.has(row.id)) {
+    return;
+  }
+
+  shift.removed.add(row.id);
+  selectRows(ctx, new Map([...ctx.state.selection].filter(([key]) => key !== row.id)));
+
+  if (sourceRows?.some(({id}) => id === row.id)) {
+    shift.served = Math.max(0, shift.served - 1);
+  }
+
+  if (ctx.state.load) {
+    ctx.state.load.lag = (ctx.state.load.lag ?? 0) + 1;
+  }
+
+  if (pagination.total !== undefined) {
+    pagination.total = Math.max(loadedRows(ctx.state), pagination.total - 1);
+  }
+}
+
+/**
+ * The deleted rows of the server mode that may close now, the first ones first: as many as the page has rows for, or all
+ * of them when no query is on its way.
+ * @param state - the state of the table
+ * @phase state
+ */
+export function leavingRows(state: BroDataState): BroRow[] {
+  const {load, pagination, shift, sourceRows} = state;
+  const leaving = (sourceRows ?? []).filter(({id}) => shift?.removed.has(id));
+  const spare = (sourceRows?.length ?? 0) - Math.min(pagination.pageEnd, pagination.total ?? Infinity);
+
+  return (load ? leaving.slice(0, Math.max(0, spare)) : leaving).map(appObject);
+}
+
+/**
+ * Whether the pages of the server may have moved up before the answer to a load, by rows whose deletion the application has
+ * not told yet: a row before the answer would be missing, so its page is asked for again after the deletion.
+ * @param state - the state of the table
+ * @phase state
+ */
+export function isAnswerEarly({heldRows = 0, load, shift, sourceRows}: BroDataState): boolean {
+  return !!heldRows && !!load && load.page > 1 && (load.page - 1) * load.pageSize > (shift?.served ?? sourceRows?.length ?? 0) - heldRows;
+}
+
+/**
+ * The number of the loaded rows without the deleted ones that have not closed yet.
+ * @param state - the state of the table
+ * @phase state
+ */
+export function loadedRows({shift, sourceRows}: BroDataState): number {
+  return (sourceRows ?? []).filter(({id}) => !shift?.removed.has(id)).length;
+}
+
+/**
+ * The server mode without a deleted row, which closes. The table keeps its page while the server has rows for it, and
+ * loads anew without any row.
+ * @param ctx - what the state phase sees
+ * @param row - the row object of the application
+ * @phase state
+ */
+function removeServerRow(ctx: BroStateContext, row: BroRow): void {
+  const {pagination, sourceRows} = ctx.state;
+  const rows = (sourceRows ?? []).filter(({id}) => id !== row.id);
+
+  acceptShiftedRows(ctx, rows, pagination.total);
+
+  if (!rows.length && pagination.total) {
+    acceptNoRows(ctx, 'loading');
+  }
+
+  pagination.page = Math.max(1, Math.min(pagination.page, pagination.getPageByRowNumber(pagination.total ?? rows.length)));
+}
+
+/**
+ * The shift of the loaded rows of the server mode, before one is added or removed. A query on its way may not know the change.
+ * @param ctx - what the state phase sees
+ * @phase state
+ */
+function shiftRows({state}: BroStateContext): BroRowsShift {
+  if (state.load) {
+    state.load.again = true;
+  }
+
+  return state.shift ??= {served: state.sourceRows?.length ?? 0, removed: new Set()};
+}
+
+/**
+ * The loaded rows of the server mode after a new or a removed one; the page, the status and the load intent stay. The
+ * rows keep their copies, so their cells do not render again, but for the ones with another number.
+ * @param ctx - what the state phase sees
+ * @param rows - the copies of the rows in the table
+ * @param total - the number of the rows of the query
+ * @phase state
+ */
+function acceptShiftedRows({state, config}: BroStateContext, rows: BroRow[], total: number | undefined): void {
+  state.sourceRows = rows;
+
+  if (config.rowCounter) {
+    state.sourceRows = rows.map((row, i) => (row[selectors.rowCounter] === i + 1) ? row : copyAppObject(appObject(row), {[selectors.rowCounter]: i + 1}));
+  }
+
+  state.rows = state.sourceRows;
+  state.pagination.total = total;
+}
+
+/**
+ * Whether the server has rows for a page that the table has not loaded.
+ * @param state - the state of the table
+ * @param to - the page and the page size
+ * @phase state
+ */
+export function isPageShort(state: BroDataState, {page, pageSize}: {page: number; pageSize: number} = state.pagination): boolean {
+  return loadedRows(state) < Math.min(page * pageSize, state.pagination.total ?? Infinity);
+}
+
+/**
+ * The state of a load intent after a new or a removed row: the page of the server with the first row that the table does
+ * not have. Its answer brings a whole page, of which the table takes the rows it does not have (acceptPage).
+ * @param ctx - what the state phase sees
+ * @param to - the page that the user asked for; without it the query fills the shown page quietly
+ * @param from - the first page to ask for: the one after an answer without new rows
+ * @phase state
+ */
+export function requestFill(ctx: BroStateContext, to?: {page: number; pageSize: number}, from: number = 1): void {
+  const {pagination, shift} = ctx.state;
+  const {pageSize} = to ?? pagination;
+  const last = Math.max(1, Math.ceil((pagination.total ?? Infinity) / pageSize));
+
+  ctx.state.load = {page: Math.min(last, Math.max(from, Math.floor((shift?.served ?? 0) / pageSize) + 1)), pageSize, to, more: !!to, quiet: !to};
+
+  if (to) {
+    startRefresh(ctx);
+  }
+}
+
+/**
+ * The state of a load intent whose answer tells the places of new rows: for the shown page first, then for the page in the
+ * middle of the loaded ones that are left.
+ * @param ctx - what the state phase sees
+ * @param to - the page that the user asked for meanwhile
+ * @param find - the pages that may have the rows; without them the shown page is asked for
+ * @phase state
+ */
+export function requestFind(ctx: BroStateContext, to?: {page: number; pageSize: number}, find?: {first: number; last: number}): void {
+  const {pageSize} = ctx.state.pagination;
+  const page = find ? Math.floor((find.first + find.last) / 2) : ctx.state.pagination.page;
+
+  shiftRows(ctx);
+  ctx.state.load = {page, pageSize, to, quiet: !to, find: find ?? {first: 1, last: Math.ceil(loadedRows(ctx.state) / pageSize)}};
+}
+
+/**
+ * The loaded pages that may still have a new row after an answer without it, or none: the first row of the answer tells
+ * whether another one came before its page.
+ * @param state - the state of the table
+ * @param load - the load intent of requestFind()
+ * @param answer - the rows of the application
+ * @phase state
+ */
+export function pagesToFind({shift, sourceRows}: BroDataState, {find, page, pageSize}: BroLoad, answer: BroRow[]): {first: number; last: number} | undefined {
+  const index = (sourceRows ?? []).filter(({id}) => !shift?.removed.has(id)).findIndex(({id}) => id === answer[0]?.id);
+  const before = index >= 0 && index < (page - 1) * pageSize;
+  const pages = {first: before ? find?.first ?? 1 : page + 1, last: before ? page - 1 : find?.last ?? 0};
+
+  return pages.first <= pages.last ? pages : undefined;
+}
+
+/**
+ * The state of a page of the server after a new or a removed row. The rows that the table shows stay as they are, by their
+ * ids, with the edits that the server may not have yet; the other ones follow them. Then the page is there, or the next
+ * load intent is set: for the rest of the page, or for a change that the answer may not know.
+ * @param ctx - what the state phase sees
+ * @param answer - the rows of the application
+ * @param total - the number of the rows of the query
+ * @returns the copies of the new rows, and the table shows the page that the user asked for
+ * @phase state
+ */
+export function acceptPage(ctx: BroStateContext, answer: BroRow[], total: number | undefined): {rows: BroRow[]; arrived: boolean} {
+  const {state, config} = ctx;
+  const {pagination} = state;
+  const shift = <BroRowsShift>state.shift;
+  const sourceRows = <BroRow[]>state.sourceRows;
+  const load: BroLoad = state.load ?? {page: Math.floor(shift.served / pagination.pageSize) + 1, pageSize: pagination.pageSize, quiet: true};
+  const to = load.quiet ? undefined : load.to ?? {page: load.page, pageSize: load.pageSize};
+
+  const known = new Set(sourceRows.map(({id}) => id));
+  // The server still had these rows when it answered
+  const gone = answer.filter(({id}) => shift.removed.has(id)).length;
+  const from = sourceRows.length;
+  // A row was removed while the query was on its way, and the pages of the server may have moved up by it: a row before
+  // the answer is missing then, so its page comes first, and the rows keep the order of the server
+  const gap = !!load.missed || (load.page - 1) * load.pageSize > shift.served;
+  let rows = gap ? [] : copyRows(answer.filter(({id}) => !known.has(id) && !shift.removed.has(id)));
+
+  if (config.rowCounter) {
+    rows = setRowNumbers(rows, from);
+  }
+
+  selectLoadedRows(ctx, rows);
+
+  // Without filters and sort the shown rows are the source array itself
+  sourceRows.push(...rows);
+  // An answer without its query, as a late one, has a page that the table does not know
+  shift.served = (!state.load || gap) ? shift.served : Math.max(shift.served, (load.page - 1) * load.pageSize + answer.length - Math.max(gone, load.lag ?? 0));
+
+  if (!load.again && total !== undefined) {
+    pagination.total = Math.max(total - gone, loadedRows(state));
+  }
+
+  state.load = undefined;
+
+  const more = answer.length > 0 && load.page * load.pageSize < (pagination.total ?? Infinity);
+
+  if (isPageShort(state, to) && (more || load.again)) {
+    requestFill(ctx, to, load.again ? 1 : load.page + 1);
+
+    return {rows, arrived: false};
+  }
+
+  if (to) {
+    setPage(ctx, Math.max(1, Math.min(to.page, Math.ceil((pagination.total ?? Infinity) / to.pageSize))), to.pageSize);
+    state.status = 'idle';
+  }
+
+  if (load.again) {
+    requestFill(ctx);
+  }
+
+  return {rows, arrived: !!to};
 }

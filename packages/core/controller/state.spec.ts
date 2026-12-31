@@ -1,10 +1,10 @@
 import {describe, expect, it} from 'vitest';
 
-import {appObject}                                                                                                           from '../shared/app-objects';
-import type {BroFilters, BroSortDirection}                                                                                   from '../shared/query';
-import {selectors}                                                                                                           from '../table-bro-selectors';
-import type {BroConfig, BroResolvedConfig, BroRow}                                                                           from '../types/table-bro';
-import {acceptRows, appendRows, type BroStateContext, createTableState, deriveRows, filterRows, getAppendRange, requestLoad} from './state';
+import {appObject}                                                                                                                                                                                                                                  from '../shared/app-objects';
+import type {BroFilters, BroSortDirection}                                                                                                                                                                                                          from '../shared/query';
+import {selectors}                                                                                                                                                                                                                                  from '../table-bro-selectors';
+import type {BroConfig, BroResolvedConfig, BroRow}                                                                                                                                                                                                  from '../types/table-bro';
+import {acceptPage, acceptRows, appendRows, type BroStateContext, createTableState, deriveRows, filterRows, getAppendRange, insertRow, isPageShort, leaveRow, leavingRows, removeRow, replaceRow, requestFill, requestLoad, rowNumberOf, rowsQuery} from './state';
 
 /** The rows of the application: five names, four of them with the letter a. */
 function appRows(): BroRow[] {
@@ -198,5 +198,186 @@ describe('getAppendRange', () => {
     expect(getAppendRange(30, 10, 2, 10)).toEqual({start: 0, end: 30});
     // The page came already
     expect(getAppendRange(10, 20, 2, 10)).toEqual({start: 10, end: 10});
+  });
+});
+
+describe('the server mode after a new or a removed row', () => {
+  /**
+   * Rows of the server with ids.
+   * @param ids - the ids
+   */
+  const rowsOf = (...ids: number[]) => ids.map(id => ({id, name: `Row ${id}`}));
+
+  it('asks for the page with the missing row, and takes only the rows that it does not have', () => {
+    const ctx = setup({server: true, pageSize: 5});
+    const {state} = ctx;
+
+    acceptRows(ctx, rowsOf(1, 2, 3, 4, 5, 6, 7, 8, 9, 10), 40);
+    state.pagination.page = 2;
+
+    const kept = state.sourceRows![8];
+
+    leaveRow(ctx, {id: 8});
+    expect(isPageShort(state)).toBe(true);
+    expect(state.pagination).toMatchObject({page: 2, total: 39});
+    expect(state.sourceRows).toHaveLength(10);
+
+    requestFill(ctx);
+    expect(state.load).toMatchObject({page: 2, pageSize: 5, quiet: true});
+    // The deleted row waits for the next one
+    expect(leavingRows(state)).toEqual([]);
+    expect(state.status).toBe('idle');
+
+    expect(acceptPage(ctx, rowsOf(6, 7, 9, 10, 11), 39).rows.map(({id}) => id)).toEqual([11]);
+    expect(leavingRows(state).map(({id}) => id)).toEqual([8]);
+
+    removeRow(ctx, {id: 8});
+    expect(state.sourceRows!.map(({id}) => id)).toEqual([1, 2, 3, 4, 5, 6, 7, 9, 10, 11]);
+    expect(state.pagination.total).toBe(39);
+    expect(appObject(state.sourceRows![7])).toBe(appObject(kept));
+    expect(state.load).toBeUndefined();
+  });
+
+  it('asks once more after a change that the answer may not know, and leaves the removed rows out', () => {
+    const ctx = setup({server: true, pageSize: 5});
+
+    acceptRows(ctx, rowsOf(1, 2, 3, 4, 5), 40);
+    leaveRow(ctx, {id: 1});
+    requestFill(ctx);
+    leaveRow(ctx, {id: 6});
+
+    expect(acceptPage(ctx, rowsOf(2, 3, 4, 5, 6), 39).rows).toEqual([]);
+    expect(ctx.state.load).toMatchObject({page: 1, quiet: true});
+    expect(ctx.state.pagination.total).toBe(38);
+  });
+
+  it('takes no rows after a gap: the page of the missing row comes first', () => {
+    const ctx = setup({server: true, pageSize: 5});
+    const {state} = ctx;
+
+    acceptRows(ctx, rowsOf(1, 2, 3, 4, 5), 40);
+    requestLoad(ctx, 2, 5);
+    leaveRow(ctx, {id: 2});
+
+    // The server has read the second page after it deleted the row
+    expect(acceptPage(ctx, rowsOf(7, 8, 9, 10, 11), 39).rows).toEqual([]);
+    expect(state.load).toMatchObject({page: 1, to: {page: 2, pageSize: 5}});
+
+    expect(acceptPage(ctx, rowsOf(1, 3, 4, 5, 6), 39).rows.map(({id}) => id)).toEqual([6]);
+    expect(state.load).toMatchObject({page: 2, to: {page: 2, pageSize: 5}});
+
+    expect(acceptPage(ctx, rowsOf(7, 8, 9, 10, 11), 39).rows.map(({id}) => id)).toEqual([7, 8, 9, 10, 11]);
+    expect(state.load).toBeUndefined();
+    expect(state.pagination).toMatchObject({page: 2, total: 39});
+  });
+
+  it('puts a new row in the place of its position, and leaves out one that is further on', () => {
+    const ctx = setup({server: true, pageSize: 5});
+    const ids = () => ctx.state.sourceRows!.map(({id}) => id);
+
+    acceptRows(ctx, rowsOf(1, 2, 3, 4, 5), 40);
+    insertRow(ctx, {id: 100}, 1, {position: 3, total: 41});
+    expect(ids()).toEqual([1, 2, 100, 3, 4, 5]);
+
+    // The seventh row may have others before it that the table does not know, and null matches no filter
+    expect(rowNumberOf(ctx, {id: 101}, {position: 7})).toBeUndefined();
+    insertRow(ctx, {id: 101}, 1, {position: 7});
+    insertRow(ctx, {id: 102}, 1, {position: null});
+    expect(ids()).toEqual([1, 2, 100, 3, 4, 5]);
+    expect(ctx.state.pagination.total).toBe(42);
+  });
+
+  it('asks again for a page that was on its way when a new row came into it', () => {
+    const ctx = setup({server: true, pageSize: 5});
+    const {state} = ctx;
+
+    acceptRows(ctx, rowsOf(1, 2, 3, 4, 5), 40);
+    requestLoad(ctx, 2, 5);
+    insertRow(ctx, {id: 100}, 1, {position: 7, total: 41});
+
+    expect(acceptPage(ctx, rowsOf(6, 7, 8, 9, 10), 40).rows).toEqual([]);
+    expect(state.load).toMatchObject({page: 2, to: {page: 2, pageSize: 5}});
+    expect(acceptPage(ctx, rowsOf(6, 100, 7, 8, 9), 41).rows.map(({id}) => id)).toEqual([6, 100, 7, 8, 9]);
+    expect(state.pagination).toMatchObject({page: 2, total: 41});
+  });
+
+  it('counts the position without the deleted rows that have not closed, and takes a restored one back', () => {
+    const ctx = setup({server: true, pageSize: 5});
+    const ids = () => ctx.state.sourceRows!.map(({id}) => id);
+
+    acceptRows(ctx, rowsOf(1, 2, 3, 4, 5), 5);
+    leaveRow(ctx, {id: 2});
+    insertRow(ctx, {id: 100}, 1, {position: 3});
+    expect(ids()).toEqual([1, 2, 3, 100, 4, 5]);
+
+    insertRow(ctx, {id: 2}, 1, {position: 2});
+    expect(ids()).toEqual([1, 2, 3, 100, 4, 5]);
+    expect([ctx.state.pagination.total, ctx.state.shift!.removed.size]).toEqual([6, 0]);
+
+    // All the rows are loaded: a row after the last one joins them
+    insertRow(ctx, {id: 101}, 2, {position: 7});
+    expect(ids().at(-1)).toBe(101);
+  });
+
+  it('gives the filters and the sort of the query', () => {
+    const {state} = setup();
+
+    expect(rowsQuery(state)).toEqual({});
+    state.filter = {search: 'an'};
+    state.sort = {sortKey: 'name', sortDirection: 'desc'};
+    expect(rowsQuery(state)).toEqual({filter: {search: 'an'}, sort: {keys: {name: {direction: 'desc'}}, order: ['name']}});
+  });
+
+  it('puts a new row first, and replaceRows() ends the shift', () => {
+    const ctx = setup({server: true, pageSize: 5});
+
+    acceptRows(ctx, rowsOf(1, 2, 3, 4, 5), 40);
+    insertRow(ctx, {id: 100}, 1, {position: 1});
+    expect(ctx.state.sourceRows!.map(({id}) => id)).toEqual([100, 1, 2, 3, 4, 5]);
+    expect(ctx.state.pagination.total).toBe(41);
+
+    acceptRows(ctx, rowsOf(1, 2), 2);
+    expect(ctx.state.shift).toBeUndefined();
+  });
+});
+
+describe('the rows of the editing', () => {
+  const names = (rows: BroRow[] | undefined) => rows?.map(row => row['name']);
+
+  it('replaces a row in its place among the source rows and the sorted ones', () => {
+    const ctx = setup();
+    const rows = appRows();
+
+    ctx.state.sort = {sortKey: 'name', sortDirection: 'asc'};
+    acceptRows(ctx, rows);
+    replaceRow(ctx.state, rows[1], {id: 2, name: 'zulu'});
+
+    expect(names(ctx.state.rows)).toEqual(['zulu', 'bravo', 'charlie', 'delta', 'echo']);
+    expect(names(ctx.state.sourceRows)).toEqual(['delta', 'zulu', 'charlie', 'bravo', 'echo']);
+    expect(rows[1]['name']).toBe('alpha');
+  });
+
+  it('keeps one array for the source and the shown rows without filters and sort', () => {
+    const ctx = setup();
+    const rows = appRows();
+
+    acceptRows(ctx, rows);
+    replaceRow(ctx.state, rows[0], {id: 1, name: 'zulu'});
+
+    expect(ctx.state.rows).toBe(ctx.state.sourceRows);
+  });
+
+  it('adds a row first and takes it out again', () => {
+    const ctx = setup();
+    const row = {id: 6, name: 'foxtrot'};
+
+    acceptRows(ctx, appRows());
+    insertRow(ctx, row);
+
+    expect([names(ctx.state.rows)?.[0], ctx.state.pagination.total]).toEqual(['foxtrot', 6]);
+
+    removeRow(ctx, row);
+
+    expect([names(ctx.state.rows)?.[0], ctx.state.pagination.total]).toEqual(['delta', 5]);
   });
 });

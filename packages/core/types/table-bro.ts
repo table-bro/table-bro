@@ -1907,3 +1907,10 @@ declare global {
     'table-bro-filter-drawer-container': BroFilterDrawerHTMLElement;
   }
 }
+
+/**
+ * The filters and the sort of the shown rows, as in the query of the server mode.
+ * @group Editing
+ * @since 1.4.0
+ */
+export type BroRowsQuery<T extends object = BroRow> = Pick<BroQuery<T>, 'filter' | 'sort'>;
