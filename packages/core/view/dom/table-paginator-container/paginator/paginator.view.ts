@@ -42,6 +42,12 @@ export class BroPaginator implements BroView {
 
       this.options.pageSize = pageSize;
 
+      // Angular leaves out an input that is equal to the last one that it got. The paginator of Material has changed its
+      // page itself, so it gets this page as its input too: then it takes the page before it again
+      if (this.ctx.config.components.paginator.recreateOnReplaceRows) {
+        this.setOption('pageIndex', 'page-index', pageEvent.pageIndex);
+      }
+
       // The controller decides whether the page scrolls into view or loads first
       if (pageEvent.pageIndex !== pageEvent.previousPageIndex || pageSizeChanged) {
         dispatchAction(this.el, paginatorPageEvent, {page, pageSize});
