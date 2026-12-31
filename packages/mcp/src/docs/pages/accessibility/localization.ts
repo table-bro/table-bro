@@ -13,13 +13,28 @@ export const localizationPage: BroDocPage = {
 <!-- fields -->
 #### Texts by the part of the table _since 1.2.0_
 
-The texts of the parts that the core renders come first, flat and named as the options of the config: \`rowCounterTitle\`, \`rowCounterLabel\` and \`rowDetailsLoadingMessage\`. The texts of a component of the skin go into the group named as the component, in the order of the components of the skin: \`checkbox\`, \`filterDrawer\`, \`paginator\`, \`progressBar\`, \`rowContextMenu\`, \`state\`, \`toolbarMain\`, \`toolbarSearch\` and \`toolbarSelection\`. The labels of \`paginator\` have the names and the order of \`MatPaginatorIntl\` of Angular Material, from \`itemsPerPageLabel\` to \`getRangeLabel\`.
+The texts of the parts that the core renders come first, flat and named as the options of the config: \`rowCounterTitle\`, \`rowCounterLabel\` and \`rowDetailsLoadingMessage\`. The texts of a component of the skin go into the group named as the component, in the order of the components of the skin: \`checkbox\`, \`filterDrawer\`, \`paginator\`, \`progressBar\`, \`rowContextMenu\`, \`state\`, \`toolbarMain\`, \`toolbarSearch\` and \`toolbarSelection\`. The group \`cellEditor\` has the texts of the editing of cells and of the new rows, a paid module. The labels of \`paginator\` have the names and the order of \`MatPaginatorIntl\` of Angular Material, from \`itemsPerPageLabel\` to \`getRangeLabel\`.
 
 | Field | Default | Skins | Since |
 | --- | --- | --- | --- |
 | \`rowCounterTitle\` | No | mat, mui, suid, m3-svelte, vuetify, bs, nv | 1.2.0 |
 | \`rowCounterLabel\` | Row number | mat, mui, suid, m3-svelte, vuetify, bs, nv | 1.2.0 |
 | \`rowDetailsLoadingMessage\` | Loading details | mat, mui, suid, m3-svelte, vuetify, bs, nv | 1.2.0 |
+| \`cellEditor.undo\` | Undo | mat, mui, suid, m3-svelte, vuetify, bs, nv | 1.4.0 |
+| \`cellEditor.cellEdited(title)\` | Person was changed, by the title of the column | mat, mui, suid, m3-svelte, vuetify, bs, nv | 1.4.0 |
+| \`cellEditor.cellRejected(title, error)\` | Person was not saved: The name is taken, by the title of the column and the error | mat, mui, suid, m3-svelte, vuetify, bs, nv | 1.4.0 |
+| \`cellEditor.copyValue\` | Copy | mat, mui, suid, m3-svelte, vuetify, bs, nv | 1.4.0 |
+| \`cellEditor.removeTag(title)\` | Remove Smart, by the title of the tag | mat, mui, suid, m3-svelte, vuetify, bs, nv | 1.4.0 |
+| \`cellEditor.fieldRequired\` | Required to fill | mat, mui, suid, m3-svelte, vuetify, bs, nv | 1.4.0 |
+| \`cellEditor.numberInvalid\` | Error: Not a number | mat, mui, suid, m3-svelte, vuetify, bs, nv | 1.4.0 |
+| \`cellEditor.rowAddTitle\` | Add | mat, mui, suid, m3-svelte, vuetify, bs, nv | 1.4.0 |
+| \`cellEditor.rowAddSave\` | Add | mat, mui, suid, m3-svelte, vuetify, bs, nv | 1.4.0 |
+| \`cellEditor.rowAddCancel\` | Don't add | mat, mui, suid, m3-svelte, vuetify, bs, nv | 1.4.0 |
+| \`cellEditor.rowAdded\` | The row was added | mat, mui, suid, m3-svelte, vuetify, bs, nv | 1.4.0 |
+| \`cellEditor.rowRemoved\` | The row was deleted | mat, mui, suid, m3-svelte, vuetify, bs, nv | 1.4.0 |
+| \`cellEditor.rowAddCancelled\` | The row was not added | mat, mui, suid, m3-svelte, vuetify, bs, nv | 1.4.0 |
+| \`cellEditor.rowAddQuestion\` | Don't add the new row? | mat, mui, suid, m3-svelte, vuetify, bs, nv | 1.4.0 |
+| \`cellEditor.rowAddKeep\` | Cancel | mat, mui, suid, m3-svelte, vuetify, bs, nv | 1.4.0 |
 | \`checkbox.allLabel\` | Select all rows on the page | mat, mui, suid, m3-svelte, vuetify, bs, nv | 1.4.0 |
 | \`checkbox.rowLabel(row)\` | Select row | mat, mui, suid, m3-svelte, vuetify, bs, nv | 1.4.0 |
 | \`filterDrawer.title\` | Filters | mat, mui, suid, m3-svelte, vuetify, bs, nv | 1.2.0 |

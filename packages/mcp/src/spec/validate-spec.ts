@@ -76,6 +76,7 @@ const configElsewhere: Record<string, [string, string?]> = {
 
 /** The fields of BroConfig of the paid modules, by their packages. */
 const paidConfig: Record<string, string> = {
+  rowAdd: '@table-bro-extended/inline-editing',
   rowDetailsIsland: '@table-bro-extended/island-details'
 };
 
@@ -83,6 +84,8 @@ const paidConfig: Record<string, string> = {
 const colElsewhere: Record<string, [string, string?]> = {
   className: ['the spec gives no classes: the generator sets the class bro-col_text-right of the skin on a column of a number field itself, and another class needs CSS of the application', 'remove className: a column of a number field stands at the right without it; another class goes into cols of the generated page by hand, with its CSS in the application'],
   html: ['the markup of a cell comes from its component', 'describe the cell in cells and name it in component.cell'],
+  editor: ['the editor of the cells is a part of the paid module Inline Editing', 'add editor to cols of the generated page by hand'],
+  placeholder: ['the draft of a new row is a part of the paid module Inline Editing', 'add placeholder to cols of the generated page by hand'],
   colSpan: ['not in the spec of the first version'],
   sortDirection: ['the table does not read it']
 };

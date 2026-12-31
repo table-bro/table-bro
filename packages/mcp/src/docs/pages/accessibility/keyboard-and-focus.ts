@@ -32,11 +32,15 @@ All loaded rows are in the DOM, but only the rows of the current page take the f
 
    Enter and Space on the details button open and close the details of its row, and the focus stays on the button.
 
-4. **Search line**
+4. **Editable cells** _since 1.4.0_
+
+   A cell of a column with \`editor\` takes the focus. Enter and F2 open its card with the focus in the field. Enter saves the value and Escape closes the card without it, and the focus returns to the cell. Tab out of the card saves the value and opens the card of the next cell, Shift+Tab the one of the previous cell, and a control of a cell, as a switch, takes the focus. An edit that the server refuses later leaves the focus where the user is, and a message with the role \`status\` tells it. The draft of a new row gives the focus to its first cell, and back to the button that opened it when it closes.
+
+5. **Search line**
 
    The search button opens the search line and puts the focus into its field. Escape in the field closes the search line, as Back does, and the focus returns to the search button; Escape stays in the table, so a dialog around the table stays open. Clear empties the field and keeps the focus in it; Clear in an empty field closes the search line.
 
-5. **Filter Drawer**
+6. **Filter Drawer**
 
    Escape in the drawer closes it, with Angular Material as in the drawer of Material. With Bootstrap and Native, the opened drawer takes the focus into your filters, or to its close button when the filters have no control. With every skin the closed drawer gives the focus back to the button that opened it, when the focus was in the drawer; after a click of the pointer the button shows no focus ring.
 
