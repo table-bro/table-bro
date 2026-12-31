@@ -1,5 +1,33 @@
 # Changelog
 
+## 1.4.0
+
+Multi-row selection, a context menu of the rows, and a failed page that keeps the loaded rows.
+
+### Added
+
+- Multi-row selection: `rowSelection: true` adds a column of checkboxes, and `withRowSelection()` of the skin connects
+  it. While rows are selected, the toolbar shows their number, Select all and the buttons of
+  `components.toolbarSelection`. The selection stays through a sort, a search and a page, in the server mode too.
+  `selectRows()` sets it, and `bro-selection-change` tells each change.
+- Row context menu: `rowContextMenu` opens a menu by a right click on a row and by the button More, for one row or for
+  all the selected ones. `withRowContextMenu()` of the skin connects it.
+- `showToast()` shows a short text over the paginator, with one action, as Undo.
+- The button Retry under a failure sends the failed query again in the server mode. `components.state.retry` turns it
+  off, or on for a table without the server mode, which sends `bro-state-retry`.
+- `selectRows()` and `showToast()` of `TableBroNg` in `@table-bro/angular`.
+- `@table-bro/mcp` documents the new options and has the pages Multi-row selection and Row context menu.
+
+All seven skins have the selection and the menu. An application that does not connect them does not carry their code.
+
+### Changed
+
+- A page that fails to load in the server mode shows the failure in the place of its rows: the loaded pages stay.
+
+### Fixed
+
+- The columns keep their widths when rows only leave the table, as by a deletion, or only come back to it.
+
 ## 1.3.1
 
 Fixes of the refresh, the sort headers and the code that the MCP server generates.
