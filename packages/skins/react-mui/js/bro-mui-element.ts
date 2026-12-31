@@ -82,6 +82,9 @@ function providerProps(theme: Theme): {theme: Theme} {
  * other nodes in the element.
  */
 export abstract class BroMuiElement extends BroHTMLElement {
+  /** The components of the element render out of it, as a menu in the body of the page: its own node stays empty. */
+  protected readonly detached: boolean = false;
+
   /** The node of the React root. */
   private container: HTMLElement | null = null;
   /** A move in the DOM, as a sort of the rows: a connection follows the disconnection in the same task. */
@@ -168,7 +171,7 @@ export abstract class BroMuiElement extends BroHTMLElement {
 
     // React renders a new root at once, except inside its own render and effects, where it renders at their end: the
     // table has measured the element by then. The console names the call to move, once
-    if (content !== null && !this.container?.firstChild && !deferredReported) {
+    if (content !== null && !this.detached && !this.container?.firstChild && !deferredReported) {
       deferredReported = true;
       console.error('Table, Bro: React renders the elements of the skin mui after its effect, but the table measures them at once: '
         + 'call configure() and the other methods of the table outside the render and the effects of React, as queueMicrotask(() => table.configure(...)) in an effect');

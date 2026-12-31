@@ -18,6 +18,7 @@
 @use "./skin/react-mui/table-bro/filter-drawer" as mui-filter-drawer;
 @use "./skin/react-mui/table-bro/paginator" as mui-paginator;
 @use "./skin/react-mui/table-bro/progress-bar" as mui-progress-bar;
+@use "./skin/react-mui/table-bro/row-context-menu" as mui-row-context-menu;
 @use "./skin/react-mui/table-bro/sort-header" as mui-sort-header;
 @use "./skin/react-mui/table-bro/switch" as mui-switch;
 @use "./skin/react-mui/table-bro/table" as mui-table;
@@ -52,6 +53,7 @@
   @include mui-filter-drawer.styles;
   @include mui-paginator.styles;
   @include mui-progress-bar.styles;
+  @include mui-row-context-menu.styles;
   @include mui-sort-header.styles;
   @include mui-switch.styles;
   @include mui-table.styles;

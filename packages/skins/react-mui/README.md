@@ -66,7 +66,7 @@ setMuiTheme(theme);
 
 The import of the package registers the skin and defines its elements. The elements that only some tables use are
 optional: a page carries their code only when it calls their functions. `withTags()` adds the tags, `withRowSelection()`
-the checkbox of `rowSelection` (since 1.4.0),
+the checkbox of `rowSelection` (since 1.4.0), `withRowContextMenu()` the context menu of `rowContextMenu` (since 1.4.0),
 `withSwitch()` the switch. A table that uses an optional element without its function writes the function to add in the console.
 
 A cell of tags without items shows No data: `withTags({texts: {empty: 'No tags'}})` gives the text of the application,

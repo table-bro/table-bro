@@ -66,6 +66,12 @@ export const muiSkinConfig = {
     progressBar: {
       selector: 'bro-mui-progress-bar'
     },
+    rowContextMenu: {
+      selector: 'bro-mui-row-context-menu',
+      beforeRender: (button: Element) => {
+        button.setAttribute('icon', 'more_vert');
+      }
+    },
     sortHeader: {
       selector: 'bro-mui-sort-header',
       contentSelector: '.bro-mui-sort-header-content'

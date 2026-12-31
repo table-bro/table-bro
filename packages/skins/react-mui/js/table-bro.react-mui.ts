@@ -1,10 +1,11 @@
-import {registerSkin, useRowSelection} from '@table-bro/core';
+import {registerSkin, useRowContextMenu, useRowSelection} from '@table-bro/core';
 
 import {BroMuiButtonComponent}                                from './bro-button.react-mui';
 import {BroMuiCheckboxComponent}                              from './bro-checkbox.react-mui';
 import {defineElement}                                        from './bro-mui-element';
 import {BroMuiPaginatorComponent}                             from './bro-paginator.react-mui';
 import {BroMuiProgressBarComponent}                           from './bro-progress-bar.react-mui';
+import {BroMuiRowContextMenuComponent}                        from './bro-row-context-menu.react-mui';
 import {BroMuiSortHeaderComponent}                            from './bro-sort-header.react-mui';
 import {BroMuiSwitchComponent}                                from './bro-switch.react-mui';
 import {BroMuiTagsComponent, type BroTagsTexts, setTagsTexts} from './bro-tags.react-mui';
@@ -36,6 +37,16 @@ registerSkin('mui', muiSkinConfig);
 export function withTags(options: {texts?: Partial<BroTagsTexts>} = {}): void {
   setTagsTexts(options.texts ?? {});
   defineElement('bro-mui-tags', BroMuiTagsComponent);
+}
+
+/**
+ * Connects the context menu of the rows (rowContextMenu of the config) and defines its element bro-mui-row-context-menu, a
+ * menu of MUI, unless it is defined. A page without the call does not carry the code of the menu.
+ * @since 1.4.0
+ */
+export function withRowContextMenu(): void {
+  useRowContextMenu();
+  defineElement('bro-mui-row-context-menu', BroMuiRowContextMenuComponent);
 }
 
 /**
