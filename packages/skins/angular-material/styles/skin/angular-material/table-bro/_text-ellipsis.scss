@@ -1,4 +1,10 @@
 @mixin styles {
+  // The line of the chips starts 8px before its cell, as the space of its first chip. Without these pixels in its width the
+  // last chip, once hidden, never had the room to show again
+  bro-mat-tags .mdc-evolution-chip-set__chips {
+    min-width: calc(100% + 8px);
+  }
+
   // The ellipsis after the chips that show takes the color of their text, in the light and the dark theme
   bro-mat-tags .mdc-evolution-chip-set__chips > .bro-cell-items-ellipsis {
     margin-left: 4px;
