@@ -59,9 +59,16 @@ it, and right after that measures it. The skin `mui` implements each of them:
 | `progressBar` | attributes `mode`, `value` (changes later), `color`; property `config` | `aria-label` from `config.texts.loadingProgress` |
 | `toolbar` | `appendToolbarContent(...nodes)` before and after its render; the drawer sets its `class` | the nodes of the table inside the toolbar of the library, `contentClassName` |
 | `toolbarMain` | attributes `title`, `buttons` (JSON of the config); property `config` | event `bro-toolbar` with the action; the search button with the class `bro-toolbar-button-search`; the menu of a button with the mode `navbar-dropdown` |
+| `toolbarMain` while rows are selected | a second element with the attributes `selection` (its title), `select-all` (both change later) and `buttons` | a close button in place of the search, event `bro-toolbar` with `events.toolbarSelectionCloseEvent`; the button `select-all` with the class `bro-toolbar-select-all`, event `bro-toolbar` with `events.toolbarSelectionAllEvent` |
+| `checkbox`, optional: `withRowSelection()` of the skin calls `useRowSelection()` and defines the element | attributes `checked`, `indeterminate`, `disabled` ('true' or 'false') and `label`, which change later | event `bro-checkbox` with whether it is checked |
+| `rowContextMenu`, optional: `withRowContextMenu()` calls `useRowContextMenu()` and defines the element; a library without a menu at a point takes `openRowContextMenuPopover()` of `packages/skins/shared/js` | properties `options`, `anchor`, `label`, `config` before it connects; `beforeRender` gets the button More | opens at once with the focus on its first item; one event `bro-menu` when it closes, with the value of the item or `null` |
+| `state`, `toast` | the button Retry, and the action and close buttons of a toast, to `beforeRender` | their classes and icons |
 | `textEllipsis` | attributes `value`, `container-class`; property `col` | the classes `broCellSelectors.ellipsisContainer` and `.ellipsis`, the whole value in a tooltip; markup only with `col.html` |
 | `filterDrawer`, `toolbarSearch` | the close, back and clear buttons to `beforeRender` | their icons |
 | optional cells (`elements` of the config) | properties `col`, `row`, `config`; attributes of `component.attrs` | tags: chips that `fitCellItems()` fits into one line, texts by `withTags({texts})` and `setTagsTexts()`; switch: event `action` with the attribute `name`, named by `col.title` |
+
+The components follow the alphabetical order of their names in `BroSkinComponents` and in the config of each skin: a new
+one goes to its place, never to the end.
 
 The state icons go through `fontIcon` with `state.fontIcon: true`, as in mat.
 

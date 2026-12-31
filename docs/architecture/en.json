@@ -305,7 +305,7 @@
     "skin": {
       "t": "Skin registration",
       "steps": {
-        "0": "On import in the browser the skin calls `defineElements(customElements)` of its config: its elements, prefixed `bro-nv-*`, and the shared ones; its optional elements come with `withTags()` and `withSwitch()`.",
+        "0": "On import in the browser the skin calls `defineElements(customElements)` of its config: its elements, prefixed `bro-nv-*`, and the shared ones; its optional elements come with `withTags()`, `withRowSelection()`, `withRowContextMenu()` and `withSwitch()`.",
         "1": "The elements extend `BroHTMLElement` and implement `BroView` and the element interfaces of the core.",
         "2": "A skin of a framework UI library defines each of its elements on import in the browser, `bro-mui-*` for mui; an element renders the components of the library in a root of its own: React for mui, Solid for suid, Svelte for m3-svelte, Vue for vuetify.",
         "3": "`registerSkin('nv', config)` stores its `BroSkinConfig`: class names and component selectors.",

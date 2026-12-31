@@ -554,6 +554,7 @@ export declare type BroDeepPartial<T> = {
  * @group Skins
  */
 export interface BroSkinComponents {
+  // The components follow the alphabetical order of their names, here and in the configs of the skins: a new one goes to its place
   /** The button element of the skin: the details button, the buttons of the search line and of the filter drawer. */
   button: BroCustomElementConfig & {
     /** The tag of the button element. */

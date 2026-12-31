@@ -51,7 +51,7 @@ place that changes it, and views that only draw it:
 | --- | --- | --- |
 | The element | `table-bro.ts` | The public API, the lifecycle and the prerender, `prerenderTableBro()`. At every render it makes the context and the controller and asks `BroTableRegions` to render the regions. The one place where the objects of a table are made |
 | The context `ctx` | `types/context.ts`, `shared/context.ts` | The data of one table: its columns, config, state, models, views, services, the document of its nodes and the signal of its render. Frozen and without methods, so no view can reach the controller through it |
-| The controller | `controller/` | The only writer of the state. It takes the calls of the API and the actions of the views, makes the models and calls the views. `BroController` maps each action to its handler; `BroBodyController` writes the rows, `BroColumnsController` measures and lays out the columns, `BroHostWidthController` follows the width of the host, `BroDetailsController` opens and loads the row details |
+| The controller | `controller/` | The only writer of the state. It takes the calls of the API and the actions of the views, makes the models and calls the views. `BroController` maps each action to its handler; `BroBodyController` writes the rows, `BroColumnsController` measures and lays out the columns, `BroHostWidthController` follows the width of the host, `BroDetailsController` opens and loads the row details. Two parts are optional and not in the bundle of an application that does not connect them: `BroSelectionController`, the selection of rows, by `useRowSelection()`, and `BroRowContextMenuController`, the context menu of the rows, by `useRowContextMenu()`. The core knows them by the interfaces of `shared/row-features.ts` |
 | The state `ctx.state` | `controller/state.ts` | What the table shows: the rows, the filter, the sort, the pagination, the status. Its transitions are functions of the state, the columns and the config, tested without the DOM |
 | The models `ctx.model` | `model/` | The geometry: the slots of the displayed rows, the heights of the rows and their details, the measurements and widths of the columns. Plain objects without the DOM |
 | The views | `view/dom/`, `view/features/` | The DOM of their regions, the measurements of the layout and the animations. A tree: the regions, the toolbar, the header, the body, the paginator |
@@ -162,11 +162,12 @@ defines the update and its frame.
 
 Rule 4 and the rules below hold by review; `check:arch` does not check them:
 
-- **4.** Mutable state at the level of a module that changes what a table does exists in seven places only: the registry
+- **4.** Mutable state at the level of a module that changes what a table does exists in eight places only: the registry
   of the skins, the MUI theme that `setMuiTheme()` gives the skin `mui`, the SUID theme that `setSuidTheme()` gives the
   skin `suid` with the stylesheet of its CSS variables, the Vuetify that `setVuetify()` gives the skin `vuetify` with the
   stylesheet of its themes, the classes of Bootstrap that `useBootstrap()` gives the skin `bs`, the extension
-  module that `useIslandDetails()` connects, and the texts of the optional elements of a skin, which `withTags()` and
+  module that `useIslandDetails()` connects, the optional features of the rows that `useRowSelection()` and
+  `useRowContextMenu()` connect, and the texts of the optional elements of a skin, which `withTags()` and
   `setTagsTexts()` of `mui`, `suid`, `m3-svelte`, `vuetify`, `bs` and `nv` set, with the set of their elements in the DOM
   that takes a new text. Apart from them modules keep caches only: weak maps by element, class or table, one shared
   `ResizeObserver` of the items of cells, and a canvas and a range for measurements.
