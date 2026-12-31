@@ -115,9 +115,9 @@ export function distributeColumnWidths(ctx: BroContext, tableBroWidth: number, k
   }
 }
 
-/** The columns of the buttons of the details stay at the right edge of the table, as wide as their buttons. */
-function isEndColumn({className}: BroCol): boolean {
-  return !!className?.split(' ').includes(sharedSelectors.detailsColumn);
+/** The columns of the buttons More and of the details stay at the right edge of the table, as wide as their buttons. */
+function isEndColumn({className, name}: BroCol): boolean {
+  return name === selectors.rowContextMenu || !!className?.split(' ').includes(sharedSelectors.detailsColumn);
 }
 
 /**

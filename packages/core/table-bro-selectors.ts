@@ -26,5 +26,7 @@ export const enum selectors {
   /** The row counter column of the table: its name, its sort key and the field of a row, formerly `tableColRowCounter`. */
   rowCounter = 'bro-row-counter',
   /** The column of the checkboxes of the rows: its name. */
-  rowSelection = 'bro-row-selection'
+  rowSelection = 'bro-row-selection',
+  /** The column of the buttons More of the rows: its name. */
+  rowContextMenu = 'bro-row-context-menu'
 }

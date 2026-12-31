@@ -3,7 +3,7 @@ import {BroFrame, type BroUpdate}                                               
 import {dispatchAction}                                                                                                                                                                                                                                       from '../shared/interaction';
 import {createIslandTable, getIslandDetails}                                                                                                                                                                                                                  from '../shared/island';
 import type {BroFilters, BroQuery}                                                                                                                                                                                                                            from '../shared/query';
-import {type BroRowSelection, getRowSelection}                                                                                                                                                                                                                from '../shared/row-features';
+import {type BroRowContextMenu, type BroRowSelection, getRowContextMenu, getRowSelection}                                                                                                                                                                     from '../shared/row-features';
 import type {BroContext, BroControllerContext}                                                                                                                                                                                                                from '../types/context';
 import type {BroPageChange}                                                                                                                                                                                                                                   from '../types/pagination';
 import type {BroActionDataMap, BroAppendRowsOptions, BroColSort, BroErrorDetail, BroEventDetail, BroReplaceRowsOptions, BroRow, BroTableAction, BroTableState}                                                                                                from '../types/table-bro';
@@ -27,6 +27,8 @@ export class BroController {
   private readonly detailsCtrl: BroDetailsController;
   /** The columns that follow the width of the host. */
   private readonly hostWidthCtrl: BroHostWidthController;
+  /** The context menu of the rows, of a table with rowContextMenu. */
+  private readonly rowContextMenuCtrl: BroRowContextMenu | null;
   /** The selection of the rows, of a table with rowSelection. */
   private readonly selectionCtrl: BroRowSelection | null;
   /** The table has rowDetailsIsland, and no Island Details module is connected: it shows the fail state and takes no rows. */
@@ -57,6 +59,10 @@ export class BroController {
     const RowSelection = (ctx.config.rowSelection && !ctx.config.prerender) ? getRowSelection() : null;
 
     this.selectionCtrl = RowSelection && new RowSelection(ctx, (reason, update) => this.update(reason, update), this.bodyCtrl);
+
+    const RowContextMenu = (ctx.config.rowContextMenu && !ctx.config.prerender) ? getRowContextMenu() : null;
+
+    this.rowContextMenuCtrl = RowContextMenu && new RowContextMenu(ctx, (reason, update) => this.update(reason, update), this.selectionCtrl && (row => this.selectionCtrl!.onSelectRows([row])));
 
     // Island Details extends the layout of the body; the prerender shows the loading state with the window shadow of the core
     if (ctx.config.rowDetailsIsland && !ctx.config.prerender) {
@@ -513,6 +519,7 @@ export class BroController {
     const {view} = this.ctx;
     const start = performance.now();
     const retryFocused = view.tbody?.retryFocused();
+    const menuButtonFocused = this.rowContextMenuCtrl?.buttonFocused();
     const frame = new BroFrame();
 
     state?.();
@@ -521,6 +528,11 @@ export class BroController {
       render?.(frame);
       // The rows, the page or the selection may have changed: the checkboxes and the toolbar follow them
       this.selectionCtrl?.renderSelection();
+      this.rowContextMenuCtrl?.renderMenu();
+
+      if (menuButtonFocused) {
+        this.rowContextMenuCtrl?.renderFocus();
+      }
 
       // The button Retry had the focus and is gone: the one of a new failure takes it, the checkbox of the header, else the table
       if (retryFocused && !view.tbody.retryFocused() && !view.tbody.focusRetry()) {

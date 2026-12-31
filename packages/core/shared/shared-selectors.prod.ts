@@ -29,5 +29,7 @@ export const enum selectors {
   tableCellTextEllipsis = 'bro-cell_text-ellipsis',
 
   /** The last column with the buttons of the details, at the right edge of the table. */
-  detailsColumn = 'bro-cell-details-button'
+  detailsColumn = 'bro-cell-details-button',
+  /** The button More of a row, which opens its context menu. */
+  rowContextMenuButton = 'bro-row-context-menu-button'
 }

@@ -31,6 +31,9 @@ export const columnsWidthEvent = 'bro-columns-width';
 export const selectionToggleEvent = 'bro-selection-toggle';
 export const selectionChangeEvent = 'bro-selection-change';
 
+/** Row context menu: the menu element of the skin tells the value of the chosen item, or null */
+export const menuEvent = 'bro-menu';
+
 /** Row details */
 export const detailsToggleEvent = 'bro-details-toggle';
 export const detailsServerLoadedEvent = 'bro-details-server-loaded';

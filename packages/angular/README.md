@@ -192,7 +192,7 @@ export class OrdersComponent {
 | Output | Meaning |
 | --- | --- |
 | `query` | The load intent of the server mode as a `BroQuery`: page, page size, filters and sort. One gesture gives one query. |
-| `action` | Every other action of the `bro-action` event: custom cells, toolbar, paginator, the selection of the rows. |
+| `action` | Every other action of the `bro-action` event: custom cells, toolbar, paginator, the selection and the context menu of the rows. |
 
 ## Methods
 

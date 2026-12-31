@@ -69,7 +69,7 @@ const rangeNumber = new Intl.NumberFormat('en-US');
  * @group Configuration
  */
 export function resolveTexts(texts?: BroTextsConfig): BroResolvedTexts {
-  const {rowCounterTitle, rowCounterLabel, rowDetailsLoadingMessage, checkbox, filterDrawer, paginator, progressBar, state, toolbarMain, toolbarSearch, toolbarSelection, ...flat} = texts ?? {};
+  const {rowCounterTitle, rowCounterLabel, rowDetailsLoadingMessage, checkbox, filterDrawer, paginator, progressBar, rowContextMenu, state, toolbarMain, toolbarSearch, toolbarSelection, ...flat} = texts ?? {};
   const {retry, ...messages} = state ?? {};
   // The flat fields that are set, and the messages of the group state over the flat ones, each by its state
   const resolved: Record<string, unknown> = {...defined(flat), states: {...defined(flat.states), ...defined(messages)}};
@@ -149,6 +149,10 @@ export function resolveTexts(texts?: BroTextsConfig): BroResolvedTexts {
       allLabel: 'Select all rows on the page',
       rowLabel: () => 'Select row',
       ...defined(checkbox)
+    },
+    rowContextMenu: {
+      label: () => 'Row actions',
+      ...defined(rowContextMenu)
     },
     state: {retry: retry ?? 'Retry'},
     toolbarSelection: {

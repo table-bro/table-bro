@@ -6,7 +6,7 @@ export type {BroPageChange} from './types/pagination';
 export *                    from './types/theme';
 export *                    from './types/view';
 
-export type {BroActionDataMap, BroActionDetail, BroAppendRowsOptions, BroButton, BroCellActionData, BroCellElement, BroCheckbox, BroCheckboxTexts, BroCol, BroColDataType, BroColSort, BroConfig, BroConfigCSS, BroConfiguredElement, BroConfigureOptions, BroCustomElementConfig, BroCustomElementValueFn, BroDeepPartial, BroDropdown, BroDropdownOption, BroEmptyState, BroErrorCode, BroErrorDetail, BroFilterDrawerHTMLElement, BroFilterDrawerHTMLElementEventMap, BroFilterDrawerTexts, BroCoreTexts, BroFiltersTransform, BroFlatTexts, BroPaginatorElement, BroPaginatorPageEvent, BroPaginatorTexts, BroProgressBar, BroProgressBarTexts, BroProgressMode, BroReplaceRowsOptions, BroResolvedConfig, BroResolvedTexts, BroRow, BroRowDetailsElement, BroRowsActionData, BroSkin, BroSkinComponents, BroSkinConfig, BroSortHeader, BroStates, BroStateTexts, BroTableAction, BroTableState, BroTextEllipsis, BroTextGroupName, BroTextGroups, BroTextGroupTexts, BroTexts, BroTextsConfig, BroToolbarElement, BroToolbarMain, BroToolbarMainTexts, BroToolbarSearchTexts, BroToolbarSelectionAttributes, BroToolbarSelectionTexts, TableBroHTMLElement, TableBroHTMLElementEventMap} from './types/table-bro';
+export type {BroActionDataMap, BroActionDetail, BroAppendRowsOptions, BroButton, BroCellActionData, BroCellElement, BroCheckbox, BroCheckboxTexts, BroCol, BroColDataType, BroColSort, BroConfig, BroConfigCSS, BroConfiguredElement, BroConfigureOptions, BroCustomElementConfig, BroCustomElementValueFn, BroDeepPartial, BroDropdown, BroDropdownOption, BroEmptyState, BroErrorCode, BroErrorDetail, BroFilterDrawerHTMLElement, BroFilterDrawerHTMLElementEventMap, BroFilterDrawerTexts, BroCoreTexts, BroFiltersTransform, BroFlatTexts, BroMenuOption, BroPaginatorElement, BroPaginatorPageEvent, BroPaginatorTexts, BroProgressBar, BroProgressBarTexts, BroProgressMode, BroReplaceRowsOptions, BroResolvedConfig, BroResolvedTexts, BroRow, BroRowContextMenuConfig, BroRowContextMenuElement, BroRowContextMenuTarget, BroRowContextMenuTexts, BroRowDetailsElement, BroRowsActionData, BroSkin, BroSkinComponents, BroSkinConfig, BroSortHeader, BroStates, BroStateTexts, BroTableAction, BroTableState, BroTextEllipsis, BroTextGroupName, BroTextGroups, BroTextGroupTexts, BroTexts, BroTextsConfig, BroToolbarElement, BroToolbarMain, BroToolbarMainTexts, BroToolbarSearchTexts, BroToolbarSelectionAttributes, BroToolbarSelectionTexts, TableBroHTMLElement, TableBroHTMLElementEventMap} from './types/table-bro';
 
 export type {BroAdvancedFilterGroup, BroFilterCondition, BroFilters, BroFilterValue, BroQuery, BroSortDirection, BroSortSpec} from './shared/query';
 
@@ -15,6 +15,7 @@ export {resolveTexts}                     from './shared/config';
 export {BroDom}                           from './shared/dom';
 export * as events                        from './shared/events';
 export {dispatchAction}                   from './shared/interaction';
+export {useRowContextMenu}                from './controller/row-context-menu.controller';
 export {useRowSelection}                  from './controller/selection.controller';
 export {useIslandDetails}                 from './shared/island';
 export {BroMotion}                        from './shared/motion';

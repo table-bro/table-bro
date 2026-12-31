@@ -343,9 +343,9 @@ export class BroTableAux implements BroView {
     const {model} = this.ctx;
     const {col} = this.ctx.columns[index];
 
-    // The checkboxes of the selection have one width, the one of the aux row: what lies outside the
+    // The checkboxes of the selection and the buttons More have one width, the one of the aux row: what lies outside the
     // box of the control, as the touch target of Material, is no width of its column
-    if (col.name === tableSelectors.rowSelection || (typeof col.component !== 'string' && !col.component?.selector)) {
+    if (col.name === tableSelectors.rowSelection || col.name === tableSelectors.rowContextMenu || (typeof col.component !== 'string' && !col.component?.selector)) {
       return 0;
     }
 

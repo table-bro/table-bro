@@ -8,6 +8,7 @@ import {selectors}                                                              
 import type {BroContext}                                                                                                            from '../../../../../../../../../../types/context';
 import type {BroCellElement, BroCol, BroConfiguredElement, BroCustomElementConfig, BroCustomElementValueFn, BroEventDetail, BroRow} from '../../../../../../../../../../types/table-bro';
 import type {BroView}                                                                                                               from '../../../../../../../../../../types/view';
+import {renderRowContextMenuButton}                                                                                                 from '../../../../../../../../../features/row-context-menu/row-context-menu.view';
 import {renderSelectionCheckbox}                                                                                                    from '../../../../../../../../../features/selection/selection-checkbox.view';
 
 /**
@@ -51,6 +52,10 @@ export class BroTdContent implements BroView {
 
     if (col.name === selectors.rowSelection) {
       return renderSelectionCheckbox(this.ctx, this.createElement(config.components.checkbox!.selector), col, config.texts.checkbox.rowLabel(appObject(row)));
+    }
+
+    if (col.name === selectors.rowContextMenu) {
+      return renderRowContextMenuButton(this.ctx, this.createElement(config.components.button.selector), col, config.texts.rowContextMenu.label(appObject(row)));
     }
 
     if (typeof col.component === 'string') {

@@ -44,6 +44,18 @@ The progress bar.
 
 ***
 
+### rowContextMenu
+
+> **rowContextMenu**: [`BroRowContextMenuTexts`](BroRowContextMenuTexts.md)
+
+The context menu of a row.
+
+#### Since
+
+1.4.0
+
+***
+
 ### state
 
 > **state**: [`BroStateTexts`](../type-aliases/BroStateTexts.md)

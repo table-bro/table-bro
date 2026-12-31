@@ -16,6 +16,7 @@ The names of the events that the table and its skins dispatch, as actionEvent fo
 - [filtersServerLoadedEvent](variables/filtersServerLoadedEvent.md)
 - [filtersSortEvent](variables/filtersSortEvent.md)
 - [filtersToggleEvent](variables/filtersToggleEvent.md)
+- [menuEvent](variables/menuEvent.md)
 - [paginatorPageEvent](variables/paginatorPageEvent.md)
 - [selectionChangeEvent](variables/selectionChangeEvent.md)
 - [selectionToggleEvent](variables/selectionToggleEvent.md)

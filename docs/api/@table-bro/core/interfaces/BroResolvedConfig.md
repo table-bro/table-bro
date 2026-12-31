@@ -132,6 +132,25 @@ their markup without the scripts of the browser, as the tooltips and the dropdow
 
 ***
 
+### rowContextMenu?
+
+> `optional` **rowContextMenu?**: [`BroRowContextMenuConfig`](BroRowContextMenuConfig.md)\<[`BroRow`](BroRow.md)\>
+
+The context menu of the rows: a right click on a row opens it, and the button More of the row, in the last column.
+The menu is an optional feature of the skin: withRowContextMenu(). With rowSelection a right click selects the row,
+unless it is in the selection. Links, fields and selected text keep the menu of
+the browser.
+
+#### Since
+
+1.4.0
+
+#### Inherited from
+
+`Omit.rowContextMenu`
+
+***
+
 ### rowCounter
 
 > **rowCounter**: `boolean`

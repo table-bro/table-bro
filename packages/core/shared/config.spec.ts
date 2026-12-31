@@ -59,6 +59,7 @@ describe('resolveTexts', () => {
       rowCounterLabel: 'Line number',
       rowDetailsLoadingMessage: 'Fetching details',
       checkbox: {rowLabel: (row: {name: string}) => `Pick ${row.name}`, allLabel: 'Pick the page'},
+      rowContextMenu: {label: (row: {name: string}) => `Actions of ${row.name}`},
       toolbarSelection: {title: count => `${count} picked`, close: 'Drop the selection'},
       toolbarMain: {search: 'Find', searchRole: () => 'in the table', buttonRole: 'action', menuRole: 'dropdown', menuItemRole: 'dropdown item'},
       toolbarSearch: {field: 'Find in table', back: 'Return', clear: 'Erase'},
@@ -77,7 +78,7 @@ describe('resolveTexts', () => {
     expect([texts.search, texts.searchRole('Orders'), texts.buttonRole, texts.menuRole, texts.menuItemRole]).toEqual(['Find', 'in the table', 'action', 'dropdown', 'dropdown item']);
     expect([texts.searchField, texts.back, texts.clear]).toEqual(['Find in table', 'Return', 'Erase']);
     expect([texts.filters, texts.close]).toEqual(['Refine', 'Dismiss']);
-    expect([texts.checkbox.rowLabel({name: 'Ivan'}), texts.checkbox.allLabel, texts.state.retry]).toEqual(['Pick Ivan', 'Pick the page', 'Try again']);
+    expect([texts.checkbox.rowLabel({name: 'Ivan'}), texts.checkbox.allLabel, texts.rowContextMenu.label({name: 'Ivan'}), texts.state.retry]).toEqual(['Pick Ivan', 'Pick the page', 'Actions of Ivan', 'Try again']);
     // A field that the config does not give keeps the English text, and the resolved texts resolve to themselves
     expect([texts.toolbarSelection.title(2), texts.toolbarSelection.close, texts.toolbarSelection.all(430)]).toEqual(['2 picked', 'Drop the selection', 'Select all 430']);
     expect(resolveTexts(texts)).toEqual(texts);

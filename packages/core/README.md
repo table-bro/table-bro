@@ -342,6 +342,56 @@ table.configure({
   `texts.checkbox.allLabel` the one of the header, and the group `texts.toolbarSelection` holds the `title` by the
   number of the rows, the name of the button `close` and the button `all` by the number of all the rows.
 
+## The context menu of a row
+
+Since 1.4.0 `rowContextMenu` gives the rows a context menu: a right click on a row opens it, and the button More of the
+row, in the last column. The menu is an optional feature of the skin, `withRowContextMenu()`. All the skins have it:
+
+```ts
+provideTableBroMatSkin(withRowSelection(), withRowContextMenu());
+
+const conf: BroConfig<Order> = {
+  skin: 'mat',
+  rowSelection: true,
+  rowContextMenu: {
+    options: ({row, rows}) => [
+      {value: 'orders-open', title: 'Open', iconHTML: 'open_in_new', disabled: rows.length > 1},
+      {value: 'orders-paid', title: 'Paid', type: 'checkbox', checked: row.paid},
+      {divider: true},
+      {value: 'orders-delete', title: `Delete ${rows.length}`, iconHTML: 'delete'}
+    ]
+  }
+};
+
+table.addEventListener('bro-action', event => {
+  const {action, data} = event.detail;
+
+  if (action === 'orders-delete' && data) {
+    remove(data.rows);
+  }
+});
+```
+
+- `options` is a list, or a function that the table calls when the menu opens. Without items the browser shows its menu.
+- The action is the `value` of the item, with `{col, row, rows}` in `detail.data`. `rows` are all the selected rows when
+  the row is one of them, else the row alone.
+- With `rowSelection` a right click on a row out of the selection selects this row in place of it, as a file manager does.
+  The button More changes no selection. `selectOnRightClick: false` keeps the selection at a right click too.
+- A last column of `bro-details-button` stays at the right edge of the table, and the button More is right before it.
+- `moreButton: false` removes the button More. A long press opens the menu on Android, but an iPhone and an iPad
+  have no event for it, so the button is their way to the menu, as it is for the keyboard.
+- Links, fields and selected text keep the menu of the browser, and so do the details of a row.
+- The menu closes when the page scrolls, or when its row leaves the page.
+- `texts.rowContextMenu.label` names the button and the menu for screen readers, as `(row: Order) => `Actions of ${row.id}``.
+
+## The code of the optional features
+
+The code of `rowSelection` and `rowContextMenu` is not in the bundle of an application that does not use them. The core
+does not import it: `withRowSelection()` and `withRowContextMenu()` of a skin connect it, and a bundler with tree-shaking
+drops what nobody calls. A table with the option and without its function names the function in the console and shows its
+rows without the feature, and so does a table whose skin has no element of it. A skin of
+your own calls `useRowSelection()` and `useRowContextMenu()` of `@table-bro/core` and defines its checkbox and its menu.
+
 ## The server mode
 
 With `config.server: true` the table does not sort, filter or page its rows itself. The page loads the first page,

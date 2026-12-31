@@ -106,6 +106,21 @@ rows, the first one above it and the current one.
 
 ***
 
+### rowContextMenu?
+
+> `optional` **rowContextMenu?**: [`BroRowContextMenuConfig`](BroRowContextMenuConfig.md)\<`T`\>
+
+The context menu of the rows: a right click on a row opens it, and the button More of the row, in the last column.
+The menu is an optional feature of the skin: withRowContextMenu(). With rowSelection a right click selects the row,
+unless it is in the selection. Links, fields and selected text keep the menu of
+the browser.
+
+#### Since
+
+1.4.0
+
+***
+
 ### rowCounter?
 
 > `optional` **rowCounter?**: `boolean`

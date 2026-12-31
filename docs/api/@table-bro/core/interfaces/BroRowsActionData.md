@@ -1,7 +1,7 @@
 # Interface: BroRowsActionData\<T\>
 
-The data of an action for several rows, of the toolbar of the selection: the column and the row as in the data of a cell,
-and the rows.
+The data of an action for several rows, of the context menu of a row or of the toolbar of the selection: the column and
+the row as in the data of a cell, and the rows.
 
 ## Since
 
@@ -47,5 +47,5 @@ The row object of the application.
 
 > `optional` **rows?**: `T`[]
 
-The rows that the action is for; a cell gives none. A button of components.toolbarSelection gives the selected rows,
-without col and row.
+The rows that the action is for; a cell gives none. The context menu of a row gives all the selected ones when its row
+is one of them, else the row alone. A button of components.toolbarSelection gives the selected rows, without col and row.

@@ -6,7 +6,7 @@ import {createContext}                                                          
 import {selectionChangeEvent}                                                                                                                                         from './shared/events';
 import {BroHTMLElement}                                                                                                                                               from './shared/html';
 import {dispatchAction}                                                                                                                                               from './shared/interaction';
-import {getRowSelection, reportMissingElement}                                                                                                                        from './shared/row-features';
+import {getRowContextMenu, getRowSelection, reportMissingElement}                                                                                                     from './shared/row-features';
 import {selectors as sharedSelectors}                                                                                                                                 from './shared/shared-selectors';
 import {getSkin}                                                                                                                                                      from './shared/skins';
 import {selectors}                                                                                                                                                    from './table-bro-selectors';
@@ -367,6 +367,10 @@ function resolveTable<T extends object>(element: HTMLElement, options: BroConfig
     config.rowSelection = false;
   }
 
+  if (config.rowContextMenu && !(config.components.rowContextMenu ? (prerender || getRowContextMenu()) : reportMissingElement(config.skin, 'rowContextMenu', 'rowContextMenu'))) {
+    delete config.rowContextMenu;
+  }
+
   if (config.rowCounter) {
     cols.unshift({
       title: config.texts.rowCounter,
@@ -393,6 +397,16 @@ function resolveTable<T extends object>(element: HTMLElement, options: BroConfig
 
   if (detailsLast) {
     last.className = [last.className, 'bro-col_text-right', sharedSelectors.detailsColumn].filter(Boolean).join(' ');
+  }
+
+  // The buttons More of the context menu of the rows are the last column, or the one before the buttons of the details
+  if (config.rowContextMenu && config.rowContextMenu.moreButton !== false) {
+    cols.splice(detailsLast ? -1 : cols.length, 0, {
+      title: '',
+      name: selectors.rowContextMenu,
+      className: 'bro-col_text-right bro-cell-row-context-menu',
+      component: {selector: config.components.button.selector}
+    });
   }
 
   if (!element.getAttribute('id')) {

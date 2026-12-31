@@ -22,6 +22,9 @@
 - [BroProgressBarTexts](interfaces/BroProgressBarTexts.md)
 - [BroResolvedConfig](interfaces/BroResolvedConfig.md)
 - [BroResolvedTexts](interfaces/BroResolvedTexts.md)
+- [BroRowContextMenuConfig](interfaces/BroRowContextMenuConfig.md)
+- [BroRowContextMenuTarget](interfaces/BroRowContextMenuTarget.md)
+- [BroRowContextMenuTexts](interfaces/BroRowContextMenuTexts.md)
 - [BroStates](interfaces/BroStates.md)
 - [BroTextGroupTexts](interfaces/BroTextGroupTexts.md)
 - [BroTexts](interfaces/BroTexts.md)
@@ -30,6 +33,7 @@
 - [BroToolbarSelectionTexts](interfaces/BroToolbarSelectionTexts.md)
 - [BroDeepPartial](type-aliases/BroDeepPartial.md)
 - [BroFiltersTransform](type-aliases/BroFiltersTransform.md)
+- [BroMenuOption](type-aliases/BroMenuOption.md)
 - [BroStateTexts](type-aliases/BroStateTexts.md)
 - [BroTextGroupName](type-aliases/BroTextGroupName.md)
 - [BroTextGroups](type-aliases/BroTextGroups.md)
@@ -82,6 +86,7 @@
 - [BroPaginatorElement](interfaces/BroPaginatorElement.md)
 - [BroPaginatorPageEvent](interfaces/BroPaginatorPageEvent.md)
 - [BroProgressBar](interfaces/BroProgressBar.md)
+- [BroRowContextMenuElement](interfaces/BroRowContextMenuElement.md)
 - [BroSkinComponents](interfaces/BroSkinComponents.md)
 - [BroSkinConfig](interfaces/BroSkinConfig.md)
 - [BroSortHeader](interfaces/BroSortHeader.md)
@@ -108,6 +113,7 @@
 - [isPrerendered](functions/isPrerendered.md)
 - [prerenderTableBro](functions/prerenderTableBro.md)
 - [useIslandDetails](functions/useIslandDetails.md)
+- [useRowContextMenu](functions/useRowContextMenu.md)
 - [useRowSelection](functions/useRowSelection.md)
 
 ## Filter drawer

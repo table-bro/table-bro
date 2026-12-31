@@ -234,15 +234,15 @@ export interface BroCellActionData<T extends object = BroRow> {
 }
 
 /**
- * The data of an action for several rows, of the toolbar of the selection: the column and the row as in the data of a cell,
- * and the rows.
+ * The data of an action for several rows, of the context menu of a row or of the toolbar of the selection: the column and
+ * the row as in the data of a cell, and the rows.
  * @group Events
  * @since 1.4.0
  */
 export interface BroRowsActionData<T extends object = BroRow> extends BroCellActionData<T> {
   /**
-   * The rows that the action is for; a cell gives none. A button of components.toolbarSelection gives the selected rows,
-   * without col and row.
+   * The rows that the action is for; a cell gives none. The context menu of a row gives all the selected ones when its row
+   * is one of them, else the row alone. A button of components.toolbarSelection gives the selected rows, without col and row.
    */
   rows?: T[];
 }
@@ -453,6 +453,14 @@ export interface BroConfig<T extends object = BroRow> {
    * @since 1.4.0
    */
   rowSelection?: boolean;
+  /**
+   * The context menu of the rows: a right click on a row opens it, and the button More of the row, in the last column.
+   * The menu is an optional feature of the skin: withRowContextMenu(). With rowSelection a right click selects the row,
+   * unless it is in the selection. Links, fields and selected text keep the menu of
+   * the browser.
+   * @since 1.4.0
+   */
+  rowContextMenu?: BroRowContextMenuConfig<T>;
 
   // Row details
   /**
@@ -617,6 +625,44 @@ export interface BroSkinComponents {
   progressBar: {
     /** The tag of the progress bar element. */
     selector: string;
+  };
+  /**
+   * The menu element of the skin, BroRowContextMenuElement, for the context menu of the rows.
+   * @since 1.4.0
+   */
+  rowContextMenu?: {
+    /** The tag of the menu element. */
+    selector: string;
+
+    /** The classes of the menu of a vanilla skin. */
+    css?: {
+      /** The menu. */
+      menu: {
+        /** The class of the menu. */
+        className: string;
+      };
+      /** An item of the menu. */
+      item: {
+        /** The class of the item. */
+        className: string;
+      };
+      /** The title of a group of items. */
+      header: {
+        /** The class of the title. */
+        className: string;
+      };
+      /** The line between the items. */
+      divider: {
+        /** The class of the line. */
+        className: string;
+      };
+    };
+
+    /**
+     * Sets the attributes of the button More of a row before it renders, as its icon.
+     * @param button - the button element of the skin
+     */
+    beforeRender?: (button: Element) => void;
   };
   /** The sort header element of the skin in the header cells. */
   sortHeader: {
@@ -873,6 +919,72 @@ export declare type BroDropdownOption = {
   /** A header of a group of items, as text. */
   header?: string;
 };
+
+/**
+ * An item of the context menu of a row: an item of a list, whose value is the action that the table sends, with more
+ * properties of the menus of Material.
+ * @group Configuration
+ * @since 1.4.0
+ */
+export type BroMenuOption = BroDropdownOption & {
+  /** The item is grey and cannot be chosen, as Delete without the right to it. */
+  disabled?: boolean;
+  /** A secondary text at the right edge of the item, as its shortcut ⌘C. It is a hint alone: the table does not listen to the keys. */
+  trailingText?: string;
+  /** An icon at the right edge of the item, as iconHTML at the left one: a lock, or a link that opens a new tab. */
+  trailingIconHTML?: string;
+  /**
+   * An item that shows a state by a check mark. checkbox is a state of its own, as Pinned; radio is one of a few values of
+   * which one is checked, as the department of an employee. Without it the item is a plain command.
+   */
+  type?: 'checkbox' | 'radio';
+  /**
+   * Whether the item with a type has its check mark now. The table does not change it: the item sends its value, the
+   * application changes its data, and the next menu takes the state from options.
+   */
+  checked?: boolean;
+};
+
+/**
+ * What the context menu of a row is for.
+ * @group Configuration
+ * @since 1.4.0
+ */
+export interface BroRowContextMenuTarget<T extends object = BroRow> {
+  /** The row under the pointer, or of the button More. */
+  row: T;
+  /**
+   * The column under the pointer; the button More has a column of the table itself. It is a BroCol of any row: with the
+   * column of T a config for any row would not fit a table of Order.
+   */
+  col: BroCol;
+  /** The rows that the action is for: all the selected ones when the row is one of them, else the row alone. */
+  rows: T[];
+}
+
+/**
+ * The context menu of the rows.
+ * @group Configuration
+ * @since 1.4.0
+ */
+export interface BroRowContextMenuConfig<T extends object = BroRow> {
+  /**
+   * The items: a list, or a function of the row, which the table calls when the menu opens. An item sends its value as
+   * a bro-action event with the rows and with the row and the column as data. Without items the browser shows its menu.
+   */
+  options: BroMenuOption[] | {options(target: BroRowContextMenuTarget<T>): BroMenuOption[]}['options'];
+  /**
+   * Shows the button More (three dots) in each row, which opens the same menu as a right click, true by default: in the
+   * last column, or before a last column of bro-details-button. It is the way to the menu for the keyboard and on an iPhone
+   * and an iPad, where a long press does not open it. On Android a long press opens it too.
+   */
+  moreButton?: boolean;
+  /**
+   * In a table with rowSelection a right click on a row out of the selection selects this row in place of it, true by
+   * default. With false the menu is for this row alone, and the selection stays.
+   */
+  selectOnRightClick?: boolean;
+}
 
 /**
  * The icon and the message of each state of the body: the icon is a symbol, the name of a font icon or an animation.
@@ -1132,6 +1244,21 @@ export interface BroProgressBarTexts {
 }
 
 /**
+ * The texts of the context menu of a row, components.rowContextMenu of a skin: the group rowContextMenu of the texts of a
+ * config.
+ * @group Configuration
+ * @since 1.4.0
+ */
+export interface BroRowContextMenuTexts {
+  /**
+   * The name of the button More of a row and of its menu for screen readers, as (row: Order) => `Actions of ${row.id}`;
+   * Row actions by default.
+   * @param row - the row of the application
+   */
+  label(row: object): string;
+}
+
+/**
  * The messages of the states by their names, components.state of a skin: the group state of the texts of a config. A
  * state without one takes the message of the skin.
  * @group Configuration
@@ -1220,7 +1347,7 @@ export interface BroToolbarSelectionTexts {
  * @group Configuration
  * @since 1.2.0
  */
-export type BroTextGroupName = keyof Pick<BroSkinComponents, 'checkbox' | 'filterDrawer' | 'paginator' | 'progressBar' | 'state' | 'toolbarMain' | 'toolbarSearch' | 'toolbarSelection'>;
+export type BroTextGroupName = keyof Pick<BroSkinComponents, 'checkbox' | 'filterDrawer' | 'paginator' | 'progressBar' | 'rowContextMenu' | 'state' | 'toolbarMain' | 'toolbarSearch' | 'toolbarSelection'>;
 
 /**
  * The texts of each part of the table, by the name of its group.
@@ -1239,6 +1366,11 @@ export interface BroTextGroupTexts {
   paginator: BroPaginatorTexts;
   /** The progress bar. */
   progressBar: BroProgressBarTexts;
+  /**
+   * The context menu of a row.
+   * @since 1.4.0
+   */
+  rowContextMenu: BroRowContextMenuTexts;
   /** The messages of the states and the button Retry of a failure. */
   state: BroStateTexts;
   /** The main line of the toolbar. */
@@ -1355,7 +1487,7 @@ export type BroTextsConfig = Partial<BroCoreTexts> & BroTextGroups & BroFlatText
  * @group Configuration
  * @since 1.4.0
  */
-export interface BroResolvedTexts extends BroTexts, Pick<BroTextGroupTexts, 'checkbox' | 'toolbarSelection'> {
+export interface BroResolvedTexts extends BroTexts, Pick<BroTextGroupTexts, 'checkbox' | 'rowContextMenu' | 'toolbarSelection'> {
   /** The button Retry; the messages of the states are in states. */
   state: Pick<BroStateTexts, 'retry'>;
 }
@@ -1497,6 +1629,23 @@ export interface BroSortHeader {
   sortId: string;
   /** The tooltip of the column. */
   tooltip: string;
+}
+
+/**
+ * The menu element of a skin, for the context menu of a row. The table makes it when the menu opens and gives it its
+ * properties before it connects; the element opens its menu at once and focuses its first item. It sends the event
+ * bro-menu once, when the menu closes: its detail is the value of the chosen item, or null. The table removes the element
+ * when the row leaves, and keeps a closed one for the animation of the library until the next menu.
+ * @group Skins
+ * @since 1.4.0
+ */
+export interface BroRowContextMenuElement {
+  /** The items of the menu. */
+  options: BroMenuOption[];
+  /** The place of the menu in the window, in px: a point of a right click, without a size, or the box of the button More. */
+  anchor: Pick<DOMRect, 'x' | 'y' | 'width' | 'height'>;
+  /** The name of the menu for screen readers. */
+  label: string;
 }
 
 /**

@@ -1,0 +1,52 @@
+// The context menu of a row in a popover of the skin (openRowContextMenuPopover)
+@mixin styles {
+  // The popover covers the window without a color: a click next to the menu closes it
+  .bro-row-context-menu-popover {
+    position: fixed;
+
+    box-sizing: border-box;
+    width: 100%;
+    max-width: none;
+    height: 100%;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+
+    border: 0;
+
+    background: transparent;
+    color: inherit;
+
+    inset: 0;
+  }
+
+  .bro-row-context-menu-panel {
+    position: absolute;
+
+    overflow-y: auto;
+
+    box-sizing: border-box;
+    width: max-content;
+    max-height: calc(100% - 1rem);
+  }
+
+  .bro-row-context-menu-icon {
+    display: inline-flex;
+
+    flex: none;
+  }
+
+  // An item that is not checked keeps the place of the mark
+  .bro-row-context-menu-unchecked {
+    visibility: hidden;
+  }
+
+  .bro-row-context-menu-trailing {
+    display: inline-flex;
+
+    opacity: .75;
+
+    margin-inline-start: auto;
+    padding-inline-start: 1.5rem;
+  }
+}

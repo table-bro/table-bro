@@ -9,7 +9,7 @@ since 1.4.0 in their groups alone. A new text goes into its group, never into Br
 
 ## Extends
 
-- [`BroTexts`](BroTexts.md).`Pick`\<[`BroTextGroupTexts`](BroTextGroupTexts.md), `"checkbox"` \| `"toolbarSelection"`\>
+- [`BroTexts`](BroTexts.md).`Pick`\<[`BroTextGroupTexts`](BroTextGroupTexts.md), `"checkbox"` \| `"rowContextMenu"` \| `"toolbarSelection"`\>
 
 ## Properties
 
@@ -314,6 +314,22 @@ The range of the rows of a page, as 1 – 5 of 20, by the index of the page: as 
 #### Inherited from
 
 [`BroTexts`](BroTexts.md).[`rangeLabel`](BroTexts.md#rangelabel)
+
+***
+
+### rowContextMenu
+
+> **rowContextMenu**: [`BroRowContextMenuTexts`](BroRowContextMenuTexts.md)
+
+The context menu of a row.
+
+#### Since
+
+1.4.0
+
+#### Inherited from
+
+[`BroTextGroupTexts`](BroTextGroupTexts.md).[`rowContextMenu`](BroTextGroupTexts.md#rowcontextmenu)
 
 ***
 

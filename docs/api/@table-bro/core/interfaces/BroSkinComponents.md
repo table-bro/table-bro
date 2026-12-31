@@ -252,6 +252,96 @@ The tag of the progress bar element.
 
 ***
 
+### rowContextMenu?
+
+> `optional` **rowContextMenu?**: `object`
+
+The menu element of the skin, BroRowContextMenuElement, for the context menu of the rows.
+
+#### beforeRender?
+
+> `optional` **beforeRender?**: (`button`) => `void`
+
+Sets the attributes of the button More of a row before it renders, as its icon.
+
+##### Parameters
+
+###### button
+
+`Element`
+
+the button element of the skin
+
+##### Returns
+
+`void`
+
+#### css?
+
+> `optional` **css?**: `object`
+
+The classes of the menu of a vanilla skin.
+
+##### css.divider
+
+> **divider**: `object`
+
+The line between the items.
+
+##### css.divider.className
+
+> **className**: `string`
+
+The class of the line.
+
+##### css.header
+
+> **header**: `object`
+
+The title of a group of items.
+
+##### css.header.className
+
+> **className**: `string`
+
+The class of the title.
+
+##### css.item
+
+> **item**: `object`
+
+An item of the menu.
+
+##### css.item.className
+
+> **className**: `string`
+
+The class of the item.
+
+##### css.menu
+
+> **menu**: `object`
+
+The menu.
+
+##### css.menu.className
+
+> **className**: `string`
+
+The class of the menu.
+
+#### selector
+
+> **selector**: `string`
+
+The tag of the menu element.
+
+#### Since
+
+1.4.0
+
+***
+
 ### sortHeader
 
 > **sortHeader**: `object`
