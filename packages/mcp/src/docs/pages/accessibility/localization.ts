@@ -13,13 +13,15 @@ export const localizationPage: BroDocPage = {
 <!-- fields -->
 #### Texts by the part of the table _since 1.2.0_
 
-The texts of the parts that the core renders come first, flat and named as the options of the config: \`rowCounterTitle\`, \`rowCounterLabel\` and \`rowDetailsLoadingMessage\`. The texts of a component of the skin go into the group named as the component, in the order of the components of the skin: \`filterDrawer\`, \`paginator\`, \`progressBar\`, \`state\`, \`toolbarMain\` and \`toolbarSearch\`. The labels of \`paginator\` have the names and the order of \`MatPaginatorIntl\` of Angular Material, from \`itemsPerPageLabel\` to \`getRangeLabel\`.
+The texts of the parts that the core renders come first, flat and named as the options of the config: \`rowCounterTitle\`, \`rowCounterLabel\` and \`rowDetailsLoadingMessage\`. The texts of a component of the skin go into the group named as the component, in the order of the components of the skin: \`checkbox\`, \`filterDrawer\`, \`paginator\`, \`progressBar\`, \`rowContextMenu\`, \`state\`, \`toolbarMain\`, \`toolbarSearch\` and \`toolbarSelection\`. The labels of \`paginator\` have the names and the order of \`MatPaginatorIntl\` of Angular Material, from \`itemsPerPageLabel\` to \`getRangeLabel\`.
 
 | Field | Default | Skins | Since |
 | --- | --- | --- | --- |
 | \`rowCounterTitle\` | No | mat, mui, suid, m3-svelte, vuetify, bs, nv | 1.2.0 |
 | \`rowCounterLabel\` | Row number | mat, mui, suid, m3-svelte, vuetify, bs, nv | 1.2.0 |
 | \`rowDetailsLoadingMessage\` | Loading details | mat, mui, suid, m3-svelte, vuetify, bs, nv | 1.2.0 |
+| \`checkbox.allLabel\` | Select all rows on the page | mat, mui, suid, m3-svelte, vuetify, bs, nv | 1.4.0 |
+| \`checkbox.rowLabel(row)\` | Select row | mat, mui, suid, m3-svelte, vuetify, bs, nv | 1.4.0 |
 | \`filterDrawer.title\` | Filters | mat, mui, suid, m3-svelte, vuetify, bs, nv | 1.2.0 |
 | \`filterDrawer.close\` | Close | mat, mui, suid, m3-svelte, vuetify, bs, nv | 1.2.0 |
 | \`paginator.itemsPerPageLabel\` | Items per page: | mui, suid, m3-svelte, vuetify, bs, nv | 1.2.0 |
@@ -35,10 +37,12 @@ The texts of the parts that the core renders come first, flat and named as the o
 | \`paginator.nextText\` | Next | bs, nv | 1.2.0 |
 | \`paginator.lastText\` | Last | bs, nv | 1.2.0 |
 | \`progressBar.label\` | Loading progress | mui, suid, m3-svelte, vuetify, bs, nv | 1.2.0 |
+| \`rowContextMenu.label(row)\` | Row actions | mat, mui, suid, m3-svelte, vuetify, bs, nv | 1.4.0 |
 | \`state.loading\` | Loading | mat, mui, suid, m3-svelte, vuetify, bs, nv | 1.2.0 |
 | \`state['no-data']\` | No data | mat, mui, suid, m3-svelte, vuetify, bs, nv | 1.2.0 |
 | \`state['not-found']\` | No records found | mat, mui, suid, m3-svelte, vuetify, bs, nv | 1.2.0 |
 | \`state.fail\` | Failed | mat, mui, suid, m3-svelte, vuetify, bs, nv | 1.2.0 |
+| \`state.retry\` | Retry | mat, mui, suid, m3-svelte, vuetify, bs, nv | 1.4.0 |
 | \`toolbarMain.search\` | Search | mat, mui, suid, m3-svelte, vuetify, bs, nv | 1.2.0 |
 | \`toolbarMain.searchRole(title)\` | for Orders, by the title of the toolbar; for rows without a title | bs, nv | 1.2.0 |
 | \`toolbarMain.buttonRole\` | button | bs, nv | 1.2.0 |
@@ -47,6 +51,9 @@ The texts of the parts that the core renders come first, flat and named as the o
 | \`toolbarSearch.field\` | Search in table | mat, mui, suid, m3-svelte, vuetify, bs, nv | 1.2.0 |
 | \`toolbarSearch.back\` | Back | mat, mui, suid, m3-svelte, vuetify, bs, nv | 1.2.0 |
 | \`toolbarSearch.clear\` | Clear | mat, mui, suid, m3-svelte, vuetify, bs, nv | 1.2.0 |
+| \`toolbarSelection.title(count)\` | 2 selected | mat, mui, suid, m3-svelte, vuetify, bs, nv | 1.4.0 |
+| \`toolbarSelection.close\` | Clear selection | mat, mui, suid, m3-svelte, vuetify, bs, nv | 1.4.0 |
+| \`toolbarSelection.all(total)\` | Select all 430 | mat, mui, suid, m3-svelte, vuetify, bs, nv | 1.4.0 |
 
 The flat fields of 1.1.0, as \`texts.itemsPerPage\` for \`texts.paginator.itemsPerPageLabel\` and \`texts.rowCounter\` for \`texts.rowCounterTitle\`, still work and are deprecated: the editor marks them, and 2.0 removes them. A field in a group and a text of the core win over their flat field.
 
@@ -55,7 +62,7 @@ A field that is \`undefined\`, as \`{toolbarMain: {search: undefined}}\`, change
 <!-- states -->
 #### Messages of the states
 
-The group \`state\` gives the messages of the states by their names, \`loading\`, \`no-data\`, \`not-found\` and \`fail\`; the icons stay the ones of the skin. The states, their icons and their Lottie animations are on the page [Animated table states](https://table-bro.com/docs/basics/table-states).
+The group \`state\` gives the messages of the states by their names, \`loading\`, \`no-data\`, \`not-found\` and \`fail\`, and the title of the button Retry of a failure, \`retry\`. The icons stay the ones of the skin. The states, their icons and their Lottie animations are on the page [Animated table states](https://table-bro.com/docs/basics/table-states).
 
 <!-- drawer -->
 #### Filter drawer

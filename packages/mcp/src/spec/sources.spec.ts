@@ -62,6 +62,10 @@ describe('the knowledge of the MCP and the sources of Table, Bro', () => {
       toolbarEvent: 'the event of the elements of a toolbar, which the table takes',
       toolbarSearchOpenEvent: 'the toolbar tells the table to open its search',
       toolbarSearchCloseEvent: 'the toolbar tells the table to close its search',
+      toolbarSelectionCloseEvent: 'the toolbar of the selection tells the table to clear its selection',
+      toolbarSelectionAllEvent: 'the toolbar of the selection tells the table to select the rows of all its pages',
+      selectionToggleEvent: 'a checkbox tells the table to change its selection',
+      menuEvent: 'the menu of a row tells the table its chosen item, whose value is the action of the application',
       toolbarMoreExportEvent: 'an item of the menu of the demos of the site',
       filtersOpenEvent: 'the Filter Drawer tells its state to its toolbar',
       filtersCloseEvent: 'the Filter Drawer tells its state to its toolbar',
@@ -125,7 +129,7 @@ describe('the knowledge of the MCP and the sources of Table, Bro', () => {
     const fields = checker.getPropertiesOfType(interfaceType('BroTexts')).map(symbol => symbol.name);
 
     expect(groups.length).toBeGreaterThan(0);
-    // Every field of BroTexts has its deprecated flat field, and the reference names its new place
+    // Every field of BroTexts has its deprecated flat field, and the reference names its new place. A new text has only its group
     expect(fields.filter(field => !checker.getPropertiesOfType(interfaceType('BroFlatTexts')).some(symbol => symbol.name === field))).toEqual([]);
 
     for (const name of [...groups.map(group => group.name), ...groupFields, ...coreTexts]) {
@@ -159,7 +163,7 @@ describe('the knowledge of the MCP and the sources of Table, Bro', () => {
 
     for (const target of <const>['angular', 'vanilla']) {
       for (const skin of <const>['mat', 'bs', 'nv']) {
-        const code = setupSteps(target, skin, [], ['withTags', 'withSwitch', ...((skin === 'mat') ? <const>['withToolbarMenu'] : [])]).map(step => step.code ?? '').join('\n');
+        const code = setupSteps(target, skin, [], ['withTags', 'withRowSelection', 'withRowContextMenu', 'withSwitch', ...((skin === 'mat') ? <const>['withToolbarMenu'] : [])]).map(step => step.code ?? '').join('\n');
 
         for (const name of code.match(/@table-bro\/[a-z-]+/g) ?? []) {
           expect(packages, name).toContain(name);
@@ -170,7 +174,7 @@ describe('the knowledge of the MCP and the sources of Table, Bro', () => {
           const sources = sourceFiles(manifests.find(manifest => manifest.name === name)!.folder).map(read).join('\n');
 
           for (const item of names.split(', ')) {
-            expect(sources, `${name}: ${item}`).toMatch(new RegExp(`export (function|const|class) ${item}\\b|export \\{${item}\\}`));
+            expect(sources, `${name}: ${item}`).toMatch(new RegExp(`export (function|const|class) ${item}\\b|export \\{[^}]*\\b${item}\\b[^}]*\\}`));
           }
         }
 

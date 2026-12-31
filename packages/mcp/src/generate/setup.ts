@@ -39,11 +39,13 @@ const packageRoles: Record<string, string> = {
 };
 
 /** The functions of the optional elements of a skin: provideTableBroMatSkin() takes them, a vanilla skin calls them after its import. */
-export type BroSkinFeature = 'withTags' | 'withSwitch' | 'withToolbarMenu';
+export type BroSkinFeature = 'withTags' | 'withRowSelection' | 'withRowContextMenu' | 'withSwitch' | 'withToolbarMenu';
 
 /** What each optional element is: the text of a setup names the functions with them. */
 const featureRoles: Record<BroSkinFeature, string> = {
   withTags: '`withTags()` for tags',
+  withRowSelection: '`withRowSelection()` for the selection of rows, `rowSelection`',
+  withRowContextMenu: '`withRowContextMenu()` for the context menu of the rows, `rowContextMenu`',
   withSwitch: '`withSwitch()` for switches',
   withToolbarMenu: '`withToolbarMenu()` for the menu of the toolbar'
 };
@@ -90,7 +92,7 @@ export function setupSteps(target: BroTarget, skin: BroSpecSkin, extraPackages: 
   const calls = features.map(feature => `${feature}()`).join(', ');
   // The elements that only some tables use: a project that registers the skin already adds the ones of a new table
   const own = (skin === 'bs' || skin === 'nv') ? `. A page may define them itself, as \`customElements.define('bro-${skin}-tags', ${(skin === 'bs') ? 'BroBootstrapTagsComponent' : 'BroNativeTagsComponent'})\`` : '';
-  const optional = `The elements that only some tables use come with their functions: ${(<BroSkinFeature[]>['withTags', 'withSwitch', ...((skin === 'mat') ? ['withToolbarMenu'] : [])]).map(feature => featureRoles[feature]).join(', ')}; a project that registers the skin already adds the ones of a new table${(skin === 'mat') ? ' to the call' : own}.`;
+  const optional = `The elements that only some tables use come with their functions: ${(<BroSkinFeature[]>['withTags', 'withRowSelection', 'withRowContextMenu', 'withSwitch', ...((skin === 'mat') ? ['withToolbarMenu'] : [])]).map(feature => featureRoles[feature]).join(', ')}; a project that registers the skin already adds the ones of a new table${(skin === 'mat') ? ' to the call' : own}.`;
   // Angular server-side rendering renders a vanilla skin only when the server bundle imports its package
   const ssrImport = (pkg: string): string => ` With Angular server-side rendering, \`app.config.ts\` imports the package as well, \`import '${pkg}';\`, so that the server renders the skin too: [Angular SSR](https://table-bro.com/docs/ssr/angular).`;
   // A vanilla skin registers itself on its import, and its optional elements come with calls after it

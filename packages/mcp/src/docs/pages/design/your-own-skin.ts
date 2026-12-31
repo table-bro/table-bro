@@ -18,6 +18,8 @@ A skin gives the table the look and the controls of a UI library: the classes of
 
    The elements extend \`BroHTMLElement\` of \`@table-bro/core\`, so their module loads without a DOM. The table creates each element by its selector, sets its attributes and properties, and measures it at once: an element renders its markup when it connects. The attributes, the properties and the events of each element are in the skill \`create-skin\` below.
 
+   Two elements are optional, since 1.4.0: \`checkbox\` for \`rowSelection\`, \`BroCheckbox\`, and \`rowContextMenu\` for the context menu of the rows, \`BroRowContextMenuElement\`. A function of the skin defines each of them and connects its code by \`useRowSelection()\` or \`useRowContextMenu()\` of the core, so an application that does not call it does not carry the code. While rows are selected, the table shows a second element of \`toolbarMain\` with the attributes of \`BroToolbarSelectionAttributes\`.
+
 3. **The styles**
 
    The table puts the name of the skin on its host as a class, and the CSS of the skin applies under that class. The CSS also declares the sizes and the timings of the table as CSS variables, as \`--bro-row-height\`: the table reads them at render and has no defaults of its own, so a table needs the CSS of its skin. The SCSS of Vanilla HTML writes its rules under \`$bro-skin\`, the class of the skin, set in its \`_variables.scss\`: a copy of it with the class of your skin is a start.

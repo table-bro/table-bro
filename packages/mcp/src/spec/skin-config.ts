@@ -75,11 +75,15 @@ export interface BroSkinCallback {
 
 export const skinCallbacks: BroSkinCallback[] = [
   {path: 'components.button.beforeRender', signature: '(element: Element, value: string) => void', skins: ['mat', 'mui', 'suid', 'm3-svelte', 'vuetify', 'bs', 'nv'], description: 'before the details button of the core renders'},
+  {path: 'components.rowContextMenu.beforeRender', signature: '(button: Element) => void', skins: ['mat', 'mui', 'suid', 'm3-svelte', 'vuetify', 'bs', 'nv'], description: 'before the button More of a row renders, for example to change its icon'},
   {path: 'components.sortHeader.beforeRender', signature: '(element: Element, value: string) => void', skins: ['mat', 'mui', 'suid', 'm3-svelte', 'vuetify', 'bs', 'nv'], description: 'before the header of a column renders'},
   {path: 'components.sortHeader.afterRender', signature: '(element: Element, value: string) => void | (() => void)', skins: ['bs', 'nv'], description: 'after the header of a column renders, for example to add a tooltip; a returned function cleans up'},
   {path: 'components.textEllipsis.afterRender', signature: '(element: Element, value: string) => void | (() => void)', skins: ['bs', 'nv'], description: 'after a cut value renders, for example to add a tooltip; a returned function cleans up'},
   {path: 'components.toolbarMain.beforeRender', signature: '(searchButton: Element, value: string) => void', skins: ['bs', 'nv'], description: 'before the search button of the toolbar renders; value is its word, texts.toolbarMain.search'},
   {path: 'components.toolbarSearch.beforeRender', signature: '(backButton: Element, clearButton: Element) => void', skins: ['mat', 'mui', 'suid', 'm3-svelte', 'vuetify', 'bs', 'nv'], description: 'before the buttons of the search line render'},
+  {path: 'components.toolbarSelection.beforeRender', signature: '(closeButton: Element, selectAllButton: Element) => void', skins: ['bs', 'nv'], description: 'before the close button and the button Select all of the toolbar of the selection render'},
+  {path: 'components.toast.beforeRender', signature: '(actionButton: Element, closeButton: Element) => void', skins: ['mat', 'mui', 'suid', 'm3-svelte', 'vuetify', 'bs', 'nv'], description: 'before the buttons of a toast of showToast() render'},
+  {path: 'components.state.beforeRender', signature: '(retryButton: Element) => void', skins: ['mat', 'mui', 'suid', 'm3-svelte', 'vuetify', 'bs', 'nv'], description: 'before the button Retry of a failure renders'},
   {path: 'components.fontIcon.html', signature: '(iconName: string) => string', skins: ['mat', 'mui', 'suid', 'm3-svelte', 'vuetify', 'bs', 'nv'], description: 'the markup of a state icon with components.state.fontIcon'},
   {path: 'components.state.lottieHTML', signature: '(iconSrc: string) => string', skins: ['mat', 'mui', 'suid', 'm3-svelte', 'vuetify', 'bs', 'nv'], description: 'the markup of a state icon with components.state.lottie'}
 ];
