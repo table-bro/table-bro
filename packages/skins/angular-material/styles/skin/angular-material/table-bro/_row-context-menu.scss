@@ -1,0 +1,66 @@
+@use "../variables" as *;
+
+@mixin styles {
+  // The place of the menu in the window
+  .bro-mat-row-context-menu-anchor {
+    position: fixed;
+
+    pointer-events: none;
+  }
+
+  // The button is in line with the buttons of the toolbar and of the paginator. Its offset takes no part in the width of
+  // the column: a negative margin makes the cells of the body narrower than the header
+  .bro-row-context-menu-button {
+    position: relative;
+    right: -.5rem;
+
+    overflow: visible;
+  }
+}
+
+// The panel of the menu lies in the overlay of the page
+@mixin overlay-styles {
+  .bro-mat-row-context-menu {
+    .mat-mdc-menu-item-text {
+      display: flex;
+
+      flex: 1 1 auto;
+      align-items: center;
+    }
+  }
+
+  .bro-mat-row-context-menu-dark {
+    color-scheme: dark;
+  }
+
+  .bro-mat-row-context-menu-light {
+    color-scheme: light;
+  }
+
+  // The title of a group, the label of a small title of Material
+  .bro-mat-row-context-menu-header {
+    padding: .5rem .75rem;
+
+    font: var(--mat-sys-title-small);
+
+    color: var(--mat-sys-on-surface-variant);
+  }
+
+  .bro-mat-row-context-menu-trailing {
+    display: flex;
+
+    margin-left: auto;
+    padding-left: 1.5rem;
+
+    color: var(--mat-sys-on-surface-variant);
+
+    .mat-icon {
+      margin: 0;
+    }
+  }
+
+  // An item that is not checked keeps the place of the mark
+  .bro-mat-row-context-menu-unchecked {
+    visibility: hidden;
+  }
+}

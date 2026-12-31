@@ -1351,13 +1351,14 @@ test('the mat skin styles only its tables, not the Material components of the pa
   });
 
   const selectors = Array.from(css.replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/([^{};]+)\{/g))
-    .flatMap(([, list]) => list.split(','))
+    .flatMap(([, list]) => list.split(/,(?![^(]*\))/))
     .map(selector => selector.trim().replace(/\s+/g, ' '))
     .filter(selector => !selector.startsWith('@') && !/^(from|to|[\d.]+%)$/.test(selector));
 
   // Nothing is global, also no stacking context for a Material background: the application gives it to its ancestor.
-  // The scrim of a drawer is a Material element in the filter drawer container of the skin, its own component
-  const own = (selector: string) => /\.mat(?![\w-])/.test(selector) || selector.startsWith('table-bro-filter-drawer-container-ng ');
+  // The scrim of a drawer is a Material element in the filter drawer container of the skin, its own component. The panel
+  // of the context menu of a row is in the overlay of the page, under its own class
+  const own = (selector: string) => /\.mat(?![\w-])/.test(selector) || selector.startsWith('table-bro-filter-drawer-container-ng ') || selector.startsWith('.bro-mat-row-context-menu');
 
   expect(selectors.filter(selector => !own(selector))).toEqual([]);
 });

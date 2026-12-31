@@ -18,6 +18,7 @@
 @use "./skin/angular-material/table-bro/filter-drawer" as mat-filter-drawer;
 @use "./skin/angular-material/table-bro/paginator" as mat-paginator;
 @use "./skin/angular-material/table-bro/progress-bar" as mat-progress-bar;
+@use "./skin/angular-material/table-bro/row-context-menu" as mat-row-context-menu;
 @use "./skin/angular-material/table-bro/slide-toggle" as mat-slide-toggle;
 @use "./skin/angular-material/table-bro/sort-header" as mat-sort-header;
 @use "./skin/angular-material/table-bro/table" as mat-table;
@@ -55,6 +56,7 @@
   @include mat-filter-drawer.styles;
   @include mat-paginator.styles;
   @include mat-progress-bar.styles;
+  @include mat-row-context-menu.styles;
   @include mat-slide-toggle.styles;
   @include mat-sort-header.styles;
   @include mat-table.styles;
@@ -80,3 +82,7 @@
 table-bro:where([data-bro-prerender]#{$bro-skin}) {
   @include bro-skin-custom-properties();
 }
+
+
+/* The overlay of the page */
+@include mat-row-context-menu.overlay-styles;

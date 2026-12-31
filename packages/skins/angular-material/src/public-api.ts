@@ -6,6 +6,7 @@ export * from './lib/table-bro.angular-material.config';
 
 export * from './lib/bro-button.material.component';
 export * from './lib/bro-checkbox.material.component';
+export * from './lib/bro-row-context-menu.material.component';
 export * from './lib/bro-slide-toggle.material.component';
 export * from './lib/bro-sort-header.material.component';
 export * from './lib/bro-tags.material.component';

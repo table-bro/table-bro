@@ -9,7 +9,7 @@ import {provideTableBroMatSkin} from './provide-table-bro-mat-skin';
 
 TestBed.initTestEnvironment(BrowserTestingModule, platformBrowserTesting());
 
-const optional = ['bro-mat-tags', 'bro-mat-checkbox', 'bro-mat-slide-toggle', 'bro-mat-toolbar-more'];
+const optional = ['bro-mat-tags', 'bro-mat-checkbox', 'bro-mat-row-context-menu', 'bro-mat-slide-toggle', 'bro-mat-toolbar-more'];
 
 /**
  * Starts an application with the skin without features.

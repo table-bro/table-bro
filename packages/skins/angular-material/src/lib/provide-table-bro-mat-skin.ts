@@ -1,9 +1,10 @@
 import {EnvironmentInjector, type EnvironmentProviders, inject, makeEnvironmentProviders, provideAppInitializer, type Type} from '@angular/core';
 
-import {TABLE_BRO_ELEMENTS}            from '@table-bro/angular';
-import {registerSkin, useRowSelection} from '@table-bro/core';
+import {TABLE_BRO_ELEMENTS}                               from '@table-bro/angular';
+import {registerSkin, useRowContextMenu, useRowSelection} from '@table-bro/core';
 
 import {BroMaterialCheckboxComponent}                   from './bro-checkbox.material.component';
+import {BroMaterialRowContextMenuComponent}             from './bro-row-context-menu.material.component';
 import {BroMaterialSlideToggleComponent}                from './bro-slide-toggle.material.component';
 import {BroMaterialTagsComponent, TableBroMatTagsTexts} from './bro-tags.material.component';
 import {defineTableBroMatElements, tableBroMatElements} from './define-table-bro-mat-elements';
@@ -21,7 +22,7 @@ export interface TableBroMatSkinFeature {
 /**
  * Connects the skin mat: registers its config and defines its elements when the application starts. A feature adds
  * an optional element, which only a table with a certain config uses, so a table without it does not carry its code.
- * @param features - the optional elements: withTags(), withRowSelection(), withSwitch(), withToolbarMenu()
+ * @param features - the optional elements: withTags(), withRowSelection(), withRowContextMenu(), withSwitch(), withToolbarMenu()
  */
 export function provideTableBroMatSkin(...features: TableBroMatSkinFeature[]): EnvironmentProviders {
   const elements = Object.assign({}, ...features.map(feature => feature.elements));
@@ -61,6 +62,14 @@ export function withTags(options: {texts?: {empty?: string}} = {}): TableBroMatS
  */
 export function withRowSelection(): TableBroMatSkinFeature {
   return {elements: {'bro-mat-checkbox': BroMaterialCheckboxComponent}, init: useRowSelection};
+}
+
+/**
+ * The context menu of the rows (rowContextMenu of the config) and its element bro-mat-row-context-menu.
+ * @since 1.4.0
+ */
+export function withRowContextMenu(): TableBroMatSkinFeature {
+  return {elements: {'bro-mat-row-context-menu': BroMaterialRowContextMenuComponent}, init: useRowContextMenu};
 }
 
 /** The element bro-mat-slide-toggle: a boolean of a column as a slide toggle. */

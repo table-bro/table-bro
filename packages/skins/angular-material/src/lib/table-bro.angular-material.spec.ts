@@ -7,13 +7,13 @@ import {type BroActionDetail, dispatchAction, events, registerSkin, resolveTexts
 
 import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest';
 
-import {BroMaterialCheckboxComponent}                                                    from './bro-checkbox.material.component';
-import {BroMaterialSortHeaderComponent}                                                  from './bro-sort-header.material.component';
-import {BroMaterialTagsComponent, TableBroMatTagsTexts}                                  from './bro-tags.material.component';
-import {defineTableBroMatElements}                                                       from './define-table-bro-mat-elements';
-import {provideTableBroMatSkin, withRowSelection, withSwitch, withTags, withToolbarMenu} from './provide-table-bro-mat-skin';
-import {TableBroFilterDrawerContainerNg}                                                 from './table-bro-filter-drawer-container-ng';
-import {matSkinConfig}                                                                   from './table-bro.angular-material.config';
+import {BroMaterialCheckboxComponent}                                                                        from './bro-checkbox.material.component';
+import {BroMaterialSortHeaderComponent}                                                                      from './bro-sort-header.material.component';
+import {BroMaterialTagsComponent, TableBroMatTagsTexts}                                                      from './bro-tags.material.component';
+import {defineTableBroMatElements}                                                                           from './define-table-bro-mat-elements';
+import {provideTableBroMatSkin, withRowContextMenu, withRowSelection, withSwitch, withTags, withToolbarMenu} from './provide-table-bro-mat-skin';
+import {TableBroFilterDrawerContainerNg}                                                                     from './table-bro-filter-drawer-container-ng';
+import {matSkinConfig}                                                                                       from './table-bro.angular-material.config';
 
 // The real registry of the skins, with the calls of the skin seen
 vi.mock('@table-bro/core', async importOriginal => {
@@ -36,7 +36,7 @@ afterEach(() => {
 
 describe('defineTableBroMatElements', () => {
   const names = ['ng-mat-paginator', 'ng-mat-progress-bar', 'ng-mat-toolbar', 'bro-mat-button', 'bro-mat-tags', 'bro-mat-checkbox', 'bro-mat-slide-toggle', 'bro-mat-sort-header', 'bro-mat-toolbar-main', 'bro-mat-toolbar-more', 'bro-mat-text-ellipsis'];
-  const features = () => Object.assign({}, ...[withTags(), withRowSelection(), withSwitch(), withToolbarMenu()].map(feature => feature.elements));
+  const features = () => Object.assign({}, ...[withTags(), withRowSelection(), withRowContextMenu(), withSwitch(), withToolbarMenu()].map(feature => feature.elements));
 
   it('defines the elements of the skin and of its features in the browser only, each one once; an element passes a move and goes on its removal', async () => {
     TestBed.overrideProvider(PLATFORM_ID, {useValue: 'server'});

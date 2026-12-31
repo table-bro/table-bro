@@ -60,6 +60,12 @@ export const matSkinConfig = {
     progressBar: {
       selector: 'ng-mat-progress-bar'
     },
+    rowContextMenu: {
+      selector: 'bro-mat-row-context-menu',
+      beforeRender: (button: Element) => {
+        button.setAttribute('icon', 'more_vert');
+      }
+    },
     sortHeader: {
       selector: 'bro-mat-sort-header',
       titleAsContent: true,
