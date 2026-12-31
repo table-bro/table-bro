@@ -3,14 +3,27 @@
 Written by `npm run check:api -- --update` from the types of the build, without their comments.
 
 ```ts
-import "@table-bro/core";
-import "vue";
+import { BroHTMLElement } from "@table-bro/core";
+import { VNode } from "vue";
 import { createVuetify } from "vuetify";
 type BroVuetifyInstance = Pick<ReturnType<typeof createVuetify>, "install" | "theme">;
 interface BroVuetifyOptions {
     iconClass?: string;
 }
 export declare function setVuetify(vuetify: BroVuetifyInstance, options?: BroVuetifyOptions): void;
+declare function icon(name: string, className?: string): VNode;
+export declare abstract class BroVuetifyElement extends BroHTMLElement {
+    protected server: boolean;
+    private container;
+    private moving;
+    protected abstract content(): VNode | VNode[] | null;
+    connectedCallback(): void;
+    disconnectedCallback(): void;
+    protected update(): void;
+    protected get rootNode(): HTMLElement | null;
+    protected unmounted(): void;
+    protected emit<T>(type: string, detail: T): void;
+}
 interface BroTagsTexts {
     empty: string;
 }
@@ -122,5 +135,5 @@ export declare function withTags(options?: {
 export declare function withRowContextMenu(): void;
 export declare function withRowSelection(): void;
 export declare function withSwitch(): void;
-export type { BroTagsTexts, BroVuetifyInstance, BroVuetifyOptions };
+export { type BroTagsTexts, type BroVuetifyInstance, type BroVuetifyOptions, icon as vuetifyIcon };
 ```

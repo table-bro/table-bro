@@ -3,11 +3,28 @@
 Written by `npm run check:api -- --update` from the types of the build, without their comments.
 
 ```ts
-import "@table-bro/core";
+import { BroHTMLElement } from "@table-bro/core";
 import { Theme } from "@suid/material/styles";
-import "solid-js";
+import { JSX } from "solid-js";
 export declare function suidThemeVariables(theme: Theme): string;
 export declare function setSuidTheme(theme: Theme): void;
+export declare abstract class BroSuidElement extends BroHTMLElement {
+    private container;
+    private dispose;
+    private moving;
+    private version;
+    protected abstract content(): JSX.Element;
+    connectedCallback(): void;
+    disconnectedCallback(): void;
+    protected attribute(name: string): string | null;
+    protected changed(): void;
+    protected update(): void;
+    private tree;
+    private renderMarkup;
+    protected rendered(): void;
+    protected unmounted(): void;
+    protected emit<T>(type: string, detail: T): void;
+}
 interface BroTagsTexts {
     empty: string;
 }

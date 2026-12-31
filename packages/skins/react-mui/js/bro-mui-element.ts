@@ -170,8 +170,8 @@ export abstract class BroMuiElement extends BroHTMLElement {
     flushSync(() => root.render(this.tree(content)));
 
     // React renders a new root at once, except inside its own render and effects, where it renders at their end: the
-    // table has measured the element by then. The console names the call to move, once
-    if (content !== null && !this.detached && !this.container?.firstChild && !deferredReported) {
+    // table has measured the element by then. The console names the call to move, once. A dialog renders beside the root
+    if (content !== null && !this.detached && !this.container?.firstChild && !this.container?.nextSibling && !deferredReported) {
       deferredReported = true;
       console.error('Table, Bro: React renders the elements of the skin mui after its effect, but the table measures them at once: '
         + 'call configure() and the other methods of the table outside the render and the effects of React, as queueMicrotask(() => table.configure(...)) in an effect');

@@ -68,6 +68,8 @@ export function withSwitch(): void {
 }
 
 export *                                                            from './table-bro.svelte-m3.config';
+export {BroM3SvelteElement, BroM3SvelteMarkup, BroM3SveltePart}     from './bro-m3-svelte-element';
+export type {BroM3SvelteProps}                                      from './bro-m3-svelte-element';
 export {setTagsTexts}                                               from './bro-tags.svelte-m3';
 export type {BroTagsTexts}                                          from './bro-tags.svelte-m3';
 export {attachM3SvelteTooltip}                                      from './m3-tooltip';

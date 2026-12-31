@@ -3,8 +3,41 @@
 Written by `npm run check:api -- --update` from the types of the build, without their comments.
 
 ```ts
-import "@table-bro/core";
-import "svelte";
+import { BroHTMLElement } from "@table-bro/core";
+import { Component, Snippet } from "svelte";
+type BroM3SvelteProps = Record<string, unknown>;
+type BroM3SvelteServerRender = (component: Component<never>, props: BroM3SvelteProps) => string;
+export declare class BroM3SveltePart {
+    private changed;
+    private readonly instance;
+    private readonly markup;
+    private readonly values;
+    constructor(component: Component<never>, target: Element, props: BroM3SvelteProps, server?: BroM3SvelteServerRender);
+    set(props: BroM3SvelteProps): void;
+    takeChange(): boolean;
+    destroy(): void;
+}
+export declare class BroM3SvelteMarkup {
+    private html;
+    private snippet;
+    of(html: string): Snippet;
+}
+export declare abstract class BroM3SvelteElement extends BroHTMLElement {
+    private container;
+    private moving;
+    private parts;
+    private server;
+    protected abstract render(container: HTMLElement): void;
+    protected abstract refresh(): void;
+    connectedCallback(): void;
+    disconnectedCallback(): void;
+    protected update(): void;
+    private refreshParts;
+    protected mountPart(component: Component<never>, target: Element, props: BroM3SvelteProps): BroM3SveltePart;
+    protected get serverRendered(): boolean;
+    protected unmounted(): void;
+    protected emit<T>(type: string, detail: T): void;
+}
 interface BroTagsTexts {
     empty: string;
 }
@@ -121,5 +154,5 @@ export declare function withTags(options?: {
 export declare function withRowContextMenu(): void;
 export declare function withRowSelection(): void;
 export declare function withSwitch(): void;
-export type { BroM3SvelteTooltipOptions, BroM3SvelteTooltipPosition, BroTagsTexts };
+export type { BroM3SvelteProps, BroM3SvelteTooltipOptions, BroM3SvelteTooltipPosition, BroTagsTexts };
 ```

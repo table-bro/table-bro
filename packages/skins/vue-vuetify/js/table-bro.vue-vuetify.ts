@@ -67,8 +67,8 @@ export function withSwitch(): void {
   defineElement('bro-vuetify-switch', BroVuetifySwitchComponent);
 }
 
-export *                                            from './table-bro.vue-vuetify.config';
-export {setVuetify}                                 from './bro-vuetify-element';
-export type {BroVuetifyInstance, BroVuetifyOptions} from './bro-vuetify-element';
-export {setTagsTexts}                               from './bro-tags.vue-vuetify';
-export type {BroTagsTexts}                          from './bro-tags.vue-vuetify';
+export *                                                    from './table-bro.vue-vuetify.config';
+export {BroVuetifyElement, setVuetify, icon as vuetifyIcon} from './bro-vuetify-element';
+export type {BroVuetifyInstance, BroVuetifyOptions}         from './bro-vuetify-element';
+export {setTagsTexts}                                       from './bro-tags.vue-vuetify';
+export type {BroTagsTexts}                                  from './bro-tags.vue-vuetify';

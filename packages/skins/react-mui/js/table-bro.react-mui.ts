@@ -67,7 +67,7 @@ export function withSwitch(): void {
   defineElement('bro-mui-switch', BroMuiSwitchComponent);
 }
 
-export *                   from './table-bro.react-mui.config';
-export {setMuiTheme}       from './bro-mui-element';
-export {setTagsTexts}      from './bro-tags.react-mui';
-export type {BroTagsTexts} from './bro-tags.react-mui';
+export *                            from './table-bro.react-mui.config';
+export {BroMuiElement, setMuiTheme} from './bro-mui-element';
+export {setTagsTexts}               from './bro-tags.react-mui';
+export type {BroTagsTexts}          from './bro-tags.react-mui';

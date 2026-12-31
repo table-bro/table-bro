@@ -3,10 +3,24 @@
 Written by `npm run check:api -- --update` from the types of the build, without their comments.
 
 ```ts
-import "@table-bro/core";
+import { BroHTMLElement } from "@table-bro/core";
 import { Theme } from "@mui/material/styles";
-import "react";
+import { ReactNode } from "react";
 export declare function setMuiTheme(theme: Theme): void;
+export declare abstract class BroMuiElement extends BroHTMLElement {
+    protected readonly detached: boolean;
+    private container;
+    private moving;
+    private root;
+    protected abstract content(): ReactNode;
+    connectedCallback(): void;
+    disconnectedCallback(): void;
+    protected update(): void;
+    private tree;
+    private renderMarkup;
+    protected unmounted(): void;
+    protected emit<T>(type: string, detail: T): void;
+}
 interface BroTagsTexts {
     empty: string;
 }

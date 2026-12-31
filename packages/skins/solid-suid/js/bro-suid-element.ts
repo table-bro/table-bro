@@ -122,6 +122,8 @@ export function suidThemeVariables(theme: Theme): string {
     --suid-palette-action-selected: ${palette.action.selected};
     --suid-palette-background-paper: ${palette.background.paper};
     --suid-palette-divider: ${palette.divider};
+    --suid-palette-error-main: ${palette.error.main};
+    --suid-palette-mode: ${palette.mode};
     --suid-palette-primary-main: ${palette.primary.main};
     --suid-palette-success-contrast-text: ${palette.success.contrastText};
     --suid-palette-success-main: ${palette.success.main};

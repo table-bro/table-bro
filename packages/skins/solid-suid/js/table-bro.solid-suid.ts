@@ -87,7 +87,7 @@ export function withSwitch(): void {
 }
 
 export *                                                     from './table-bro.solid-suid.config';
-export {setSuidTheme, suidThemeVariables}                    from './bro-suid-element';
+export {BroSuidElement, setSuidTheme, suidThemeVariables}    from './bro-suid-element';
 export {attachSuidTooltip}                                   from './bro-suid-tooltip';
 export type {BroSuidTooltipOptions, BroSuidTooltipPlacement} from './bro-suid-tooltip';
 export {setTagsTexts}                                        from './bro-tags.solid-suid';
