@@ -55,11 +55,11 @@ interface BroPageChange {
 export declare type BroTheme = "light" | "dark";
 export declare type BroUserTheme = BroTheme | "auto";
 interface TableBroHTMLElement extends HTMLElement {
+    theme: BroUserTheme | null;
     configure<T extends object>(options: BroConfigureOptions<T>): void;
     replaceRows<T extends object>(rows: T[], options?: BroReplaceRowsOptions): void;
     appendRows<T extends object>(rows: T[], options: BroAppendRowsOptions): void;
     setState(state: BroTableState): void;
-    theme: BroUserTheme | null;
     selectRows<T extends object>(rows: T[]): void;
     addEventListener<T extends object = BroRow, A extends string = string>(type: "bro-action", listener: (this: TableBroHTMLElement, event: CustomEvent<BroActionDetail<T, A>>) => void, options?: boolean | AddEventListenerOptions): void;
     addEventListener<K extends keyof TableBroHTMLElementEventMap>(type: K, listener: (this: TableBroHTMLElement, event: TableBroHTMLElementEventMap[K]) => void, options?: boolean | AddEventListenerOptions): void;

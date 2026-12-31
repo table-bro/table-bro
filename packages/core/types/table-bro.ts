@@ -12,6 +12,9 @@ export type {BroRow};
  * @group Element
  */
 export interface TableBroHTMLElement extends HTMLElement {
+  /** The theme of this table; reflects the theme attribute. null returns the theme from config.theme. */
+  theme: BroUserTheme | null;
+
   /**
    * Creates the table with its columns, its first rows and its config. New columns or a new config need a new table.
    * @param options - the columns, the rows and the config; without rows the table shows its loading state
@@ -40,8 +43,6 @@ export interface TableBroHTMLElement extends HTMLElement {
    */
   setState(state: BroTableState): void;
 
-  /** The theme of this table; reflects the theme attribute. null returns the theme from config.theme. */
-  theme: BroUserTheme | null;
   /**
    * Selects rows of a table with rowSelection in place of its selection; the table finds them by their ids, else by their
    * objects. A row that the server mode has not loaded is left out. An empty array clears the selection, as after an action
