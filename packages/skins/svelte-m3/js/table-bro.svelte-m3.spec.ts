@@ -4,8 +4,8 @@ import {mount, unmount}                      from 'svelte';
 import {afterEach, describe, expect, it, vi} from 'vitest';
 import {userEvent}                           from 'vitest/browser';
 
-import OrdersTable                                                                                       from './orders-table.fixture.svelte';
-import {attachM3SvelteTooltip, m3SvelteSkinConfig, setTagsTexts, withRowSelection, withSwitch, withTags} from './table-bro.svelte-m3';
+import OrdersTable                                                                                                           from './orders-table.fixture.svelte';
+import {attachM3SvelteTooltip, m3SvelteSkinConfig, setTagsTexts, withRowContextMenu, withRowSelection, withSwitch, withTags} from './table-bro.svelte-m3';
 
 // The CSS of the core and of the skin from their builds: the table measures its columns in them. The theme of M3
 // Svelte is the one of the application: its styles come with its components, which the specs compile
@@ -17,6 +17,7 @@ const {default: coreCss} = <{default: string}>await import(/* @vite-ignore */ co
 // The optional elements, as a page with tags and switches defines them after the import of the skin
 withTags();
 withRowSelection();
+withRowContextMenu();
 withSwitch();
 
 // The elements of the skin m3-svelte, as the table creates them: with the config of a table
@@ -458,5 +459,59 @@ describe('a table of the skin m3-svelte', () => {
     await vi.waitFor(() => expect(table?.querySelector('bro-m3-svelte-paginator select')).toBeInstanceOf(HTMLElement));
 
     void unmount(component);
+  });
+});
+
+describe('the context menu of a row in the M3 skin', () => {
+  const options = [
+    {value: 'open', title: 'Open', disabled: true},
+    {value: 'copy', title: 'Copy', trailingText: 'C'},
+    {divider: true},
+    {header: 'Department'},
+    {value: 'design', title: 'Design', type: 'radio', checked: true},
+    {value: 'hidden', title: 'Show hidden', type: 'checkbox'}
+  ];
+  const items = () => Array.from(document.querySelectorAll<HTMLElement>('[role^="menuitem"]'));
+
+  function menu(): {closed: (string | null)[]; el: HTMLElement} {
+    const el = document.createElement('bro-m3-svelte-row-context-menu');
+    const closed: (string | null)[] = [];
+
+    Object.assign(el, {config, options, label: 'Actions of Ivan', anchor: {x: 20, y: 20, width: 0, height: 0}});
+    el.addEventListener('bro-menu', event => closed.push((<CustomEvent<string | null>>event).detail));
+    document.body.append(el);
+
+    return {closed, el};
+  }
+
+  /** The table removes the element, which takes its menu out of the body of the page. */
+  async function remove(el: HTMLElement): Promise<void> {
+    el.remove();
+    await Promise.resolve();
+  }
+
+  it('opens at once with its items, the focus on the first one that is not disabled, and sends the value of the chosen one', async () => {
+    const {closed, el} = menu();
+
+    await vi.waitFor(() => expect(document.activeElement).toBe(items()[1]));
+    expect(items().map(item => [item.getAttribute('role'), item.getAttribute('aria-checked')])).toEqual([
+      ['menuitem', null], ['menuitem', null], ['menuitemradio', 'true'], ['menuitemcheckbox', 'false']
+    ]);
+    expect(document.querySelector('[role="menu"]')!.getAttribute('aria-label')).toBe('Actions of Ivan');
+    expect(document.body.textContent).toContain('Department');
+
+    items()[2].click();
+    await vi.waitFor(() => expect(closed).toEqual(['design']));
+    await remove(el);
+  });
+
+  it('sends null once when a key closes it', async () => {
+    const {closed, el} = menu();
+
+    await vi.waitFor(() => expect(document.activeElement).toBe(items()[1]));
+    document.activeElement!.dispatchEvent(new KeyboardEvent('keydown', {key: 'Tab', bubbles: true, cancelable: true}));
+
+    await vi.waitFor(() => expect(closed).toEqual([null]));
+    await remove(el);
   });
 });

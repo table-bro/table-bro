@@ -64,6 +64,12 @@ export const m3SvelteSkinConfig = {
     progressBar: {
       selector: 'bro-m3-svelte-progress-bar'
     },
+    rowContextMenu: {
+      selector: 'bro-m3-svelte-row-context-menu',
+      beforeRender: (button: Element) => {
+        button.setAttribute('icon', 'more_vert');
+      }
+    },
     sortHeader: {
       selector: 'bro-m3-svelte-sort-header',
       contentSelector: '.bro-m3-svelte-sort-header-content'

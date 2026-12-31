@@ -1,10 +1,11 @@
-import {registerSkin, useRowSelection} from '@table-bro/core';
+import {registerSkin, useRowContextMenu, useRowSelection} from '@table-bro/core';
 
 import {BroM3SvelteButtonComponent}                                from './bro-button.svelte-m3';
 import {BroM3SvelteCheckboxComponent}                              from './bro-checkbox.svelte-m3';
 import {defineElement}                                             from './bro-m3-svelte-element';
 import {BroM3SveltePaginatorComponent}                             from './bro-paginator.svelte-m3';
 import {BroM3SvelteProgressBarComponent}                           from './bro-progress-bar.svelte-m3';
+import {BroM3SvelteRowContextMenuComponent}                        from './bro-row-context-menu.svelte-m3';
 import {BroM3SvelteSortHeaderComponent}                            from './bro-sort-header.svelte-m3';
 import {BroM3SvelteSwitchComponent}                                from './bro-switch.svelte-m3';
 import {BroM3SvelteTagsComponent, type BroTagsTexts, setTagsTexts} from './bro-tags.svelte-m3';
@@ -36,6 +37,16 @@ registerSkin('m3-svelte', m3SvelteSkinConfig);
 export function withTags(options: {texts?: Partial<BroTagsTexts>} = {}): void {
   setTagsTexts(options.texts ?? {});
   defineElement('bro-m3-svelte-tags', BroM3SvelteTagsComponent);
+}
+
+/**
+ * Connects the context menu of the rows (rowContextMenu of the config) and defines its element bro-m3-svelte-row-context-menu, a
+ * menu of M3 Svelte, unless it is defined. A page without the call does not carry the code of the menu.
+ * @since 1.4.0
+ */
+export function withRowContextMenu(): void {
+  useRowContextMenu();
+  defineElement('bro-m3-svelte-row-context-menu', BroM3SvelteRowContextMenuComponent);
 }
 
 /**

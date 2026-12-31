@@ -1,0 +1,25 @@
+@use "../type" as *;
+
+@mixin styles {
+  // The button is in line with the buttons of the toolbar and of the paginator. Its offset takes no part in the width of
+  // the column: a negative margin makes the cells of the body narrower than the header
+  .bro-row-context-menu-button {
+    position: relative;
+    right: -.5rem;
+
+    overflow: visible;
+  }
+
+  .bro-m3-svelte-row-context-menu-items {
+    display: contents;
+  }
+
+  // The title of a group, the label of a small title of Material
+  .bro-m3-svelte-row-context-menu-header {
+    padding: .5rem .75rem;
+
+    color: var(--m3c-on-surface-variant);
+
+    @include m3-title-small;
+  }
+}

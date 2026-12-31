@@ -56,6 +56,10 @@ export declare const m3SvelteSkinConfig: {
         progressBar: {
             selector: string;
         };
+        rowContextMenu: {
+            selector: string;
+            beforeRender: (button: Element) => void;
+        };
         sortHeader: {
             selector: string;
             contentSelector: string;
@@ -111,6 +115,7 @@ export declare function attachM3SvelteTooltip(target: HTMLElement, text: string 
 export declare function withTags(options?: {
     texts?: Partial<BroTagsTexts>;
 }): void;
+export declare function withRowContextMenu(): void;
 export declare function withRowSelection(): void;
 export declare function withSwitch(): void;
 export type { BroM3SvelteTooltipOptions, BroM3SvelteTooltipPosition, BroTagsTexts };

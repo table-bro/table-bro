@@ -9,6 +9,7 @@
 
 @use "./skin/shared/table-bro/details" as shared-details;
 @use "./skin/shared/table-bro/filter-drawer" as shared-filter-drawer;
+@use "./skin/shared/table-bro/row-context-menu" as shared-row-context-menu;
 @use "./skin/shared/table-bro/shadows" as shared-shadows;
 @use "./skin/shared/table-bro/state" as shared-state;
 @use "./skin/shared/table-bro/table" as shared-table;
@@ -17,6 +18,7 @@
 @use "./skin/svelte-m3/table-bro/elements" as m3-elements;
 @use "./skin/svelte-m3/table-bro/paginator" as m3-paginator;
 @use "./skin/svelte-m3/table-bro/progress-bar" as m3-progress-bar;
+@use "./skin/svelte-m3/table-bro/row-context-menu" as m3-row-context-menu;
 @use "./skin/svelte-m3/table-bro/sort-header" as m3-sort-header;
 @use "./skin/svelte-m3/table-bro/switch" as m3-switch;
 @use "./skin/svelte-m3/table-bro/table" as m3-table;
@@ -30,6 +32,7 @@
 #{$bro-skin} {
   @include shared-details.styles;
   @include shared-filter-drawer.styles;
+  @include shared-row-context-menu.styles;
   @include shared-shadows.styles;
   @include shared-state.styles;
   @include shared-table.styles;
@@ -51,6 +54,7 @@
   @include m3-checkbox.styles;
   @include m3-paginator.styles;
   @include m3-progress-bar.styles;
+  @include m3-row-context-menu.styles;
   @include m3-sort-header.styles;
   @include m3-switch.styles;
   @include m3-table.styles;
