@@ -5,6 +5,7 @@ import {detailsPages}        from './pages/details/index.js';
 import {filteringPages}      from './pages/filtering/index.js';
 import {frameworksPages}     from './pages/frameworks/index.js';
 import {gettingStartedPages} from './pages/getting-started/index.js';
+import {selectionPages}      from './pages/selection/index.js';
 import {ssrPages}            from './pages/ssr/index.js';
 
 /** A file of code of a page of Docs, which the text of the page shows. */
@@ -34,7 +35,7 @@ export interface BroDocPage {
 }
 
 /** The pages of Docs, in the order of reading. Island Details have their own pages on the site, apart from this package. */
-export const docPages: BroDocPage[] = [...gettingStartedPages, ...basicsPages, ...designPages, ...detailsPages, ...filteringPages, ...frameworksPages, ...ssrPages, ...accessibilityPages];
+export const docPages: BroDocPage[] = [...gettingStartedPages, ...basicsPages, ...designPages, ...detailsPages, ...filteringPages, ...selectionPages, ...frameworksPages, ...ssrPages, ...accessibilityPages];
 
 /** The text of a page as Markdown: without the marks of its parts, with its files of code in code blocks. */
 export function docPageMarkdown(page: BroDocPage): string {
