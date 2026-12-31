@@ -2,7 +2,8 @@
 
 ## 1.4.0
 
-Multi-row selection, a context menu of the rows, and a failed page that keeps the loaded rows.
+Multi-row selection, a context menu of the rows, the contract of the paid module Inline Editing, and a failed page that
+keeps the loaded rows.
 
 ### Added
 
@@ -15,7 +16,13 @@ Multi-row selection, a context menu of the rows, and a failed page that keeps th
 - `showToast()` shows a short text over the paginator, with one action, as Undo.
 - The button Retry under a failure sends the failed query again in the server mode. `components.state.retry` turns it
   off, or on for a table without the server mode, which sends `bro-state-retry`.
-- `selectRows()` and `showToast()` of `TableBroNg` in `@table-bro/angular`.
+- The contract of Inline Editing, the paid module `@table-bro-extended/inline-editing`: `editor` and `placeholder` of a
+  column, `rowAdd` of the config, the texts `cellEditor`, the methods `updateRow()`, `rejectEdit()`, `openRowDraft()`,
+  `addRow()`, `rejectRow()`, `removeRow()` and `setRowState()`, and the events `bro-row-edit`, `bro-row-add` and
+  `bro-row-remove-undo`. A table that asks for the editing without the module shows its fail state and sends `bro-error`
+  with the code `inline-editing-missing`.
+- The framework skins export their base elements, for elements of your own on the same component library.
+- `TableBroNg` in `@table-bro/angular` has the new methods of the table.
 - `@table-bro/mcp` documents the new options and has the pages Multi-row selection and Row context menu.
 
 All seven skins have the selection and the menu. An application that does not connect them does not carry their code.
@@ -27,6 +34,8 @@ All seven skins have the selection and the menu. An application that does not co
 ### Fixed
 
 - The columns keep their widths when rows only leave the table, as by a deletion, or only come back to it.
+- The last chip of a cell of tags in the skin `mat` shows again when it has room.
+- The paginator of the skin `mat` keeps the page of the table when the table changes it by itself.
 
 ## 1.3.1
 
