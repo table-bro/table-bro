@@ -1,7 +1,7 @@
 import {isPlatformBrowser}                                                                                                                                                 from '@angular/common';
 import {ChangeDetectionStrategy, Component, type ComponentRef, DestroyRef, effect, ElementRef, EnvironmentInjector, inject, input, NgZone, output, PLATFORM_ID, untracked} from '@angular/core';
 
-import {type BroActionDetail, type BroCol, type BroConfig, type BroEmptyState, type BroFilters, type BroQuery, type BroToast, type BroUserTheme, dispatchAction, events, getSkin, type TableBroHTMLElement} from '@table-bro/core';
+import {type BroActionDetail, type BroAddRowOptions, type BroCol, type BroConfig, type BroEmptyState, type BroFilters, type BroQuery, type BroRemoveRowOptions, type BroRowEditData, type BroRowState, type BroToast, type BroUserTheme, dispatchAction, events, getSkin, type TableBroHTMLElement} from '@table-bro/core';
 
 import {prerenderTableBroNg, TABLE_BRO_ELEMENTS} from './table-bro-prerender';
 import type {BroServerFacade}                    from './table-bro.facade';
@@ -160,6 +160,78 @@ export class TableBroNg<MODEL extends object> implements BroServerFacade<MODEL> 
    */
   showToast(toast: BroToast | null): void {
     this.ngZone.runOutsideAngular(() => this.tableBro?.showToast(toast));
+  }
+
+  /**
+   * Takes back an edit that the server refused: the cell shows its previous value and the error, and an editor that the user
+   * has opened meanwhile stays.
+   * @param edit - the data of the event bro-row-edit
+   * @param errors - the messages by the names of the fields, none for an error that belongs to no field
+   * @param message - the message next to the paginator, the errors of the fields by default
+   * @since 1.4.0
+   */
+  rejectEdit(edit: BroRowEditData<MODEL>, errors?: Record<string, string>, message?: string): void {
+    this.ngZone.runOutsideAngular(() => this.tableBro?.rejectEdit(edit, errors, message));
+  }
+
+  /**
+   * Opens the draft of a new row, as the button of the toolbar with the event rowAddOpenEvent does.
+   * @since 1.4.0
+   */
+  openRowDraft(): void {
+    this.ngZone.runOutsideAngular(() => this.tableBro?.openRowDraft());
+  }
+
+  /**
+   * Adds the row that the application has saved in its place, and closes the draft.
+   * @param row - the saved row
+   * @param options - its position in the server mode, and what the table does for a row of another user
+   * @since 1.4.0
+   */
+  addRow(row: MODEL, options?: BroAddRowOptions): void {
+    this.ngZone.runOutsideAngular(() => this.tableBro?.addRow(row, options));
+  }
+
+  /**
+   * Keeps the draft open and shows why the application has not saved it.
+   * @param errors - the messages by the names of the fields, none for an error that belongs to no field
+   * @param message - the message next to the paginator, the errors of the fields by default
+   * @since 1.4.0
+   */
+  rejectRow(errors?: Record<string, string>, message?: string): void {
+    this.ngZone.runOutsideAngular(() => this.tableBro?.rejectRow(errors, message));
+  }
+
+  /**
+   * Takes a row out of the table, as after the server deleted it.
+   * @param row - the row that the table shows
+   * @param options - undo: false for a row that another user has deleted
+   * @since 1.4.0
+   */
+  removeRow(row: MODEL, options?: BroRemoveRowOptions): void {
+    this.ngZone.runOutsideAngular(() => this.tableBro?.removeRow(row, options));
+  }
+
+  /**
+   * Shows the progress under a row while the page works on it, as while its server deletes it. removeRow() ends it, or the
+   * state 'idle' after a failed request.
+   * @param row - the row that the table shows
+   * @param state - 'loading' or 'idle'
+   * @param message - the message next to the paginator, as why the server has not deleted the row
+   * @since 1.4.0
+   */
+  setRowState(row: MODEL, state: BroRowState, message?: string): void {
+    this.ngZone.runOutsideAngular(() => this.tableBro?.setRowState(row, state, message));
+  }
+
+  /**
+   * Shows a row in the place of another one, as after an edit that the server has not taken.
+   * @param row - the row to show
+   * @param previousRow - the row that the table shows
+   * @since 1.4.0
+   */
+  updateRow(row: MODEL, previousRow: MODEL): void {
+    this.ngZone.runOutsideAngular(() => this.tableBro?.updateRow(row, previousRow));
   }
 
   private createTableBro(cols: BroCol<MODEL>[], conf: BroConfig<MODEL>, tableId?: string) {

@@ -26,7 +26,7 @@ beforeEach(() => {
 
   calls = [];
 
-  for (const method of ['configure', 'replaceRows', 'appendRows', 'setState']) {
+  for (const method of ['configure', 'replaceRows', 'appendRows', 'setState', 'openRowDraft', 'addRow', 'rejectEdit', 'rejectRow', 'removeRow', 'setRowState', 'updateRow']) {
     vi.spyOn(prototype, method).mockImplementation(function (this: TableBroHTMLElement, ...args: unknown[]): void {
       calls.push({method, args, table: this});
     });
@@ -158,6 +158,26 @@ describe('TableBroNg', () => {
 
     expect(calls[0].table).not.toBe(prerendered);
     expect(fixture.nativeElement.firstElementChild).toBe(calls[0].table);
+  });
+
+  it('gives the answers of the page to the editing to the table', async () => {
+    const {componentInstance} = await create({rows: []});
+    const row = {name: 'a'};
+    const previousRow = {name: 'b'};
+
+    calls = [];
+    componentInstance.openRowDraft();
+    componentInstance.rejectRow({name: 'Taken'}, 'Not saved');
+    componentInstance.addRow(row, {position: 1});
+    componentInstance.setRowState(row, 'loading');
+    componentInstance.removeRow(row, {undo: false});
+    componentInstance.updateRow(row, previousRow);
+
+    const edit = {col: cols[0], changes: row, row, previousRow};
+
+    componentInstance.rejectEdit(edit, {name: 'Taken'});
+
+    expect(methods(calls)).toEqual([['openRowDraft'], ['rejectRow', {name: 'Taken'}, 'Not saved'], ['addRow', row, {position: 1}], ['setRowState', row, 'loading', undefined], ['removeRow', row, {undo: false}], ['updateRow', row, previousRow], ['rejectEdit', edit, {name: 'Taken'}, undefined]]);
   });
 
   it('emits the query of the server mode and the other actions of the table', async () => {

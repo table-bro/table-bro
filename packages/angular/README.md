@@ -206,6 +206,20 @@ Since 1.4.0 the component, as `viewChild.required(TableBroNg)` gives it, has two
 A new `cols` or `conf` creates a new table without the selection of the previous one, and `action` tells it by
 `bro-selection-change` with empty `rows`.
 
+## Methods
+
+The answers of the page to the actions of the editing, on the component by `viewChild.required(TableBroNg)`. Since 1.4.0.
+
+| Method | Meaning |
+| --- | --- |
+| `openRowDraft()` | Opens the draft of a new row, as the button of the toolbar with `events.rowAddOpenEvent` does |
+| `addRow(row)` | Adds the row that the server saved, after the action `bro-row-add` |
+| `rejectEdit(edit, errors, message)` | Takes back an edit that the server refused: the cell shows its previous value and the error |
+| `rejectRow(errors, message)` | Keeps the draft open with the errors of the server by the fields, or with a message for an error of no field |
+| `setRowState(row, state, message)` | `'loading'` shows the progress under a row while the server deletes it, `'idle'` ends it after a failed request |
+| `removeRow(row)` | Takes a row out of the table, as after the server deleted it |
+| `updateRow(row, previousRow)` | Shows a row in the place of another one, as the previous row after an edit that the server refused |
+
 ## Contracts
 
 `BroFacade`, `BroServerFacade` describe the wrapper; `BroContainer`, `BroServerContainer` describe the page
