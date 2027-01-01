@@ -18,7 +18,7 @@ const {values: {check, samples, target, types}} = parseArgs({options: {
 }});
 
 /** The files of an example in the order of its tabs: the components, the data and the config, their elements, the server, the setup of the skin. */
-const order = file => ['orders.ts', 'employees.ts', 'app-avatar.ts', 'queries.ts', 'api.ts', 'skin.ts', 'app.config.ts'].indexOf(file) + 1;
+const order = file => ['orders.ts', 'employees.ts', 'app-avatar.ts', 'queries.ts', 'api.ts', 'elements.d.ts', 'skin.ts', 'app.config.ts', 'angular.json'].indexOf(file) + 1;
 /** The name of a file for the order of the components: a component of a framework before its element, as AddressForm.vue before address-form.ts. */
 const nameOf = file => `${path.parse(file).name.replaceAll('-', '').toLowerCase()} ${path.extname(file) === '.ts'}`;
 

@@ -28,6 +28,7 @@ export const frameworkNames: Record<BroDocFramework, string> = {
 /** The names of Bootstrap in the code of Vanilla JS, and what the skin HTML has in their place. */
 const nativeNames: [RegExp, string][] = [
   [/skin: 'bs'/, 'skin: \'nv\''],
+  [/'skin', 'bs'/, '\'skin\', \'nv\''],
   [/([/.])bootstrap(?=['.])/g, '$1native'],
   [/\bbro-bs-/g, 'bro-nv-'],
   [/ class="(?:form-label|form-control|invalid-feedback d-block)"/g, '']

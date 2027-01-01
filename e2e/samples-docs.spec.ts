@@ -97,4 +97,30 @@ for (const framework of frameworks) {
     await expect(rows.first()).toContainText('Order 1');
     expect(errors).toEqual([]);
   });
+
+  test(`the example custom-user-filters in ${framework} filters the rows by the switch of the page`, async ({page}) => {
+    const errors = await openExample(page, framework, 'custom-user-filters');
+    const rows = bodyTable(page.locator('table-bro')).locator('tbody > tr[data-row-number]');
+    const price50Plus = page.getByLabel('Price $50+');
+
+    await expect(rows).toHaveCount(3);
+    await price50Plus.click({force: true});
+    await expect(rows).toHaveCount(2);
+    await price50Plus.click({force: true});
+    await expect(rows).toHaveCount(3);
+    expect(errors).toEqual([]);
+  });
+
+  test(`the example filter-drawer in ${framework} filters the rows by the fields of the drawer`, async ({page}) => {
+    const errors = await openExample(page, framework, 'filter-drawer');
+    const rows = bodyTable(page.locator('table-bro')).locator('tbody > tr[data-row-number]');
+
+    await expect(rows).toHaveCount(3);
+    await page.locator('table-bro').getByRole('button', {name: 'Filters'}).click();
+    await page.locator('input[name="priceFrom"]').fill('50');
+    await expect(rows).toHaveCount(2);
+    await page.getByRole('button', {name: 'Clear'}).last().click();
+    await expect(rows).toHaveCount(3);
+    expect(errors).toEqual([]);
+  });
 }
