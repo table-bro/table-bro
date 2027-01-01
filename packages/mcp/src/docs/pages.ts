@@ -43,14 +43,14 @@ export const docPages: BroDocPage[] = [...gettingStartedPages, ...basicsPages, .
 
 /** The text of a page as Markdown: without the marks of its parts, with its files of code in code blocks. */
 export function docPageMarkdown(page: BroDocPage): string {
-  const fileOf = (name: string): BroDocFile => [...page.files, ...(page.examples ?? []).flatMap(example => example.files.angular)].find(item => item.file === name)!;
+  const codeBlock = ({file, language, code}: BroDocFile, indent = ''): string =>
+    `${indent}${file}:\n\n${indent}\`\`\`${language}\n${code.trimEnd().replace(/^(?=.)/gm, indent)}\n${indent}\`\`\``;
 
   return page.text
-    .replace(/^\{\{example:(.+)\}\}$/gm, (line: string, name: string) => page.examples!.find(example => example.name === name)!.files.angular.map(({file}) => `{{${file}}}`).join('\n\n'))
     .replace(/^<!-- .+ -->\n(\n)?/gm, '')
-    .replace(/^( *)\{\{(.+)\}\}$/gm, (line: string, indent: string, file: string) => {
-      const code = fileOf(file);
+    .replace(/^( *)\{\{(.+)\}\}$/gm, (line: string, indent: string, name: string) => {
+      const example = page.examples?.find(item => name === `example:${item.name}`);
 
-      return `${indent}${file}:\n\n${indent}\`\`\`${code.language}\n${code.code.trimEnd().replace(/^(?=.)/gm, indent)}\n${indent}\`\`\``;
+      return example ? example.files.angular.map(file => codeBlock(file, indent)).join('\n\n') : codeBlock(page.files.find(({file}) => file === name)!, indent);
     });
 }

@@ -20,7 +20,11 @@ import {docPages}     from './pages.js';
 const root = fileURLToPath(new URL('../../../../', import.meta.url));
 const styles = ['core', 'skins/angular-material', 'skins/bootstrap', 'skins/native'].map(folder => path.join(root, 'packages', folder, 'styles'));
 
-const docFiles = docPages.flatMap(page => [...page.files, ...(page.examples ?? []).flatMap(example => example.files.angular)].map(docFile => ({page: page.path, ...docFile})));
+/** The files of the pages, and the ones of Angular of their examples, each example in a folder of its own. */
+const docFiles = docPages.flatMap(page => [
+  ...page.files.map(docFile => ({page: page.path, ...docFile})),
+  ...(page.examples ?? []).flatMap(({name, files}) => files.angular.map(docFile => ({page: `${page.path}/${name}`, ...docFile})))
+]);
 
 /** The pages of Server-side rendering with a sample project: Angular SSR, Preact (Astro), Next.js, SolidStart, SvelteKit and Nuxt. */
 const ssrSamples: Record<string, string> = {
@@ -177,7 +181,7 @@ describe('the files of code of Docs', () => {
     }
   });
 
-  it('of the examples in the other frameworks are the files of samples/docs', () => {
+  it('of the examples are the files of samples/docs', () => {
     expect(() => execFileSync('node', ['scripts/sync-docs-examples.mjs', '--check'], {cwd: root, stdio: 'pipe'})).not.toThrow();
   });
 

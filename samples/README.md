@@ -31,8 +31,8 @@ project per framework:
   from jsDelivr by an import map, and `npm run build:samples` copies the folder as it is;
 - `frameworks`: a Vite project per framework, `preact`, `react`, `solid`, `svelte` and `vue`, each with Bootstrap
   and `@table-bro/bootstrap`; StackBlitz opens each folder as it is;
-- `docs`: the code of the examples of Docs, a Vite project per framework: `react`, `solid`, `svelte` and `vue` with the
-  skin of the framework, and `vanilla` with Bootstrap. An example is a folder of `src`, as `src/multi-row-selection`, and
+- `docs`: the code of the examples of Docs, a project per framework: `angular` of Angular CLI, `react`, `solid`, `svelte`
+  and `vue` of Vite with the skin of the framework, and `vanilla` with Bootstrap. An example is a folder of `src`, as `src/multi-row-selection`, and
   the address `?example=multi-row-selection` opens it. `npm run sync:docs-examples` writes the files into
   `@table-bro/mcp`, from which the site and the MCP server show them.
 

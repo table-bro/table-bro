@@ -10,7 +10,7 @@ import {bodyTable} from './table-bro.fixtures';
 
 const dist = path.join(__dirname, '../dist/samples/docs');
 const origin = 'http://samples.localhost';
-const frameworks = ['react', 'solid', 'svelte', 'vue', 'vanilla'];
+const frameworks = ['angular', 'react', 'solid', 'svelte', 'vue', 'vanilla'];
 
 /**
  * Opens an example in a framework from the built files and returns the errors of its page.

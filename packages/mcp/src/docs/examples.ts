@@ -5,15 +5,14 @@ import type {BroDocFile} from './pages.js';
 /** The framework of the code of an example. */
 export type BroDocFramework = 'angular' | 'react' | 'solid' | 'svelte' | 'vue' | 'vanilla';
 
-/** The files of an example in each framework but Angular, from samples/docs. */
-export type BroDocExampleFiles = Record<Exclude<BroDocFramework, 'angular'>, BroDocFile[]>;
+/** The files of an example in each framework, from samples/docs: the component is the first one. */
+export type BroDocExampleFiles = Record<BroDocFramework, BroDocFile[]>;
 
 /** An example of a page in every framework: the text shows it by the line {{example:name}}. */
 export interface BroDocExample {
   /** The name of the example, unique on its page, and its folder in samples/docs. */
   name: string;
-  /** The files by the framework, the first one the component. */
-  files: BroDocExampleFiles & {angular: BroDocFile[]};
+  files: BroDocExampleFiles;
 }
 
 /** The framework of the code on the pages of a skin: the one of its component library. */

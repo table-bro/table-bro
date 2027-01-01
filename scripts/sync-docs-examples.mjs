@@ -1,6 +1,6 @@
 // Writes the code of the examples of Docs for each framework into packages/mcp/src/docs/examples/<example>.ts, from the
 // projects of samples/docs, which npm run build:samples compiles: the files of samples/docs/<framework>/src/<example>,
-// the component first. The code of Angular is in the pages themselves. Run after a change of these files; --check only
+// the component first. Run after a change of these files; --check only
 // tells whether the modules are the ones of the files, and fails when they are not. The site runs it for its examples of
 // the paid modules, with --samples, --target and --types of its own.
 import fs          from 'node:fs';
@@ -9,7 +9,7 @@ import {parseArgs} from 'node:util';
 
 import {root} from './check-pack.mjs';
 
-const frameworks = ['react', 'solid', 'svelte', 'vue', 'vanilla'];
+const frameworks = ['angular', 'react', 'solid', 'svelte', 'vue', 'vanilla'];
 const {values: {check, samples, target, types}} = parseArgs({options: {
   check: {type: 'boolean', default: false},
   samples: {type: 'string', default: path.join(root, 'samples/docs')},
@@ -17,8 +17,8 @@ const {values: {check, samples, target, types}} = parseArgs({options: {
   types: {type: 'string', default: '../examples.js'}
 }});
 
-/** The files of an example in the order of its tabs: the component, the data and the config, the server, the setup of the skin. */
-const order = file => (/table\.\w+$/i.test(file) ? 0 : ['orders.ts', 'queries.ts', 'api.ts', 'skin.ts'].indexOf(file) + 1);
+/** The files of an example in the order of its tabs: the components, the data and the config, their elements, the server, the setup of the skin. */
+const order = file => ['orders.ts', 'employees.ts', 'app-avatar.ts', 'queries.ts', 'api.ts', 'skin.ts', 'app.config.ts'].indexOf(file) + 1;
 
 const escape = code => code.replace(/\\/g, '\\\\').replace(/`/g, '\\`').replace(/\$\{/g, '\\${');
 const examples = [...new Set(frameworks.flatMap(framework => fs.readdirSync(path.join(samples, framework, 'src'), {withFileTypes: true}).filter(entry => entry.isDirectory()).map(entry => entry.name)))].sort();
