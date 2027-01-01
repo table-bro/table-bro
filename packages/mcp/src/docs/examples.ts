@@ -67,6 +67,7 @@ const bootstrapNames: [RegExp, string][] = [
   [/skin: 'mat'/, 'skin: \'bs\''],
   [/skin="[\w-]+"/, 'skin="bs"'],
   [/\bbro-mat-/g, 'bro-bs-'],
+  [/@table-bro\/(?:react-mui|solid-suid|svelte-m3|vue-vuetify)\b/g, '@table-bro/bootstrap'],
   [/\/lottie\/mat\//g, '/lottie/bs/'],
   // The buttons and the menus of Bootstrap have texts, without the icons of a font
   [/^ *buttonTooltip: .*\n/gm, ''],
@@ -79,11 +80,10 @@ const bootstrapNames: [RegExp, string][] = [
 
 /** The names of React in the code, and what Preact has in their place. */
 const preactNames: [RegExp, string][] = [
-  [/import \{createRoot, type Root\} +from 'react-dom\/client';\n/, ''],
-  [/import \{flushSync\} +from 'react-dom';\n/, 'import {render} from \'preact\';\n'],
-  [/^ *private root\?: Root;\n\n/m, ''],
-  [/ *this\.root = createRoot\(this\);\n.*\n( *)flushSync\(\(\) => this\.root!\.render\((.*)\)\);/, '$1render($2, this);'],
-  [/this\.root!\.unmount\(\)/, 'render(null, this)'],
+  // createRoot() and flushSync() of a Custom Element
+  [/from 'react-dom(\/client)?'/g, 'from \'preact/compat$1\''],
+  [/, type Root\b/, ''],
+  [/\?: Root;/, '?: ReturnType<typeof createRoot>;'],
   [/import type \{DetailedHTMLProps, HTMLAttributes\} from 'react'/, 'import type {HTMLAttributes} from \'preact\''],
   [/declare module 'react'/, 'declare module \'preact\''],
   [/DetailedHTMLProps<HTMLAttributes<(\w+)>, \1>/, 'HTMLAttributes<$1>'],

@@ -186,7 +186,7 @@ describe('the knowledge of the MCP and the sources of Table, Bro', () => {
   });
 
   it('defines in the code of Docs only tags with the prefix bro-cell-, which the library leaves to the application', () => {
-    const defined = docPages.flatMap(page => page.files.flatMap(file => Array.from(file.code.matchAll(/customElements\.(?:define|get)\(\s*'([a-z0-9-]+)'/g), match => `${page.path}: ${match[1]}`)));
+    const defined = docPages.flatMap(page => [...page.files, ...(page.examples ?? []).flatMap(({files}) => Object.values(files).flat())].flatMap(file => Array.from(file.code.matchAll(/customElements\.(?:define|get)\(\s*'([a-z0-9-]+)'/g), match => `${page.path}: ${match[1]}`)));
 
     expect(defined.length).toBeGreaterThan(0);
     expect(defined.filter(item => !item.includes(': bro-cell-'))).toEqual([]);

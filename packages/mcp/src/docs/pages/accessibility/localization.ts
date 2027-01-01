@@ -1,3 +1,5 @@
+import {languageFiles}   from '../../examples/language.js';
+import {tagsTextsFiles}  from '../../examples/tags-texts.js';
 import type {BroDocPage} from '../../pages.js';
 
 /** The page accessibility/localization of Docs. */
@@ -88,9 +90,9 @@ The filter drawer of every skin takes its title and the name of its close button
 <!-- tags -->
 #### Tags without items _since 1.2.0_
 
-A cell of tags without items shows No data. The text belongs to the tags of the skin: \`withTags({texts: {empty: 'No data'}})\` gives it, and later the signal \`empty\` of the service \`TableBroMatTagsTexts\` of \`@table-bro/angular-material\`, or \`setTagsTexts({empty})\` of \`@table-bro/bootstrap\` and \`@table-bro/native\`, changes it at any time: the tags on the page take it at once. The deprecated \`texts.noItems\` of a config still works below them.
+A cell of tags without items shows No data. The text belongs to the tags of the skin: \`withTags({texts: {empty: 'No data'}})\` gives it, and later the signal \`empty\` of the service \`TableBroMatTagsTexts\` of \`@table-bro/angular-material\`, or \`setTagsTexts({empty})\` of the package of every other skin, changes it at any time: the tags on the page take it at once. The deprecated \`texts.noItems\` of a config still works below them.
 
-{{tags.ts}}
+{{example:tags-texts}}
 
 <!-- paginator -->
 #### Paginator of Angular Material
@@ -106,9 +108,13 @@ The skin \`mat\` renders the paginator of Angular Material, which takes its text
 
 The table takes its texts with its config. A new language is a new config: \`configure({cols, rows, conf})\` with the new \`texts\`, or a new value of the input \`conf\` of \`‹table-bro-ng›\`, renders the table anew. The paginator of Angular Material takes the new labels of \`MatPaginatorIntl\` after its \`changes.next()\`, the filter drawer takes the new texts of its table, with Bootstrap and Native at its next opening, and the tags take their new text from \`TableBroMatTagsTexts\` or \`setTagsTexts()\`.
 
-{{language.ts}}`,
+{{example:language}}`,
+  examples: [
+    {name: 'tags-texts', files: tagsTextsFiles},
+    {name: 'language', files: languageFiles}
+  ],
   files: [
-    {file: 'texts.ts', language: 'ts', code: `import type {BroConfig, BroTextsConfig} from '@table-bro/core';
+    {file: 'texts.ts', language: 'ts', anySkin: true, code: `import type {BroConfig, BroTextsConfig} from '@table-bro/core';
 
 /** The numbers of the range of the paginator, as 1,234. */
 const rangeNumber = new Intl.NumberFormat('en-US');
@@ -175,15 +181,10 @@ export const texts: BroTextsConfig = {
 };
 
 export const conf: BroConfig = {
-  skin: 'bs',
+  skin: 'mat',
   texts,
   toolbarTitle: 'Orders'
 };
-`},
-    {file: 'tags.ts', language: 'ts', code: `import {withTags} from '@table-bro/bootstrap';
-
-// The tags of the skin bs, with the text of a cell without items
-withTags({texts: {empty: 'No data'}});
 `},
     {file: 'paginator-intl.ts', language: 'ts', code: `import {Injectable} from '@angular/core';
 
@@ -226,22 +227,6 @@ export const appConfig: ApplicationConfig = {
     {provide: MatPaginatorIntl, useClass: AppPaginatorIntl}
   ]
 };
-`},
-    {file: 'language.ts', language: 'ts', code: `import {setTagsTexts}                                   from '@table-bro/bootstrap';
-import type {BroCol, BroConfig, BroRow, BroTextsConfig} from '@table-bro/core';
-
-/**
- * Shows the table in another language: the new config renders the table anew, with the same columns and rows.
- * @param cols - the columns of the table
- * @param rows - the rows of the table
- * @param conf - the config of the table in its language before
- * @param texts - the texts of the table in the new language
- * @param empty - the text of a cell of tags without items in the new language
- */
-export function setLanguage(cols: BroCol[], rows: BroRow[], conf: BroConfig, texts: BroTextsConfig, empty: string): void {
-  document.querySelector('table-bro')!.configure({cols, rows, conf: {...conf, texts}});
-  setTagsTexts({empty});
-}
 `}
   ]
 };
