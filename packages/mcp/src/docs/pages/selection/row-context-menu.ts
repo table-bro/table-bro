@@ -1,4 +1,5 @@
-import type {BroDocPage} from '../../pages.js';
+import {rowContextMenuFiles} from '../../examples/row-context-menu.js';
+import type {BroDocPage}     from '../../pages.js';
 
 /** The page selection/row-context-menu of Docs. */
 export const rowContextMenuPage: BroDocPage = {
@@ -12,9 +13,7 @@ With \`rowSelection\` the menu works with the selection: on a selected row it is
 The menu is tree-shakeable: in an ESM build its code is not part of your bundle by default. Call \`withRowContextMenu()\` of the skin once at the start of the application to turn it on. It adds about 6.5 KB in Angular Material and 2 KB in the other skins, compressed with Brotli. The UMD builds, for a page without a bundler, always contain it.
 
 <!-- table-row-context-menu code -->
-{{app.config.ts}}
-
-{{row-context-menu.ts}}
+{{example:row-context-menu}}
 
 <!-- table-row-context-menu-server -->
 #### Row context menu _with server-side data loading_
@@ -71,19 +70,13 @@ Here the orders 1 and 3 are selected, and the user chose Delete in the menu of t
 With \`rowSelection\` a right click that selects its row also sends \`bro-selection-change\`, with the selected rows in \`data.rows\`.
 
 A menu closed without a choice sends nothing.`,
-  files: [
-    {file: 'app.config.ts', language: 'ts', code: `import type {ApplicationConfig} from '@angular/core';
-
-import {provideTableBroMatSkin, withRowContextMenu, withRowSelection} from '@table-bro/angular-material';
-
-// The menu works without withRowSelection() too: then it is always for one row
-export const appConfig: ApplicationConfig = {
-  providers: [
-    provideTableBroMatSkin(withRowContextMenu(), withRowSelection())
-  ]
-};
-`},
-    {file: 'row-context-menu.ts', language: 'ts', code: `import {ChangeDetectionStrategy, Component, signal} from '@angular/core';
+  examples: [
+    {
+      name: 'row-context-menu',
+      files: {
+        ...rowContextMenuFiles,
+        angular: [
+          {file: 'row-context-menu.ts', language: 'ts', code: `import {ChangeDetectionStrategy, Component, signal} from '@angular/core';
 
 import {TableBroNg}                                      from '@table-bro/angular';
 import type {BroActionDetail, BroCol, BroConfig, BroRow} from '@table-bro/core';
@@ -142,6 +135,22 @@ export class OrdersComponent {
   }
 }
 `},
+          {file: 'app.config.ts', language: 'ts', code: `import type {ApplicationConfig} from '@angular/core';
+
+import {provideTableBroMatSkin, withRowContextMenu, withRowSelection} from '@table-bro/angular-material';
+
+// The menu works without withRowSelection() too: then it is always for one row
+export const appConfig: ApplicationConfig = {
+  providers: [
+    provideTableBroMatSkin(withRowContextMenu(), withRowSelection())
+  ]
+};
+`}
+        ]
+      }
+    }
+  ],
+  files: [
     {file: 'row-context-menu_event.json', language: 'json', code: `{
   "action": "orders-delete",
   "data": {

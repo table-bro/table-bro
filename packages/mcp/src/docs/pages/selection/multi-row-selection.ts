@@ -1,5 +1,6 @@
-import {multiRowSelectionFiles} from '../../examples/multi-row-selection.js';
-import type {BroDocPage}        from '../../pages.js';
+import {multiRowSelectionServerFiles} from '../../examples/multi-row-selection-server.js';
+import {multiRowSelectionFiles}       from '../../examples/multi-row-selection.js';
+import type {BroDocPage}              from '../../pages.js';
 
 /** The columns of the orders of both files of code. */
 const cols = `  cols = signal<BroCol<Order>[]>([
@@ -27,7 +28,7 @@ The server mode has the same inputs and outputs, and needs a stable \`id\` of ea
 The toolbar of the selection takes your own buttons and menus for any action, as Archive, Export or Assign: add them to \`conf.components.toolbarSelection.buttons\`. A click sends your \`eventType\` with the selected rows, and your code does the rest.
 
 <!-- table-row-selection-server code -->
-{{multi-row-selection_server.ts}}
+{{example:multi-row-selection-server}}
 
 <!-- api -->
 #### Input: what the application gives
@@ -144,20 +145,13 @@ export const appConfig: ApplicationConfig = {
 `}
         ]
       }
-    }
-  ],
-  files: [
-    {file: 'multi-row-selection_event.json', language: 'json', code: `{
-  "action": "orders-delete",
-  "data": {
-    "rows": [
-      {"id": 1, "description": "Ergonomic Steel Chair", "price": 80},
-      {"id": 3, "description": "Sleek Granite Lamp", "price": 13}
-    ]
-  }
-}
-`},
-    {file: 'multi-row-selection_server.ts', language: 'ts', code: `import {ChangeDetectionStrategy, Component, signal, viewChild} from '@angular/core';
+    },
+    {
+      name: 'multi-row-selection-server',
+      files: {
+        ...multiRowSelectionServerFiles,
+        angular: [
+          {file: 'multi-row-selection_server.ts', language: 'ts', code: `import {ChangeDetectionStrategy, Component, signal, viewChild} from '@angular/core';
 
 import {TableBroNg}                                                from '@table-bro/angular';
 import type {BroActionDetail, BroCol, BroConfig, BroQuery, BroRow} from '@table-bro/core';
@@ -277,6 +271,21 @@ ${cols}
     this.loadedQuery = '';
 
     return this.onQueryTable({...this.lastQuery, page: 1});
+  }
+}
+`}
+        ]
+      }
+    }
+  ],
+  files: [
+    {file: 'multi-row-selection_event.json', language: 'json', code: `{
+  "action": "orders-delete",
+  "data": {
+    "rows": [
+      {"id": 1, "description": "Ergonomic Steel Chair", "price": 80},
+      {"id": 3, "description": "Sleek Granite Lamp", "price": 13}
+    ]
   }
 }
 `}

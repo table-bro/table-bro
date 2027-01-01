@@ -35,5 +35,5 @@ export const frameworkNames: Record<BroDocFramework, string> = {
 export function exampleFiles(example: BroDocExample, skin: BroSkin): BroDocFile[] {
   const files = example.files[skinFramework[skin]];
 
-  return (skin === 'nv') ? files.map(file => ({...file, code: file.code.replace('skin: \'bs\'', 'skin: \'nv\'').replace('@table-bro/bootstrap', '@table-bro/native')})) : files;
+  return (skin === 'nv') ? files.map(file => ({...file, code: file.code.replace('skin: \'bs\'', 'skin: \'nv\'').replace(/([/.])bootstrap(?=['.])/g, '$1native')})) : files;
 }

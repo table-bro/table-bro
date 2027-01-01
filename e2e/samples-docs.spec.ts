@@ -52,4 +52,49 @@ for (const framework of frameworks) {
     await expect(rows).toHaveCount(3);
     expect(errors).toEqual([]);
   });
+  test(`the example row-context-menu in ${framework} deletes the row of the menu`, async ({page}) => {
+    const errors = await openExample(page, framework, 'row-context-menu');
+    const rows = bodyTable(page.locator('table-bro')).locator('tbody > tr[data-row-number]');
+
+    await expect(rows).toHaveCount(3);
+    // The end of the first motion of the rows closes a menu that opened during it
+    await expect(async () => {
+      await rows.nth(1).locator('td').nth(1).click({button: 'right', timeout: 1000});
+      await page.locator('[role="menuitem"]', {hasText: 'Delete'}).click({timeout: 1000});
+    }).toPass();
+    await expect(rows).toHaveCount(2);
+    await expect(rows.nth(1)).toContainText('Sleek Granite Lamp');
+    expect(errors).toEqual([]);
+  });
+
+  test(`the example multi-row-selection-server in ${framework} deletes the rows on the server and restores them`, async ({page}) => {
+    const all = Array.from({length: 12}, (_, i) => ({id: i + 1, description: `Order ${i + 1}`, price: 10 + i}));
+    let orders = all;
+
+    // openExample() routes the files of the page, and these are the requests of its api.ts
+    await page.route('**/api/orders/*', route => {
+      const body = route.request().postDataJSON();
+      const action = route.request().url().split('/').pop();
+
+      if (action === 'search') {
+        return route.fulfill({json: {rows: orders.slice((body.page - 1) * body.pageSize, body.page * body.pageSize), total: orders.length}});
+      }
+
+      orders = (action === 'delete') ? orders.filter(({id}) => !body.ids.includes(id)) : all;
+
+      return route.fulfill({json: {}});
+    });
+
+    const errors = await openExample(page, framework, 'multi-row-selection-server');
+    const rows = bodyTable(page.locator('table-bro')).locator('tbody > tr[data-row-number]');
+
+    await expect(rows.first()).toContainText('Order 1');
+    await rows.first().getByRole('checkbox').click({force: true});
+    await page.getByRole('button', {name: 'Delete'}).click();
+    await expect(rows.first()).toContainText('Order 2');
+
+    await page.getByRole('button', {name: 'Undo'}).click();
+    await expect(rows.first()).toContainText('Order 1');
+    expect(errors).toEqual([]);
+  });
 }
