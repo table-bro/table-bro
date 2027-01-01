@@ -3,7 +3,7 @@
   "name": "io.github.table-bro/table-bro",
   "title": "Table, Bro",
   "description": "Pixel-perfect Material data tables for your app in one prompt, with your AI coding agent.",
-  "version": "1.4.0",
+  "version": "1.5.0",
   "websiteUrl": "https://table-bro.com/docs/ai/mcp-server",
   "repository": {
     "url": "https://github.com/table-bro/table-bro",
@@ -14,7 +14,7 @@
     {
       "registryType": "npm",
       "identifier": "@table-bro/mcp",
-      "version": "1.4.0",
+      "version": "1.5.0",
       "runtimeHint": "npx",
       "transport": {"type": "stdio"}
     }

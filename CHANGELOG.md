@@ -1,5 +1,25 @@
 # Changelog
 
+## 1.5.0
+
+Several rows leave the table together, as the selected ones after Delete.
+
+### Added
+
+- `removeRows()` takes several rows out of the table in one change, with one message and one Undo. It is a method of
+  `<table-bro>` and of `TableBroNg` in `@table-bro/angular`, and works with the paid module Inline Editing.
+- `bro-row-remove-undo` has all the rows of the deletion in `data.rows`.
+- The text `cellEditor.rowsRemoved` is the message about several rows, as 2 deleted.
+
+### Changed
+
+- `@table-bro/angular` needs `@table-bro/core` 1.5.0 or a later 1.x.
+
+### Fixed
+
+- A deleted row of the server mode keeps its check mark until it closes.
+- The row context menu and the list of the page sizes in Solid SUID are open to screen readers.
+
 ## 1.4.0
 
 Multi-row selection, a context menu of the rows, the contract of the paid module Inline Editing, and a failed page that
