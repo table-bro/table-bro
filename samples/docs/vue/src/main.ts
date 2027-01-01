@@ -1,5 +1,7 @@
 // The skin is registered before the tables
 import './skin';
+// The server of the examples with server-side data
+import './server';
 
 import {type Component, createApp, h} from 'vue';
 import {VApp}                         from 'vuetify/components/VApp';

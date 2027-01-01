@@ -1,5 +1,7 @@
 // The skin is registered before the tables
 import './skin';
+// The server of the examples with server-side data
+import './server';
 
 // The example of the address, as ?example=multi-row-selection: each has its folder
 const example = new URLSearchParams(location.search).get('example') ?? 'multi-row-selection';

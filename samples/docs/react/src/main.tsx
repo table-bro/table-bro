@@ -1,5 +1,7 @@
 // The skin is registered before the tables
 import './skin';
+// The server of the examples with server-side data
+import './server';
 
 import CssBaseline                       from '@mui/material/CssBaseline';
 import {ThemeProvider}                   from '@mui/material/styles';

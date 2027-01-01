@@ -68,33 +68,16 @@ for (const framework of frameworks) {
   });
 
   test(`the example multi-row-selection-server in ${framework} deletes the rows on the server and restores them`, async ({page}) => {
-    const all = Array.from({length: 12}, (_, i) => ({id: i + 1, description: `Order ${i + 1}`, price: 10 + i}));
-    let orders = all;
-
-    // openExample() routes the files of the page, and these are the requests of its api.ts
-    await page.route('**/api/orders/*', route => {
-      const body = route.request().postDataJSON();
-      const action = route.request().url().split('/').pop();
-
-      if (action === 'search') {
-        return route.fulfill({json: {rows: orders.slice((body.page - 1) * body.pageSize, body.page * body.pageSize), total: orders.length}});
-      }
-
-      orders = (action === 'delete') ? orders.filter(({id}) => !body.ids.includes(id)) : all;
-
-      return route.fulfill({json: {}});
-    });
-
     const errors = await openExample(page, framework, 'multi-row-selection-server');
     const rows = bodyTable(page.locator('table-bro')).locator('tbody > tr[data-row-number]');
 
-    await expect(rows.first()).toContainText('Order 1');
+    await expect(rows.first()).toContainText('Ergonomic Steel Chair');
     await rows.first().getByRole('checkbox').click({force: true});
     await page.getByRole('button', {name: 'Delete'}).click();
-    await expect(rows.first()).toContainText('Order 2');
+    await expect(rows.first()).toContainText('Handcrafted Wooden Table');
 
     await page.getByRole('button', {name: 'Undo'}).click();
-    await expect(rows.first()).toContainText('Order 1');
+    await expect(rows.first()).toContainText('Ergonomic Steel Chair');
     expect(errors).toEqual([]);
   });
 
@@ -125,13 +108,11 @@ for (const framework of frameworks) {
   });
 
   test(`the example table-states-lottie in ${framework} plays the animation of a state`, async ({page}) => {
-    await page.route('**/api/orders', route => route.fulfill({json: []}));
-
     const errors = await openExample(page, framework, 'table-states-lottie');
 
-    await expect(page.locator('table-bro')).toContainText('No data');
-    // The player has loaded the file of the package and rendered it
+    // The player has loaded the file of the package and rendered it, before the server of the project answers
     await expect(page.locator('table-bro lottie-player svg').first()).toBeAttached();
+    await expect(page.locator('table-bro')).toContainText('Ergonomic Steel Chair');
     expect(errors).toEqual([]);
   });
 

@@ -33,7 +33,9 @@ project per framework:
   and `@table-bro/bootstrap`; StackBlitz opens each folder as it is;
 - `docs`: the code of the examples of Docs, a project per framework: `angular` of Angular CLI, `react`, `solid`, `svelte`
   and `vue` of Vite with the skin of the framework, and `vanilla` with Bootstrap. An example is a folder of `src`, as `src/multi-row-selection`, and
-  the address `?example=multi-row-selection` opens it. `npm run sync:docs-examples` writes the files into
+  the address `?example=multi-row-selection` opens it, as the links to StackBlitz of Docs do. The folder `bootstrap` of an
+  example has its files with the skin Bootstrap, for the pages of the skins without a framework, and `src/server.ts`
+  emulates the server of the examples with server-side data in the browser. `npm run sync:docs-examples` writes the files into
   `@table-bro/mcp`, from which the site and the MCP server show them.
 
 A page installs the packages as its users do: `npm install`, then `npm run build` or `npm start` (`npm run dev` for Vite).

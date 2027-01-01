@@ -2,6 +2,8 @@ import {reflectComponentType} from '@angular/core';
 import {bootstrapApplication} from '@angular/platform-browser';
 
 import {examples} from './examples';
+// The server of the examples with server-side data
+import './server';
 
 // The example of the address, as ?example=multi-row-selection: each has its folder
 const example = new URLSearchParams(location.search).get('example') ?? 'multi-row-selection';
