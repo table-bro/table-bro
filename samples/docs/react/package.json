@@ -13,8 +13,8 @@
     "@emotion/styled": "^11.14.1",
     "@lottiefiles/lottie-player": "^2.0.12",
     "@mui/material": "^9.5.0",
-    "@table-bro/core": "^1.5.0",
-    "@table-bro/react-mui": "^1.5.0",
+    "@table-bro/core": "^1.6.0",
+    "@table-bro/react-mui": "^1.6.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },

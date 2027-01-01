@@ -42,7 +42,7 @@ use Table, Bro, or add its MCP server to the agent: it installs the packages, ge
 cells from one request, and checks the result.
 
 ```sh
-claude mcp add --scope project table-bro -- npx -y @table-bro/mcp@1.5.0
+claude mcp add --scope project table-bro -- npx -y @table-bro/mcp@1.6.0
 ```
 
 The setup for the other AI coding agents is in the README of
@@ -106,8 +106,8 @@ The UMD builds put the core on the `TableBro` global and the vanilla skins on `T
 Load the core first:
 
 ```html
-<script src="https://cdn.jsdelivr.net/npm/@table-bro/core@1.5.0/dist/table-bro.umd.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/@table-bro/native@1.5.0/dist/table-bro.native.umd.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@table-bro/core@1.6.0/dist/table-bro.umd.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@table-bro/native@1.6.0/dist/table-bro.native.umd.js"></script>
 ```
 
 ## CSS
@@ -615,7 +615,7 @@ table.configure({
 
 A page without a bundler loads the player by
 `<script src="https://cdn.jsdelivr.net/npm/@lottiefiles/lottie-player@2.0.12/dist/lottie-player.js"></script>` and may
-take the animations from the CDN of the package: `https://cdn.jsdelivr.net/npm/@table-bro/core@1.5.0/dist/lottie/mat`.
+take the animations from the CDN of the package: `https://cdn.jsdelivr.net/npm/@table-bro/core@1.6.0/dist/lottie/mat`.
 
 ## Styling
 

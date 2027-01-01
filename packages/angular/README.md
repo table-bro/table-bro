@@ -30,7 +30,7 @@ search, paging, sorting and row details. Tell your AI coding agent to use Table,
 agent: it installs the packages, generates the table, its setup and its cells from one request, and checks the result.
 
 ```sh
-claude mcp add --scope project table-bro -- npx -y @table-bro/mcp@1.5.0
+claude mcp add --scope project table-bro -- npx -y @table-bro/mcp@1.6.0
 ```
 
 The setup for the other AI coding agents is in the README of

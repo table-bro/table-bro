@@ -9,8 +9,8 @@
     "preview": "vite preview"
   },
   "dependencies": {
-    "@table-bro/core": "^1.5.0",
-    "@table-bro/native": "^1.5.0"
+    "@table-bro/core": "^1.6.0",
+    "@table-bro/native": "^1.6.0"
   },
   "devDependencies": {
     "@jridgewell/remapping": "^2.3.5",

@@ -1,5 +1,20 @@
 # Changelog
 
+## 1.6.0
+
+The MCP server gives the code of Docs in the framework of the project.
+
+### Added
+
+- `get_docs` of `@table-bro/mcp` takes `framework`: the pages of Docs have their code in Angular, React, Solid,
+  Svelte, Vue and Vanilla JS. Without it the code is in Angular, as before.
+- `inspect_project` returns `docsFramework`, the framework to pass to `get_docs`.
+
+### Fixed
+
+- Two snippets of `get_docs` work as they are: the output of the details in Angular, and a component of your own in a
+  cell.
+
 ## 1.5.0
 
 Several rows leave the table together, as the selected ones after Delete.
