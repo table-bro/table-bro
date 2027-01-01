@@ -211,6 +211,15 @@ export class TableBro extends BroHTMLElement implements TableBroHTMLElement {
     this.call('removeRow', controller => controller.onRemoveRow(<BroRow>row, options));
   }
 
+  /** Takes several rows of the application out of the table together, as the selected ones. */
+  removeRows<T extends object>(rows: T[], options: BroRemoveRowOptions = {}): void {
+    if (!Array.isArray(rows)) {
+      throw new TypeError('[table-bro] removeRows() takes an array of rows.');
+    }
+
+    this.call('removeRows', controller => controller.onRemoveRows(<BroRow[]>rows, options));
+  }
+
   /** The state of one row: the progress under it while the application works on it, as while its server deletes it. */
   setRowState<T extends object>(row: T, state: BroRowState, message?: string): void {
     this.call('setRowState', controller => controller.onSetRowState(<BroRow>row, state, message));

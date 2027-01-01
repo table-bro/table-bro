@@ -47,6 +47,7 @@ function connect(skin: string) {
         openRowDraft: note('openRowDraft'),
         addRow: note('addRow'),
         removeRow: note('removeRow'),
+        removeRows: note('removeRows'),
         setRowState: note('setRowState'),
         rejectEdit: note('rejectEdit'),
         rejectRow: note('rejectRow')
@@ -97,12 +98,13 @@ describe('a table with the module of the editing', () => {
     el.addRow(rows[0]);
     el.setRowState(rows[0], 'loading');
     el.removeRow(rows[0]);
+    el.removeRows(rows);
     el.rejectRow({name: 'Taken'});
     el.rejectEdit({col: {title: 'Name', name: 'name'}, changes: {name: 'Taken'}, row: rows[1], previousRow: rows[0]}, {name: 'Taken'});
     el.dispatchEvent(new CustomEvent<BroActionDetail>('bro-action', {detail: <BroActionDetail>{action: events.rowAddOpenEvent}}));
 
     // The table also announces that its rows change
-    expect(calls.filter(call => /row$|rowState$|draft$|edit$/i.test(call))).toEqual(['updateRow', 'openRowDraft', 'addRow', 'setRowState', 'removeRow', 'rejectRow', 'rejectEdit', 'openRowDraft']);
+    expect(calls.filter(call => /rows?$|rowState$|draft$|edit$/i.test(call))).toEqual(['updateRow', 'openRowDraft', 'addRow', 'setRowState', 'removeRow', 'removeRows', 'rejectRow', 'rejectEdit', 'openRowDraft']);
   });
 
   it('gives the module its rows, its cells and the changes of the rows, without a change of the objects of the application', () => {

@@ -124,6 +124,12 @@ export interface BroInlineEditing {
    */
   removeRow(row: BroRow, options: BroRemoveRowOptions): void;
   /**
+   * The body of the public removeRows().
+   * @param rows - the row objects of the application
+   * @param options - the undo
+   */
+  removeRows(rows: BroRow[], options: BroRemoveRowOptions): void;
+  /**
    * The body of the public setRowState().
    * @param row - the row object of the application
    * @param state - the progress under the row, or its end

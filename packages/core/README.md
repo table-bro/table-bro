@@ -142,6 +142,7 @@ Each package holds its own CSS. A page links the CSS of the core and of its skin
 | `rejectRow(errors, message)` | Refuses the draft of `bro-row-add`: the errors by the fields, or a message for an error of no field. Since 1.4.0 |
 | `setRowState(row, state, message)` | `'loading'` shows the progress under a row while the server deletes it, `'idle'` ends it after a failed request, with a message. Since 1.4.0 |
 | `removeRow(row, options?)` | Takes a row out of the table: it closes in its place, with a message that has Undo. In the server mode the next row comes up at the same time, see [Editing](#editing). Since 1.4.0 |
+| `removeRows(rows, options?)` | Takes several rows out of the table together, as the selected ones, with one message whose Undo opens all of them again. Since 1.5.0 |
 | `theme` | `'light'`, `'dark'` or `'auto'` for this table; reflects the `theme` attribute |
 
 All body rows have one fixed height, `--bro-row-height` of the skin. All loaded rows are in the DOM. A row may be an
@@ -436,7 +437,7 @@ is cancelled; by default it closes at once, and Undo brings it back.
 | `bro-row-edit` | `{col, changes, row, previousRow, undo}` | `rejectEdit(data, errors, message)` when its server refuses the edit |
 | `bro-row-add` | `{row, query}` | `addRow(row, {position})` with the saved row, or `rejectRow(errors, message)`, for a failed request too |
 | `bro-row-add-undo` | `{row}` | Deletes the row on its server, then calls `removeRow(row)` in the server mode |
-| `bro-row-remove-undo` | `{row, query}` | Restores the row on its server, then calls `addRow(row, {position})` in the server mode, or `rejectRow({}, message)` after a failed request: the table refreshes until then |
+| `bro-row-remove-undo` | `{row, rows, query}` | Restores the rows on its server, `rows` of `removeRows()` or the one of `removeRow()`, then calls `addRow(row, {position})` for each in the server mode, or `rejectRow({}, message)` after a failed request: the table refreshes until then |
 
 `addRow(row)` and `removeRow(row)` move the rows in the same way in both modes. In the server mode the table knows its rows
 by `id`. Call `setRowState(row, 'loading')` when the user deletes a row, and `removeRow(row)` after your server has deleted

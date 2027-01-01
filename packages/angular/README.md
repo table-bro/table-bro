@@ -218,6 +218,7 @@ The answers of the page to the actions of the editing, on the component by `view
 | `rejectRow(errors, message)` | Keeps the draft open with the errors of the server by the fields, or with a message for an error of no field |
 | `setRowState(row, state, message)` | `'loading'` shows the progress under a row while the server deletes it, `'idle'` ends it after a failed request |
 | `removeRow(row)` | Takes a row out of the table, as after the server deleted it |
+| `removeRows(rows)` | Takes several rows out of the table together, as the selected ones (since 1.5.0) |
 | `updateRow(row, previousRow)` | Shows a row in the place of another one, as the previous row after an edit that the server refused |
 
 ## Contracts

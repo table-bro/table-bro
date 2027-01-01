@@ -213,6 +213,16 @@ export class TableBroNg<MODEL extends object> implements BroServerFacade<MODEL> 
   }
 
   /**
+   * Takes several rows out of the table together, as the selected ones, with one message and its undo.
+   * @param rows - the rows that the table shows
+   * @param options - undo: false for rows that another user has deleted
+   * @since 1.5.0
+   */
+  removeRows(rows: MODEL[], options?: BroRemoveRowOptions): void {
+    this.ngZone.runOutsideAngular(() => this.tableBro?.removeRows(rows, options));
+  }
+
+  /**
    * Shows the progress under a row while the page works on it, as while its server deletes it. removeRow() ends it, or the
    * state 'idle' after a failed request.
    * @param row - the row that the table shows

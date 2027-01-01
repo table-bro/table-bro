@@ -116,6 +116,15 @@ export interface TableBroHTMLElement extends HTMLElement {
   removeRow<T extends object>(row: T, options?: BroRemoveRowOptions): void;
 
   /**
+   * Takes several rows out of the table together, as the selected ones: they close at the same time, as removeRow() closes
+   * one, with one message for all of them. Its undo opens them in their places again (bro-row-remove-undo).
+   * @param rows - the rows of the application that the table shows, or other objects with their ids
+   * @param options - undo: false for rows that another user has deleted
+   * @since 1.5.0
+   */
+  removeRows<T extends object>(rows: T[], options?: BroRemoveRowOptions): void;
+
+  /**
    * The state of one row while the application works on it, as while its server deletes it: 'loading' shows the progress
    * under the row, and its cells take no click and no key. removeRow() ends it, or 'idle' after a failed request. The query
    * of a next page of the server mode waits for this end.
@@ -352,8 +361,8 @@ export interface BroActionDataMap<T extends object = BroRow> {
    */
   'bro-row-add-undo': BroRowAddUndoData<T>;
   /**
-   * Undo of a row that removeRow() took out. The local mode has put the row back in its place already. In the server mode
-   * the application restores it on its server and calls addRow() with its position.
+   * Undo of the rows that removeRow() or removeRows() took out. The local mode has put them back in their places already.
+   * In the server mode the application restores them on its server and calls addRow() for each with its position.
    * @since 1.4.0
    */
   'bro-row-remove-undo': BroRowRemoveUndoData<T>;
@@ -421,7 +430,7 @@ export interface BroAddRowOptions {
 }
 
 /**
- * The options of removeRow().
+ * The options of removeRow() and removeRows().
  * @group Editing
  * @since 1.4.0
  */
@@ -438,8 +447,13 @@ export interface BroRemoveRowOptions {
 export interface BroRowRemoveUndoData<T extends object = BroRow> {
   /** The filters and the sort of the table: the server finds the position of the restored row by them, for addRow(). */
   query: BroRowsQuery<T>;
-  /** The row object that the table showed. */
+  /** The row object that the table showed; the first one of removeRows(). */
   row: T;
+  /**
+   * The row objects of removeRows(), or the one of removeRow().
+   * @since 1.5.0
+   */
+  rows: T[];
 }
 
 /**
@@ -1674,6 +1688,11 @@ export interface BroCellEditorTexts {
   rowAdded: string;
   /** The message after a row is deleted. */
   rowRemoved: string;
+  /**
+   * The message after several rows are deleted together, by their number: 2 deleted.
+   * @since 1.5.0
+   */
+  rowsRemoved: (count: number) => string;
   /** The message after a draft is cancelled. */
   rowAddCancelled: string;
   /** The question of the dialog before the cancel of a draft. */

@@ -67,6 +67,7 @@ interface TableBroHTMLElement extends HTMLElement {
     openRowDraft(): void;
     addRow<T extends object>(row: T, options?: BroAddRowOptions): void;
     removeRow<T extends object>(row: T, options?: BroRemoveRowOptions): void;
+    removeRows<T extends object>(rows: T[], options?: BroRemoveRowOptions): void;
     setRowState<T extends object>(row: T, state: BroRowState, message?: string): void;
     rejectRow(errors?: Record<string, string>, message?: string): void;
     addEventListener<T extends object = BroRow, A extends string = string>(type: "bro-action", listener: (this: TableBroHTMLElement, event: CustomEvent<BroActionDetail<T, A>>) => void, options?: boolean | AddEventListenerOptions): void;
@@ -163,6 +164,7 @@ interface BroRemoveRowOptions {
 interface BroRowRemoveUndoData<T extends object = BroRow> {
     query: BroRowsQuery<T>;
     row: T;
+    rows: T[];
 }
 interface BroRowAddUndoData<T extends object = BroRow> {
     row: T;
@@ -586,6 +588,7 @@ interface BroCellEditorTexts {
     rowAddCancel: string;
     rowAdded: string;
     rowRemoved: string;
+    rowsRemoved: (count: number) => string;
     rowAddCancelled: string;
     rowAddQuestion: string;
     rowAddKeep: string;
@@ -894,6 +897,7 @@ interface BroInlineEditing {
     openRowDraft(): void;
     addRow(row: BroRow, options: BroAddRowOptions): void;
     removeRow(row: BroRow, options: BroRemoveRowOptions): void;
+    removeRows(rows: BroRow[], options: BroRemoveRowOptions): void;
     setRowState(row: BroRow, state: BroRowState, message?: string): void;
     rejectRow(errors: Record<string, string>, message?: string): void;
 }

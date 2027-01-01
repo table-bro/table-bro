@@ -572,6 +572,14 @@ export class BroController {
   }
 
   /**
+   * The body of the public removeRows.
+   * @phase input
+   */
+  onRemoveRows(rows: BroRow[], options: BroRemoveRowOptions): void {
+    this.withInlineEditing(editing => editing.removeRows(rows, options));
+  }
+
+  /**
    * The body of the public setRowState.
    * @phase input
    */

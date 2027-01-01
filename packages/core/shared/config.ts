@@ -158,6 +158,7 @@ export function resolveTexts(texts?: BroTextsConfig): BroResolvedTexts {
       rowAddCancel: 'Don\'t add',
       rowAdded: 'The row was added',
       rowRemoved: 'The row was deleted',
+      rowsRemoved: count => `${count} deleted`,
       rowAddCancelled: 'The row was not added',
       rowAddQuestion: 'Don\'t add the new row?',
       rowAddKeep: 'Cancel',

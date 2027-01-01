@@ -32,6 +32,7 @@ The texts of the parts that the core renders come first, flat and named as the o
 | \`cellEditor.rowAddCancel\` | Don't add | mat, mui, suid, m3-svelte, vuetify, bs, nv | 1.4.0 |
 | \`cellEditor.rowAdded\` | The row was added | mat, mui, suid, m3-svelte, vuetify, bs, nv | 1.4.0 |
 | \`cellEditor.rowRemoved\` | The row was deleted | mat, mui, suid, m3-svelte, vuetify, bs, nv | 1.4.0 |
+| \`cellEditor.rowsRemoved(count)\` | 2 deleted | mat, mui, suid, m3-svelte, vuetify, bs, nv | 1.5.0 |
 | \`cellEditor.rowAddCancelled\` | The row was not added | mat, mui, suid, m3-svelte, vuetify, bs, nv | 1.4.0 |
 | \`cellEditor.rowAddQuestion\` | Don't add the new row? | mat, mui, suid, m3-svelte, vuetify, bs, nv | 1.4.0 |
 | \`cellEditor.rowAddKeep\` | Cancel | mat, mui, suid, m3-svelte, vuetify, bs, nv | 1.4.0 |
