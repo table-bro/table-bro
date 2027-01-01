@@ -216,9 +216,11 @@ ${cols}
     if (action === 'orders-delete' && data?.rows) {
       this.deleted = data.rows.map(({id}) => id);
 
+      // The rows stay selected under the progress until the server has deleted them
+      this.loading.set(true);
       await deleteOrders(this.deleted);
-      this.table().selectRows([]);
       await this.reload();
+      this.table().selectRows([]);
       this.table().showToast({text: \`\${this.deleted.length} deleted\`, action: {buttonTitle: 'Undo', eventType: 'orders-restore'}});
     } else if (action === 'orders-restore') {
       await restoreOrders(this.deleted);
