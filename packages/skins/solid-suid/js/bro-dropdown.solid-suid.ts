@@ -6,6 +6,7 @@ import {createSignal}                   from 'solid-js';
 import {isServer}                       from 'solid-js/web';
 
 import {BroSuidElement, suid, tag} from './bro-suid-element';
+import {showMenuLayer}             from './show-menu-layer';
 
 /**
  * The list of the page sizes of the paginator, the element bro-suid-dropdown with the attributes of BroDropdown in the
@@ -33,6 +34,7 @@ export class BroSuidDropdownComponent extends BroSuidElement {
       native: isServer,
       variant: <const>'standard',
       disableUnderline: true,
+      'MenuProps': {ref: showMenuLayer},
       get value() {
         return value();
       },

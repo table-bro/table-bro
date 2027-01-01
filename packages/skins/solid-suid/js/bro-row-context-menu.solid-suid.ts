@@ -12,6 +12,7 @@ import {type Component, createSignal, type JSX} from 'solid-js';
 
 import {BroSuidElement, suid} from './bro-suid-element';
 import {menuItemText}         from './menu-text';
+import {showMenuLayer}        from './show-menu-layer';
 
 /**
  * The title of a group. The menu of SUID gives its focus to the first child that is not disabled, whatever it is: the
@@ -44,6 +45,7 @@ export class BroSuidRowContextMenuComponent extends BroSuidElement implements Br
     const items = () => this.options.map(option => this.item(option));
 
     return suid(Menu, {
+      ref: showMenuLayer,
       get open() {
         return open();
       },

@@ -367,6 +367,20 @@ describe('the list of the page sizes', () => {
 
     expect(dropdown.querySelector('.MuiSelect-select')!.classList.contains('Mui-disabled')).toBe(true);
   });
+
+  it('opens its list for screen readers too, which SUID hides with the page', async () => {
+    const options = JSON.stringify([{value: '5', title: '5'}, {value: '10', title: '10'}]);
+    const dropdown = element('bro-suid-dropdown', {mode: 'select', 'button-title': '5', options, label: 'Items per page:', disabled: 'false'});
+
+    dropdown.querySelector('.MuiSelect-select')!.dispatchEvent(new MouseEvent('mousedown', {bubbles: true, button: 0}));
+
+    await vi.waitFor(() => expect(document.querySelector('[role="listbox"]')).not.toBeNull());
+    await Promise.resolve();
+    expect(document.querySelector('[role="listbox"]')!.closest('[aria-hidden="true"]')).toBeNull();
+
+    dropdown.remove();
+    await Promise.resolve();
+  });
 });
 
 describe('the SUID toolbar', () => {
@@ -541,6 +555,9 @@ describe('the context menu of a row in the SUID skin', () => {
     ]);
     expect(document.querySelector('[role="menu"]')!.getAttribute('aria-label')).toBe('Actions of Ivan');
     expect(document.body.textContent).toContain('Department');
+    // SUID hides the page under the menu from screen readers, and never the menu itself
+    expect(document.querySelector('[role="menu"]')!.closest('[aria-hidden="true"]')).toBeNull();
+    expect(el.getAttribute('aria-hidden')).toBe('true');
 
     items()[2].click();
     await vi.waitFor(() => expect(closed).toEqual(['design']));
