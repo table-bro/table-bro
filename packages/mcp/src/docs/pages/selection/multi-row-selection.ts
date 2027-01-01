@@ -1,4 +1,5 @@
-import type {BroDocPage} from '../../pages.js';
+import {multiRowSelectionFiles} from '../../examples/multi-row-selection.js';
+import type {BroDocPage}        from '../../pages.js';
 
 /** The columns of the orders of both files of code. */
 const cols = `  cols = signal<BroCol<Order>[]>([
@@ -16,9 +17,7 @@ export const multiRowSelectionPage: BroDocPage = {
 The selection is tree-shakeable: in an ESM build its code is not part of your bundle by default. Call \`withRowSelection()\` of the skin once at the start of the application to turn it on. It adds about 4 KB in Angular Material, 2 KB in React MUI and 1 KB in the other skins, compressed with Brotli. The UMD builds, for a page without a bundler, always contain it.
 
 <!-- table-row-selection code -->
-{{app.config.ts}}
-
-{{multi-row-selection.ts}}
+{{example:multi-row-selection}}
 
 <!-- table-row-selection-server -->
 #### Multi-row selection _with server-side data loading_
@@ -61,19 +60,13 @@ Here the orders 1 and 3 are selected, and the user clicked your button Delete:
 These actions have no \`row\` and \`col\` in \`data\`: they are for the selected rows, not for a cell.
 
 In the server mode the output \`(query)\`, the action \`bro-filters-server-loaded\` of the element, asks for the rows of a page, a sort or a search, as without the selection. The query does not name the selected rows.`,
-  files: [
-    {file: 'app.config.ts', language: 'ts', code: `import type {ApplicationConfig} from '@angular/core';
-
-import {provideTableBroMatSkin, withRowSelection} from '@table-bro/angular-material';
-
-// The other skins: import {withRowSelection} from '@table-bro/react-mui', and call withRowSelection() before the first table
-export const appConfig: ApplicationConfig = {
-  providers: [
-    provideTableBroMatSkin(withRowSelection())
-  ]
-};
-`},
-    {file: 'multi-row-selection.ts', language: 'ts', code: `import {ChangeDetectionStrategy, Component, signal, viewChild} from '@angular/core';
+  examples: [
+    {
+      name: 'multi-row-selection',
+      files: {
+        ...multiRowSelectionFiles,
+        angular: [
+          {file: 'multi-row-selection.ts', language: 'ts', code: `import {ChangeDetectionStrategy, Component, signal, viewChild} from '@angular/core';
 
 import {TableBroNg}                                      from '@table-bro/angular';
 import type {BroActionDetail, BroCol, BroConfig, BroRow} from '@table-bro/core';
@@ -138,6 +131,22 @@ ${cols}
   }
 }
 `},
+          {file: 'app.config.ts', language: 'ts', code: `import type {ApplicationConfig} from '@angular/core';
+
+import {provideTableBroMatSkin, withRowSelection} from '@table-bro/angular-material';
+
+// The other skins: import {withRowSelection} from '@table-bro/react-mui', and call withRowSelection() before the first table
+export const appConfig: ApplicationConfig = {
+  providers: [
+    provideTableBroMatSkin(withRowSelection())
+  ]
+};
+`}
+        ]
+      }
+    }
+  ],
+  files: [
     {file: 'multi-row-selection_event.json', language: 'json', code: `{
   "action": "orders-delete",
   "data": {

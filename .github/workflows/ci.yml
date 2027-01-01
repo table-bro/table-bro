@@ -125,6 +125,8 @@ jobs:
         run: npx playwright install --with-deps chromium
       - name: Pages of the skins, samples/frameworks and samples/no-build
         run: npx playwright test e2e/samples-skins.spec.ts e2e/samples-frameworks.spec.ts e2e/samples-no-build.spec.ts --project chromium
+      - name: Pages of samples/docs
+        run: npx playwright test e2e/samples-docs.spec.ts --project chromium
       - name: Pages of samples/angular-ssr
         run: npx playwright test e2e/samples-angular-ssr.spec.ts --project chromium
       - name: Pages of samples/react-mui

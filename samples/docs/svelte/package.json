@@ -1,0 +1,24 @@
+{
+  "name": "table-bro-docs-svelte",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "svelte-check --fail-on-warnings && vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@table-bro/core": "^1.5.0",
+    "@table-bro/svelte-m3": "^1.5.0",
+    "m3-svelte": "^7.3.0",
+    "svelte": "^5.58.0"
+  },
+  "devDependencies": {
+    "@sveltejs/vite-plugin-svelte": "^7.3.1",
+    "svelte-check": "^4.0.0",
+    "typescript": "~6.0.2",
+    "vite": "^8.3.0",
+    "vite-plugin-functions-mixins": "^0.5.0"
+  }
+}

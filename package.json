@@ -27,6 +27,7 @@
     "publish:packages": "node scripts/publish.mjs",
     "merge:pr": "node scripts/merge-pr.mjs",
     "build:samples": "node scripts/build-samples.mjs",
+    "sync:docs-examples": "node scripts/sync-docs-examples.mjs",
     "docs:api": "typedoc",
     "check:mcp": "npm run check -w @table-bro/mcp",
     "lint": "eslint packages stand e2e scripts samples eslint-rules \"*.{js,mjs,ts}\"",

@@ -1,0 +1,53 @@
+// Writes the code of the examples of Docs for each framework into packages/mcp/src/docs/examples/<example>.ts, from the
+// projects of samples/docs, which npm run build:samples compiles: the files of samples/docs/<framework>/src/<example>,
+// the component first. The code of Angular is in the pages themselves. Run after a change of these files; --check only
+// tells whether the modules are the ones of the files, and fails when they are not.
+import fs   from 'node:fs';
+import path from 'node:path';
+
+import {root} from './check-pack.mjs';
+
+const frameworks = ['react', 'solid', 'svelte', 'vue', 'vanilla'];
+const samples = path.join(root, 'samples/docs');
+const target = path.join(root, 'packages/mcp/src/docs/examples');
+const check = process.argv.includes('--check');
+
+/** The files of an example in the order of its tabs: the component, the data and the config, the setup of the skin. */
+const order = file => (/table\.\w+$/i.test(file) ? 0 : file === 'skin.ts' ? 2 : 1);
+
+const escape = code => code.replace(/\\/g, '\\\\').replace(/`/g, '\\`').replace(/\$\{/g, '\\${');
+const examples = [...new Set(frameworks.flatMap(framework => fs.readdirSync(path.join(samples, framework, 'src'), {withFileTypes: true}).filter(entry => entry.isDirectory()).map(entry => entry.name)))].sort();
+let stale = false;
+
+for (const example of examples) {
+  const code = frameworks.map(framework => {
+    const folder = path.join(samples, framework, 'src', example);
+
+    if (!fs.existsSync(folder)) {
+      throw new Error(`samples/docs/${framework} has no example ${example}`);
+    }
+
+    const files = fs.readdirSync(folder).sort((a, b) => order(a) - order(b) || a.localeCompare(b))
+      .map(file => `    {file: '${file}', language: '${path.extname(file).slice(1)}', code: \`${escape(fs.readFileSync(path.join(folder, file), 'utf8'))}\`}`);
+
+    return `  ${framework}: [\n${files.join(',\n')}\n  ]`;
+  });
+  const name = example.replace(/-(\w)/g, (match, letter) => letter.toUpperCase());
+  const file = path.join(target, `${example}.ts`);
+  const text = `// Written by npm run sync:docs-examples from samples/docs: change the files there\nimport type {BroDocExampleFiles} from '../examples.js';\n\n/** The code of the example ${example} in each framework. */\nexport const ${name}Files: BroDocExampleFiles = {\n${code.join(',\n')}\n};\n`;
+
+  if (!fs.existsSync(file) || fs.readFileSync(file, 'utf8') !== text) {
+    stale = true;
+
+    if (!check) {
+      fs.mkdirSync(target, {recursive: true});
+      fs.writeFileSync(file, text);
+      console.log(`Wrote ${path.relative(root, file)}`);
+    }
+  }
+}
+
+if (check && stale) {
+  console.error('The examples of Docs are not the files of samples/docs: run npm run sync:docs-examples');
+  process.exit(1);
+}

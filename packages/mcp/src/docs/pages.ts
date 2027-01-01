@@ -1,3 +1,4 @@
+import type {BroDocExample}  from './examples.js';
 import {accessibilityPages}  from './pages/accessibility/index.js';
 import {basicsPages}         from './pages/basics/index.js';
 import {designPages}         from './pages/design/index.js';
@@ -23,6 +24,7 @@ export interface BroDocFile {
  * indented by three spaces, tables | a | b | with the line | --- | --- | after the head, `code`, **strong**, _emphasis_ and
  * [links](url); the _emphasis_ at the end of a heading is its note, as #### Loading _with Lottie_. A line {{file}} shows a
  * file of code, and a line <!-- name --> starts the part of the page that the site shows at that name, next to its tables.
+ * A line {{example:name}} shows an example in the framework of the reader: in the Markdown the one of Angular.
  * An API that came after 1.1.0 names the version it came in: a section by the note of its heading, as
  * #### Prerendering _since 1.2.0_, a field in a table of fields by the column Since, as | Field | Default | Since |.
  */
@@ -32,6 +34,8 @@ export interface BroDocPage {
   name: string;
   text: string;
   files: BroDocFile[];
+  /** The examples with the code of every framework. */
+  examples?: BroDocExample[];
 }
 
 /** The pages of Docs, in the order of reading. Island Details have their own pages on the site, apart from this package. */
@@ -39,10 +43,13 @@ export const docPages: BroDocPage[] = [...gettingStartedPages, ...basicsPages, .
 
 /** The text of a page as Markdown: without the marks of its parts, with its files of code in code blocks. */
 export function docPageMarkdown(page: BroDocPage): string {
+  const fileOf = (name: string): BroDocFile => [...page.files, ...(page.examples ?? []).flatMap(example => example.files.angular)].find(item => item.file === name)!;
+
   return page.text
+    .replace(/^\{\{example:(.+)\}\}$/gm, (line: string, name: string) => page.examples!.find(example => example.name === name)!.files.angular.map(({file}) => `{{${file}}}`).join('\n\n'))
     .replace(/^<!-- .+ -->\n(\n)?/gm, '')
     .replace(/^( *)\{\{(.+)\}\}$/gm, (line: string, indent: string, file: string) => {
-      const code = page.files.find(item => item.file === file)!;
+      const code = fileOf(file);
 
       return `${indent}${file}:\n\n${indent}\`\`\`${code.language}\n${code.code.trimEnd().replace(/^(?=.)/gm, indent)}\n${indent}\`\`\``;
     });

@@ -1,3 +1,4 @@
+import {execFileSync}  from 'node:child_process';
 import fs              from 'node:fs';
 import path            from 'node:path';
 import {fileURLToPath} from 'node:url';
@@ -19,7 +20,7 @@ import {docPages}     from './pages.js';
 const root = fileURLToPath(new URL('../../../../', import.meta.url));
 const styles = ['core', 'skins/angular-material', 'skins/bootstrap', 'skins/native'].map(folder => path.join(root, 'packages', folder, 'styles'));
 
-const docFiles = docPages.flatMap(page => page.files.map(docFile => ({page: page.path, ...docFile})));
+const docFiles = docPages.flatMap(page => [...page.files, ...(page.examples ?? []).flatMap(example => example.files.angular)].map(docFile => ({page: page.path, ...docFile})));
 
 /** The pages of Server-side rendering with a sample project: Angular SSR, Preact (Astro), Next.js, SolidStart, SvelteKit and Nuxt. */
 const ssrSamples: Record<string, string> = {
@@ -174,6 +175,10 @@ describe('the files of code of Docs', () => {
     for (const docFile of frameworkFiles) {
       expect(docFile.code, `${docFile.page}/${docFile.file}`).toBe(fs.readFileSync(path.join(root, sampleOf(docFile.page), docFile.file), 'utf8'));
     }
+  });
+
+  it('of the examples in the other frameworks are the files of samples/docs', () => {
+    expect(() => execFileSync('node', ['scripts/sync-docs-examples.mjs', '--check'], {cwd: root, stdio: 'pipe'})).not.toThrow();
   });
 
   it('of Vanilla JS without a build are the files of samples/no-build, at the versions of the packages', () => {
