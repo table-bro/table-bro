@@ -1,0 +1,19 @@
+{
+  "projects": {
+    "your-application": {
+      "architect": {
+        "build": {
+          "options": {
+            "assets": [
+              {
+                "glob": "**/*",
+                "input": "node_modules/@table-bro/core/dist/lottie",
+                "output": "lottie"
+              }
+            ]
+          }
+        }
+      }
+    }
+  }
+}

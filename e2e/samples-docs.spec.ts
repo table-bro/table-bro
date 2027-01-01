@@ -123,4 +123,15 @@ for (const framework of frameworks) {
     await expect(rows).toHaveCount(3);
     expect(errors).toEqual([]);
   });
+
+  test(`the example table-states-lottie in ${framework} plays the animation of a state`, async ({page}) => {
+    await page.route('**/api/orders', route => route.fulfill({json: []}));
+
+    const errors = await openExample(page, framework, 'table-states-lottie');
+
+    await expect(page.locator('table-bro')).toContainText('No data');
+    // The player has loaded the file of the package and rendered it
+    await expect(page.locator('table-bro lottie-player svg').first()).toBeAttached();
+    expect(errors).toEqual([]);
+  });
 }

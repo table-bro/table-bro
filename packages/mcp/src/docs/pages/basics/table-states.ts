@@ -1,4 +1,5 @@
-import type {BroDocPage} from '../../pages.js';
+import {tableStatesLottieFiles} from '../../examples/table-states-lottie.js';
+import type {BroDocPage}        from '../../pages.js';
 
 /** The page basics/table-states of Docs. */
 export const tableStatesPage: BroDocPage = {
@@ -34,13 +35,11 @@ State icon and message as a Lottie animation:
 
 Define the icons of the states as Lottie animations (\`statesDark\` are optional):
 
-{{lottie-icon.ts}}
+{{example:table-states-lottie}}
 
-The Lottie files of these tables, light and dark, come with the package \`@table-bro/core\` in \`dist/lottie\`: \`mat\` for Angular Material and \`bs\` for Bootstrap. An Angular application serves them as its assets, in \`angular.json\`:
+The Lottie files of these tables, light and dark, come with the package \`@table-bro/core\` in \`dist/lottie\`: \`mat\` for the skins of Material and \`bs\` for Vanilla Bootstrap. An Angular application serves them as its assets, in \`angular.json\`. In the other frameworks Vite gives the address of a file by its import with \`?url\`.
 
-{{lottie-assets.json}}
-
-**Dependencies** (384 kB):
+The player is the package \`@lottiefiles/lottie-player\` (384 kB). A page without a bundler loads it by a script:
 
 {{lottie-dependencies.html}}
 
@@ -86,6 +85,9 @@ When an error occurs during data loading:
    **Dependencies** (0.364 kB of \`CSS\`, 129 kB of \`woff2\`):
 
    {{font-icon_mat-dependencies.html}}`,
+  examples: [
+    {name: 'table-states-lottie', files: tableStatesLottieFiles}
+  ],
   files: [
     {file: 'html-icon_bs.ts', language: 'ts', code: `import type {BroConfig} from '@table-bro/core';
 
@@ -153,40 +155,6 @@ const config: BroConfig = {
     <link rel="preconnect" href="https://fonts.gstatic.com">
     <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
 </head>
-`},
-    {file: 'lottie-icon.ts', language: 'ts', code: `import type {BroConfig} from '@table-bro/core';
-
-const config: BroConfig = {
-  components: {
-    state: {
-      lottie: true,
-
-      lottieHTML: (iconSrc: string): string => \`<lottie-player autoplay mode="normal" src="\${iconSrc}"></lottie-player>\`,
-
-      states: {
-        loading: ['lottie/mat/loading.json', 'Loading'],
-        'no-data': ['lottie/mat/no-data.json', 'No data'],
-        'not-found': ['lottie/mat/no-data.json', 'No records found'],
-        fail: ['lottie/mat/fail.json', 'Failed']
-      },
-
-      statesDark: {
-        loading: ['lottie/mat/dark/loading.json', 'Loading'],
-        'no-data': ['lottie/mat/dark/no-data.json', 'No data'],
-        'not-found': ['lottie/mat/dark/no-data.json', 'No records found'],
-        fail: ['lottie/mat/dark/fail.json', 'Failed']
-      }
-    }
-  }
-};
-`},
-    {file: 'lottie-assets.json', language: 'json', code: `"assets": [
-  {
-    "glob": "**/*",
-    "input": "node_modules/@table-bro/core/dist/lottie",
-    "output": "lottie"
-  }
-]
 `},
     {file: 'lottie-dependencies.html', language: 'html', code: `<body>
 <script src="https://unpkg.com/@lottiefiles/lottie-player@latest/dist/lottie-player.js"></script>
