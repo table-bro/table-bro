@@ -28,6 +28,179 @@ table in that element: the page shows the table before the application starts.
 
 ## Methods
 
+### addRow()
+
+> **addRow**(`row`, `options?`): `void`
+
+Adds the row that the application has saved in its place, and closes the draft.
+
+#### Parameters
+
+##### row
+
+`MODEL`
+
+the saved row
+
+##### options?
+
+`BroAddRowOptions`
+
+its position in the server mode, and what the table does for a row of another user
+
+#### Returns
+
+`void`
+
+#### Since
+
+1.4.0
+
+***
+
+### openRowDraft()
+
+> **openRowDraft**(): `void`
+
+Opens the draft of a new row, as the button of the toolbar with the event rowAddOpenEvent does.
+
+#### Returns
+
+`void`
+
+#### Since
+
+1.4.0
+
+***
+
+### rejectEdit()
+
+> **rejectEdit**(`edit`, `errors?`, `message?`): `void`
+
+Takes back an edit that the server refused: the cell shows its previous value and the error, and an editor that the user
+has opened meanwhile stays.
+
+#### Parameters
+
+##### edit
+
+`BroRowEditData`\<`MODEL`\>
+
+the data of the event bro-row-edit
+
+##### errors?
+
+`Record`\<`string`, `string`\>
+
+the messages by the names of the fields, none for an error that belongs to no field
+
+##### message?
+
+`string`
+
+the message next to the paginator, the errors of the fields by default
+
+#### Returns
+
+`void`
+
+#### Since
+
+1.4.0
+
+***
+
+### rejectRow()
+
+> **rejectRow**(`errors?`, `message?`): `void`
+
+Keeps the draft open and shows why the application has not saved it.
+
+#### Parameters
+
+##### errors?
+
+`Record`\<`string`, `string`\>
+
+the messages by the names of the fields, none for an error that belongs to no field
+
+##### message?
+
+`string`
+
+the message next to the paginator, the errors of the fields by default
+
+#### Returns
+
+`void`
+
+#### Since
+
+1.4.0
+
+***
+
+### removeRow()
+
+> **removeRow**(`row`, `options?`): `void`
+
+Takes a row out of the table, as after the server deleted it.
+
+#### Parameters
+
+##### row
+
+`MODEL`
+
+the row that the table shows
+
+##### options?
+
+`BroRemoveRowOptions`
+
+undo: false for a row that another user has deleted
+
+#### Returns
+
+`void`
+
+#### Since
+
+1.4.0
+
+***
+
+### removeRows()
+
+> **removeRows**(`rows`, `options?`): `void`
+
+Takes several rows out of the table together, as the selected ones, with one message and its undo.
+
+#### Parameters
+
+##### rows
+
+`MODEL`[]
+
+the rows that the table shows
+
+##### options?
+
+`BroRemoveRowOptions`
+
+undo: false for rows that another user has deleted
+
+#### Returns
+
+`void`
+
+#### Since
+
+1.5.0
+
+***
+
 ### selectRows()
 
 > **selectRows**(`rows`): `void`
@@ -53,6 +226,43 @@ the rows of the page to select
 
 ***
 
+### setRowState()
+
+> **setRowState**(`row`, `state`, `message?`): `void`
+
+Shows the progress under a row while the page works on it, as while its server deletes it. removeRow() ends it, or the
+state 'idle' after a failed request.
+
+#### Parameters
+
+##### row
+
+`MODEL`
+
+the row that the table shows
+
+##### state
+
+`BroRowState`
+
+'loading' or 'idle'
+
+##### message?
+
+`string`
+
+the message next to the paginator, as why the server has not deleted the row
+
+#### Returns
+
+`void`
+
+#### Since
+
+1.4.0
+
+***
+
 ### showToast()
 
 > **showToast**(`toast`): `void`
@@ -67,6 +277,36 @@ as Undo.
 `BroToast` \| `null`
 
 the toast, or null to hide the shown one
+
+#### Returns
+
+`void`
+
+#### Since
+
+1.4.0
+
+***
+
+### updateRow()
+
+> **updateRow**(`row`, `previousRow`): `void`
+
+Shows a row in the place of another one, as after an edit that the server has not taken.
+
+#### Parameters
+
+##### row
+
+`MODEL`
+
+the row to show
+
+##### previousRow
+
+`MODEL`
+
+the row that the table shows
 
 #### Returns
 

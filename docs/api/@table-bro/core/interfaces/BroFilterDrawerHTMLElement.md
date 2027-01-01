@@ -268,7 +268,7 @@ Opens a closed drawer and closes an opened one.
 
 ### mode
 
-> **mode**: `"side"` \| `"over"`
+> **mode**: `"over"` \| `"side"`
 
 side, by default: the drawer stands next to the table, and lies over it with a scrim when the table would get
 narrower than its minimum width; over: the drawer lies over the table always. Reflects the mode attribute.

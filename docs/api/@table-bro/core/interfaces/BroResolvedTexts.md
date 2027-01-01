@@ -9,7 +9,7 @@ since 1.4.0 in their groups alone. A new text goes into its group, never into Br
 
 ## Extends
 
-- [`BroTexts`](BroTexts.md).`Pick`\<[`BroTextGroupTexts`](BroTextGroupTexts.md), `"checkbox"` \| `"rowContextMenu"` \| `"toolbarSelection"`\>
+- [`BroTexts`](BroTexts.md).`Pick`\<[`BroTextGroupTexts`](BroTextGroupTexts.md), `"cellEditor"` \| `"checkbox"` \| `"rowContextMenu"` \| `"toolbarSelection"`\>
 
 ## Properties
 
@@ -36,6 +36,22 @@ hears the role button of the link and not the word. An empty word adds no text.
 #### Inherited from
 
 [`BroTexts`](BroTexts.md).[`buttonRole`](BroTexts.md#buttonrole)
+
+***
+
+### cellEditor
+
+> **cellEditor**: [`BroCellEditorTexts`](BroCellEditorTexts.md)
+
+The editing of the cells and the adding of rows.
+
+#### Since
+
+1.4.0
+
+#### Inherited from
+
+[`BroTextGroupTexts`](BroTextGroupTexts.md).[`cellEditor`](BroTextGroupTexts.md#celleditor)
 
 ***
 

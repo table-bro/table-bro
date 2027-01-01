@@ -51,6 +51,21 @@ text, and the header puts the sort arrow of such a column before its title.
 
 ***
 
+### editor?
+
+> `optional` **editor?**: [`BroCellEditor`](../type-aliases/BroCellEditor.md)\<`T`\>
+
+The editor of the cells of the column: a click, Enter or F2 opens it over the cell. A column without it is read-only.
+It is one of the ready ones, by its type, or a form of the application, by its component. It needs the module Inline
+Editing, @table-bro-extended/inline-editing. In a column with html: true the typed text becomes markup too: check it
+by validate.
+
+#### Since
+
+1.4.0
+
+***
+
 ### html?
 
 > `optional` **html?**: `boolean`
@@ -65,6 +80,21 @@ so pass only trusted values. Without the flag the values are shown as text.
 > `optional` **name?**: `Extract`\<keyof `T`, `string`\>
 
 The field of the row that the column shows, and its key for the class bro-col--\<key\>.
+
+***
+
+### placeholder?
+
+> `optional` **placeholder?**: `string` \| [`BroPlaceholder`](../type-aliases/BroPlaceholder.md)\<`T`\>
+
+What the empty cell of the column shows in the draft of a new row; the title of a column with an editor by default. A
+text takes the look of the editor of the column: a tag for tags, an arrow for a select. An object chooses the look by
+its type, or gives a component of the application. The component of a column without an editor shows for the whole
+draft, as the avatar of a person. The column is wide enough for it.
+
+#### Since
+
+1.4.0
 
 ***
 

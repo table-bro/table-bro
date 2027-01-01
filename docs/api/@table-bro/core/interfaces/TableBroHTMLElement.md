@@ -132,6 +132,49 @@ the options of addEventListener of the DOM
 
 ***
 
+### addRow()
+
+> **addRow**\<`T`\>(`row`, `options?`): `void`
+
+Adds a row in its place, with a message: the table shows its page when that one is before the shown one, or the next one
+and loaded, and the row opens there after the scroll. A row further on, one outside the loaded rows and one that the
+filters leave out have the message only. The answer to bro-row-add closes the draft too, and a row from another source
+keeps a draft that the user still fills. The local mode knows the place of the row by its filters and sort.
+
+In the server mode only the server knows it: options.position. Without it the table asks for the shown page again, by
+the usual query, and the row opens when the answer has it. The rows of the server mode need an id: without it the
+table asks for the first page again. A row whose id the table has already only changes, without a message.
+
+#### Type Parameters
+
+##### T
+
+`T` *extends* `object`
+
+#### Parameters
+
+##### row
+
+`T`
+
+the saved row of the application, with the fields that the server gave it, as its id
+
+##### options?
+
+[`BroAddRowOptions`](BroAddRowOptions.md)
+
+the place of the row in the server mode, and what the table does for a row of another user
+
+#### Returns
+
+`void`
+
+#### Since
+
+1.4.0
+
+***
+
 ### appendRows()
 
 > **appendRows**\<`T`\>(`rows`, `options`): `void`
@@ -188,6 +231,99 @@ the columns, the rows and the config; without rows the table shows its loading s
 #### Returns
 
 `void`
+
+***
+
+### openRowDraft()
+
+> **openRowDraft**(): `void`
+
+Opens the draft of a new row under the header, as the button of the toolbar with the event bro-row-add-open does.
+
+#### Returns
+
+`void`
+
+#### Since
+
+1.4.0
+
+***
+
+### rejectEdit()
+
+> **rejectEdit**\<`T`\>(`edit`, `errors?`, `message?`): `void`
+
+Refuses an edit (bro-row-edit) that the table shows already: the cell takes its previous value back and shows that it
+has an error, and the message next to the paginator tells it. The user may be in another cell by then: its open editor
+and the focus stay. The cell opens with the refused value and its error, so the user corrects it and does not type it again.
+Later edits of the row stay, and a refusal of a value that the user has changed again does nothing.
+
+#### Type Parameters
+
+##### T
+
+`T` *extends* `object`
+
+#### Parameters
+
+##### edit
+
+[`BroRowEditData`](BroRowEditData.md)\<`T`\>
+
+the data of the bro-row-edit event
+
+##### errors?
+
+`Record`\<`string`, `string`\>
+
+the messages by the fields of the row, none for an error that belongs to no field
+
+##### message?
+
+`string`
+
+the message next to the paginator, the errors of the fields by default
+
+#### Returns
+
+`void`
+
+#### Since
+
+1.4.0
+
+***
+
+### rejectRow()
+
+> **rejectRow**(`errors?`, `message?`): `void`
+
+Refuses the draft of a new row (bro-row-add): it stays open with its values, and its cells show the errors. A draft
+waits for addRow() or rejectRow(), so a failed request ends with rejectRow() too. For a row that did not come from the
+draft, as from a button of the application, it shows the message only.
+
+#### Parameters
+
+##### errors?
+
+`Record`\<`string`, `string`\>
+
+the messages by the fields of the row, none for an error that belongs to no field
+
+##### message?
+
+`string`
+
+the message next to the paginator, the errors of the fields by default
+
+#### Returns
+
+`void`
+
+#### Since
+
+1.4.0
 
 ***
 
@@ -313,6 +449,82 @@ the options of removeEventListener of the DOM
 
 ***
 
+### removeRow()
+
+> **removeRow**\<`T`\>(`row`, `options?`): `void`
+
+Takes a row out of the table, as after the server deleted it: the row closes in its place, and the rows below move
+up. In the server mode a page that misses a row then asks for it first, by the usual query of the page, and takes only
+the rows that it does not have from the answer: the row closes with its progress when the next one can come up. The rows of the server mode need an id: without it the table asks for
+the first page again. A message with the undo tells that the row is gone (bro-row-remove-undo).
+
+#### Type Parameters
+
+##### T
+
+`T` *extends* `object`
+
+#### Parameters
+
+##### row
+
+`T`
+
+the row of the application that the table shows, or another object with its id
+
+##### options?
+
+[`BroRemoveRowOptions`](BroRemoveRowOptions.md)
+
+undo: false for a row that another user has deleted
+
+#### Returns
+
+`void`
+
+#### Since
+
+1.4.0
+
+***
+
+### removeRows()
+
+> **removeRows**\<`T`\>(`rows`, `options?`): `void`
+
+Takes several rows out of the table together, as the selected ones: they close at the same time, as removeRow() closes
+one, with one message for all of them. Its undo opens them in their places again (bro-row-remove-undo).
+
+#### Type Parameters
+
+##### T
+
+`T` *extends* `object`
+
+#### Parameters
+
+##### rows
+
+`T`[]
+
+the rows of the application that the table shows, or other objects with their ids
+
+##### options?
+
+[`BroRemoveRowOptions`](BroRemoveRowOptions.md)
+
+undo: false for rows that another user has deleted
+
+#### Returns
+
+`void`
+
+#### Since
+
+1.5.0
+
+***
+
 ### replaceRows()
 
 > **replaceRows**\<`T`\>(`rows`, `options?`): `void`
@@ -377,6 +589,50 @@ the rows of the application to select
 
 ***
 
+### setRowState()
+
+> **setRowState**\<`T`\>(`row`, `state`, `message?`): `void`
+
+The state of one row while the application works on it, as while its server deletes it: 'loading' shows the progress
+under the row, and its cells take no click and no key. removeRow() ends it, or 'idle' after a failed request. The query
+of a next page of the server mode waits for this end.
+
+#### Type Parameters
+
+##### T
+
+`T` *extends* `object`
+
+#### Parameters
+
+##### row
+
+`T`
+
+the row of the application that the table shows, or another object with its id
+
+##### state
+
+[`BroRowState`](../type-aliases/BroRowState.md)
+
+'loading' or 'idle'
+
+##### message?
+
+`string`
+
+the message next to the paginator, as why the server has not deleted the row
+
+#### Returns
+
+`void`
+
+#### Since
+
+1.4.0
+
+***
+
 ### setState()
 
 > **setState**(`state`): `void`
@@ -412,6 +668,45 @@ Undo after a deletion. A new toast takes the place of the shown one.
 [`BroToast`](BroToast.md) \| `null`
 
 the toast, or null to hide the shown one
+
+#### Returns
+
+`void`
+
+#### Since
+
+1.4.0
+
+***
+
+### updateRow()
+
+> **updateRow**\<`T`\>(`row`, `previousRow`): `void`
+
+Replaces one row of the application by another in its place: the cells of the row render again, and the row keeps
+its place until the next sort or filter. An edit that the server refuses goes back by rejectEdit(). When
+the user has edited the row again meanwhile, only the fields in which the two rows differ change, and the later edits
+stay. A row that the table does not have changes nothing.
+
+#### Type Parameters
+
+##### T
+
+`T` *extends* `object`
+
+#### Parameters
+
+##### row
+
+`T`
+
+the new row of the application
+
+##### previousRow
+
+`T`
+
+the row of the application that goes, as row of the bro-row-edit event
 
 #### Returns
 

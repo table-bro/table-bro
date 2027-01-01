@@ -8,6 +8,18 @@ The texts of each part of the table, by the name of its group.
 
 ## Properties
 
+### cellEditor
+
+> **cellEditor**: [`BroCellEditorTexts`](BroCellEditorTexts.md)
+
+The editing of the cells and the adding of rows.
+
+#### Since
+
+1.4.0
+
+***
+
 ### checkbox
 
 > **checkbox**: [`BroCheckboxTexts`](BroCheckboxTexts.md)

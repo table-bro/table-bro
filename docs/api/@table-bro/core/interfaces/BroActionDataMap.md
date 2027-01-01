@@ -83,6 +83,69 @@ it first by a new load intent when its rows are not loaded.
 
 ***
 
+### bro-row-add
+
+> **bro-row-add**: [`BroRowAddData`](BroRowAddData.md)\<`T`\>
+
+The draft of a new row is ready: the application saves it and answers by addRow() or rejectRow().
+
+#### Since
+
+1.4.0
+
+***
+
+### bro-row-add-open
+
+> **bro-row-add-open**: `undefined`
+
+The draft of a new row opens: the event of a button of the toolbar.
+
+#### Since
+
+1.4.0
+
+***
+
+### bro-row-add-undo
+
+> **bro-row-add-undo**: [`BroRowAddUndoData`](BroRowAddUndoData.md)\<`T`\>
+
+Undo of a row that addRow() added: the application deletes it on its server and calls
+removeRow(). The local mode took the row out already, the server mode shows it with its progress until then.
+
+#### Since
+
+1.4.0
+
+***
+
+### bro-row-edit
+
+> **bro-row-edit**: [`BroRowEditData`](BroRowEditData.md)\<`T`\>
+
+A cell was edited, and the table shows the new row: the application saves it, and refuses it by rejectEdit() when its
+server does. Undo sends the event again, with the rows changed over and undo.
+
+#### Since
+
+1.4.0
+
+***
+
+### bro-row-remove-undo
+
+> **bro-row-remove-undo**: [`BroRowRemoveUndoData`](BroRowRemoveUndoData.md)\<`T`\>
+
+Undo of the rows that removeRow() or removeRows() took out. The local mode has put them back in their places already.
+In the server mode the application restores them on its server and calls addRow() for each with its position.
+
+#### Since
+
+1.4.0
+
+***
+
 ### bro-selection-change
 
 > **bro-selection-change**: `object`

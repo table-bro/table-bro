@@ -9,10 +9,12 @@
 - [TableBroHTMLElement](interfaces/TableBroHTMLElement.md)
 - [TableBroHTMLElementEventMap](interfaces/TableBroHTMLElementEventMap.md)
 - [BroEmptyState](type-aliases/BroEmptyState.md)
+- [BroRowState](type-aliases/BroRowState.md)
 - [BroTableState](type-aliases/BroTableState.md)
 
 ## Configuration
 
+- [BroCellEditorTexts](interfaces/BroCellEditorTexts.md)
 - [BroCheckboxTexts](interfaces/BroCheckboxTexts.md)
 - [BroConfig](interfaces/BroConfig.md)
 - [BroConfigCSS](interfaces/BroConfigCSS.md)
@@ -113,6 +115,7 @@
 - [fitCellItems](functions/fitCellItems.md)
 - [isPrerendered](functions/isPrerendered.md)
 - [prerenderTableBro](functions/prerenderTableBro.md)
+- [useInlineEditing](functions/useInlineEditing.md)
 - [useIslandDetails](functions/useIslandDetails.md)
 - [useRowContextMenu](functions/useRowContextMenu.md)
 - [useRowSelection](functions/useRowSelection.md)
@@ -123,3 +126,43 @@
 - [BroFilterDrawerHTMLElementEventMap](interfaces/BroFilterDrawerHTMLElementEventMap.md)
 - [defineTableBroFilterDrawerContainer](functions/defineTableBroFilterDrawerContainer.md)
 - [registerFilterDrawerProperties](functions/registerFilterDrawerProperties.md)
+
+## Editing
+
+- [BroAddRowOptions](interfaces/BroAddRowOptions.md)
+- [BroCellForm](interfaces/BroCellForm.md)
+- [BroCellFormElement](interfaces/BroCellFormElement.md)
+- [BroCustomPlaceholder](interfaces/BroCustomPlaceholder.md)
+- [BroEditor](interfaces/BroEditor.md)
+- [BroEditorChecks](interfaces/BroEditorChecks.md)
+- [BroEditorOption](interfaces/BroEditorOption.md)
+- [BroInputEditor](interfaces/BroInputEditor.md)
+- [BroRemoveRowOptions](interfaces/BroRemoveRowOptions.md)
+- [BroRowAddConfig](interfaces/BroRowAddConfig.md)
+- [BroRowAddData](interfaces/BroRowAddData.md)
+- [BroRowAddUndoData](interfaces/BroRowAddUndoData.md)
+- [BroRowEditData](interfaces/BroRowEditData.md)
+- [BroRowRemoveUndoData](interfaces/BroRowRemoveUndoData.md)
+- [BroSelectEditor](interfaces/BroSelectEditor.md)
+- [BroTagsEditor](interfaces/BroTagsEditor.md)
+- [BroTextPlaceholder](interfaces/BroTextPlaceholder.md)
+- [BroCellEditor](type-aliases/BroCellEditor.md)
+- [BroDialogArea](type-aliases/BroDialogArea.md)
+- [BroPlaceholder](type-aliases/BroPlaceholder.md)
+- [BroRowsQuery](type-aliases/BroRowsQuery.md)
+
+## Interfaces
+
+- [BroEditingColumn](interfaces/BroEditingColumn.md)
+- [BroEditingRow](interfaces/BroEditingRow.md)
+- [BroEditingToast](interfaces/BroEditingToast.md)
+- [BroFrame](interfaces/BroFrame.md)
+- [BroInlineEditing](interfaces/BroInlineEditing.md)
+- [BroInlineEditingModule](interfaces/BroInlineEditingModule.md)
+- [BroInlineEditingTable](interfaces/BroInlineEditingTable.md)
+- [BroRowPlace](interfaces/BroRowPlace.md)
+- [BroUpdate](interfaces/BroUpdate.md)
+
+## Type Aliases
+
+- [BroUpdater](type-aliases/BroUpdater.md)

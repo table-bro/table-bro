@@ -132,6 +132,23 @@ their markup without the scripts of the browser, as the tooltips and the dropdow
 
 ***
 
+### rowAdd?
+
+> `optional` **rowAdd?**: [`BroRowAddConfig`](BroRowAddConfig.md)
+
+The adding of rows by the draft under the header. The draft opens by a button of the toolbar with the event
+bro-row-add-open or by openRowDraft(). It needs the module Inline Editing, @table-bro-extended/inline-editing.
+
+#### Since
+
+1.4.0
+
+#### Inherited from
+
+`Omit.rowAdd`
+
+***
+
 ### rowContextMenu?
 
 > `optional` **rowContextMenu?**: [`BroRowContextMenuConfig`](BroRowContextMenuConfig.md)\<[`BroRow`](BroRow.md)\>

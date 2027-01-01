@@ -106,6 +106,19 @@ rows, the first one above it and the current one.
 
 ***
 
+### rowAdd?
+
+> `optional` **rowAdd?**: [`BroRowAddConfig`](BroRowAddConfig.md)
+
+The adding of rows by the draft under the header. The draft opens by a button of the toolbar with the event
+bro-row-add-open or by openRowDraft(). It needs the module Inline Editing, @table-bro-extended/inline-editing.
+
+#### Since
+
+1.4.0
+
+***
+
 ### rowContextMenu?
 
 > `optional` **rowContextMenu?**: [`BroRowContextMenuConfig`](BroRowContextMenuConfig.md)\<`T`\>
