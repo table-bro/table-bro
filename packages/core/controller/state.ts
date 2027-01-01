@@ -729,7 +729,8 @@ export function removeRow(ctx: BroStateContext, row: BroRow): void {
 
 /**
  * The server has deleted a row. The row stays until the page has a row for its place (leavingRows), and leaves the total and
- * the rows that the table counts as loaded at once. A row that is not loaded leaves the total only.
+ * the rows that the table counts as loaded at once. It stays selected until then too. A row that is not loaded leaves
+ * the total and the selection only.
  * @param ctx - what the state phase sees
  * @param row - the row object of the application
  * @phase state
@@ -743,10 +744,11 @@ export function leaveRow(ctx: BroStateContext, row: BroRow): void {
   }
 
   shift.removed.add(row.id);
-  selectRows(ctx, new Map([...ctx.state.selection].filter(([key]) => key !== row.id)));
 
   if (sourceRows?.some(({id}) => id === row.id)) {
     shift.served = Math.max(0, shift.served - 1);
+  } else {
+    unselectRow(ctx, row);
   }
 
   if (ctx.state.load) {
@@ -792,6 +794,16 @@ export function loadedRows({shift, sourceRows}: BroDataState): number {
 }
 
 /**
+ * The selection without a deleted row of the server mode.
+ * @param ctx - what the state phase sees
+ * @param row - the row object of the application
+ * @phase state
+ */
+function unselectRow(ctx: BroStateContext, row: BroRow): void {
+  selectRows(ctx, new Map([...ctx.state.selection].filter(([key]) => key !== row.id)));
+}
+
+/**
  * The server mode without a deleted row, which closes. The table keeps its page while the server has rows for it, and
  * loads anew without any row.
  * @param ctx - what the state phase sees
@@ -802,6 +814,7 @@ function removeServerRow(ctx: BroStateContext, row: BroRow): void {
   const {pagination, sourceRows} = ctx.state;
   const rows = (sourceRows ?? []).filter(({id}) => id !== row.id);
 
+  unselectRow(ctx, row);
   acceptShiftedRows(ctx, rows, pagination.total);
 
   if (!rows.length && pagination.total) {

@@ -251,6 +251,25 @@ describe('the server mode after a new or a removed row', () => {
     expect(ctx.state.pagination.total).toBe(38);
   });
 
+  it('keeps a deleted row selected until it closes', () => {
+    const ctx = setup({server: true, pageSize: 5});
+    const {state} = ctx;
+    const [first] = rowsOf(1);
+
+    acceptRows(ctx, rowsOf(1, 2, 3, 4, 5), 40);
+    state.selection = new Map([[1, first], [30, {id: 30}]]);
+
+    leaveRow(ctx, first);
+    expect([...state.selection.keys()]).toEqual([1, 30]);
+
+    removeRow(ctx, first);
+    expect([...state.selection.keys()]).toEqual([30]);
+
+    // A row of a page that is not loaded has nothing to wait for
+    leaveRow(ctx, {id: 30});
+    expect(state.selection.size).toBe(0);
+  });
+
   it('takes no rows after a gap: the page of the missing row comes first', () => {
     const ctx = setup({server: true, pageSize: 5});
     const {state} = ctx;
