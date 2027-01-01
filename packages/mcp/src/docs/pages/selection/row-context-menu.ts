@@ -1,5 +1,6 @@
-import {rowContextMenuFiles} from '../../examples/row-context-menu.js';
-import type {BroDocPage}     from '../../pages.js';
+import {rowContextMenuServerFiles} from '../../examples/row-context-menu-server.js';
+import {rowContextMenuFiles}       from '../../examples/row-context-menu.js';
+import type {BroDocPage}           from '../../pages.js';
 
 /** The page selection/row-context-menu of Docs. */
 export const rowContextMenuPage: BroDocPage = {
@@ -18,10 +19,10 @@ The menu is tree-shakeable: in an ESM build its code is not part of your bundle 
 <!-- table-row-context-menu-server -->
 #### Row context menu _with server-side data loading_
 
-The menu has the same inputs and outputs in the server mode, and loads nothing itself: the application changes the rows on the server and asks for the first page again. The code of the loading and of the deletion is on the page [Multi-row selection](https://table-bro.com/docs/selection/multi-row-selection).
+The menu has the same inputs and outputs in the server mode, and loads nothing itself: the application changes the rows on the server and asks for the first page again.
 
 <!-- table-row-context-menu-server code -->
-{{row-context-menu_server.ts}}
+{{example:row-context-menu-server}}
 
 <!-- api -->
 #### Input: what the application gives
@@ -71,7 +72,8 @@ With \`rowSelection\` a right click that selects its row also sends \`bro-select
 
 A menu closed without a choice sends nothing.`,
   examples: [
-    {name: 'row-context-menu', files: rowContextMenuFiles}
+    {name: 'row-context-menu', files: rowContextMenuFiles},
+    {name: 'row-context-menu-server', files: rowContextMenuServerFiles}
   ],
   files: [
     {file: 'row-context-menu_event.json', language: 'json', code: `{
@@ -85,25 +87,6 @@ A menu closed without a choice sends nothing.`,
     ]
   }
 }
-`},
-    {file: 'row-context-menu_server.ts', language: 'ts', code: `import type {BroConfig, BroRow} from '@table-bro/core';
-
-interface Order extends BroRow {
-  id: number; // the server mode with rowSelection needs it
-  description: string;
-  price: number;
-}
-
-const conf: BroConfig<Order> = {
-  skin: 'mat',
-  server: true,
-  rowSelection: true,
-  rowContextMenu: {
-    options: ({rows}) => [
-      {value: 'orders-delete', title: rows.length > 1 ? \`Delete \${rows.length}\` : 'Delete', iconHTML: 'delete'}
-    ]
-  }
-};
 `}
   ]
 };
