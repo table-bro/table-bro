@@ -37,15 +37,15 @@ the Material 3 blueprint of Vuetify, which its setup installs.
 ## Install with an AI coding agent
 
 The core is what the AI coding agent puts on the page: a pixel-perfect Material data table with search, paging, sorting,
-row details and dark mode, for Angular, Preact, React, Solid, Svelte, Vue and plain HTML. Tell your AI assistant to use
-Table, Bro, or add its MCP server to Claude Code, Cursor or Codex: the agent installs the packages, generates the table,
-its setup and its cells from one request, and checks the result.
+row details and dark mode, for Angular, Preact, React, Solid, Svelte, Vue and plain HTML. Tell your AI coding agent to
+use Table, Bro, or add its MCP server to the agent: it installs the packages, generates the table, its setup and its
+cells from one request, and checks the result.
 
 ```sh
 claude mcp add --scope project table-bro -- npx -y @table-bro/mcp@1.4.0
 ```
 
-The setup for Cursor, Codex and VS Code is in the README of
+The setup for the other AI coding agents is in the README of
 [`@table-bro/mcp`](https://github.com/table-bro/table-bro/tree/main/packages/mcp) and on [MCP
 server](https://table-bro.com/docs/ai/mcp-server). Docs: [Getting started](https://table-bro.com/docs/getting-started),
 [Docs](https://table-bro.com/docs).

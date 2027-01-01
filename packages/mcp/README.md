@@ -3,7 +3,7 @@
 [![Table, Bro MCP server on Glama](https://glama.ai/mcp/servers/table-bro/table-bro/badges/score.svg)](https://glama.ai/mcp/servers/table-bro/table-bro)
 
 The MCP server of [Table, Bro](https://table-bro.com): pixel-perfect Material data tables for any framework and plain
-JavaScript. Add it to Claude Code, Cursor or Codex, tell the agent what table you need, and it installs the packages and
+JavaScript. Add it to your AI coding agent, tell the agent what table you need, and it installs the packages and
 generates the table, its setup and its cells from one request. The server gives the agent the reference of the table,
 the check of a table spec and the code generator of a table: for Angular, with `<table-bro-ng>`, and for a page of
 Vanilla JS, React, Preact, Solid, Svelte or Vue, with `<table-bro>`. The generator knows every skin: `mat` (Angular
@@ -55,12 +55,6 @@ Codex calls the tools of the server when `AGENTS.md` of the project says so:
 
 ```markdown
 The tables of this project are Table, Bro. Its MCP server table-bro has the reference, the check of a table and the code generator: call its tool get_started before you write or change a table.
-```
-
-**Cursor**, `.cursor/mcp.json` in the project:
-
-```json
-{"mcpServers": {"table-bro": {"command": "npx", "args": ["-y", "@table-bro/mcp@1.4.0"]}}}
 ```
 
 **VS Code**, `.vscode/mcp.json` in the project:

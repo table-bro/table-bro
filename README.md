@@ -73,11 +73,11 @@ table uses your components and follows the theme of your application instead of 
 
 ### AI
 
-- **MCP server for AI coding agents.** `@table-bro/mcp` gives Claude Code, Codex, Cursor or VS Code the reference of the
-  table, a check of a table spec and a code generator for Angular, Vanilla JS and the pages of React, Preact, Solid,
-  Svelte and Vue, in every skin of the table. The agent writes the files; the server only reads. With it an agent builds
-  a full table up to 2× faster and with ~45% fewer tokens, measured with Claude Opus, Sonnet and Haiku. [Getting
-  started](#getting-started) gives its setup.
+- **MCP server for AI coding agents.** `@table-bro/mcp` gives your AI coding agent the reference of the table, a check
+  of a table spec and a code generator for Angular, Vanilla JS and the pages of React, Preact, Solid, Svelte and Vue, in
+  every skin of the table. The agent writes the files; the server only reads. With it an agent builds a full table up to
+  2× faster and with ~45% fewer tokens, measured with Claude Opus, Sonnet and Haiku. [Getting started](#getting-started)
+  gives its setup.
 
 ## On the roadmap
 
@@ -220,8 +220,8 @@ the root of the project:
 claude mcp add --scope project table-bro -- npx -y @table-bro/mcp@1.4.0
 ```
 
-The README of [`@table-bro/mcp`](packages/mcp) gives the setup for Codex, Cursor, VS Code and Claude Desktop, and the
-site describes the server on [MCP server](https://table-bro.com/docs/ai/mcp-server).
+The README of [`@table-bro/mcp`](packages/mcp) gives the setup for the other AI coding agents, and the site describes
+the server on [MCP server](https://table-bro.com/docs/ai/mcp-server).
 
 ### Install manually
 

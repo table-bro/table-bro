@@ -231,7 +231,7 @@ The quickest start is the MCP server of Table, Bro: add it to your AI coding age
 
 {{mcp.sh}}
 
-[MCP server](https://table-bro.com/docs/ai/mcp-server) gives the setup for Codex, Cursor, VS Code and Claude Desktop.`;
+[MCP server](https://table-bro.com/docs/ai/mcp-server) gives the setup for the other AI coding agents.`;
 
 /** The page without a build of Vanilla Bootstrap, the files of samples/no-build. */
 export const noBuildIndex: BroDocFile = {file: 'index.html', language: 'html', code: `<!doctype html>
