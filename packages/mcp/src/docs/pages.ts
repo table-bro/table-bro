@@ -16,6 +16,8 @@ export interface BroDocFile {
   /** The language of the code, as of a Markdown code block: ts, tsx, js, scss, css, html, vue, svelte, astro, json, bash or text. */
   language: string;
   code: string;
+  /** The code is the same in every skin but for its line skin: 'mat', which the page of another skin shows with its own name. */
+  anySkin?: true;
 }
 
 /**

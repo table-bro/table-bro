@@ -25,14 +25,32 @@ export const frameworkNames: Record<BroDocFramework, string> = {
   angular: 'Angular', react: 'React', solid: 'Solid', svelte: 'Svelte', vue: 'Vue', vanilla: 'Vanilla JS'
 };
 
+/** The names of Bootstrap in the code of Vanilla JS, and what the skin HTML has in their place. */
+const nativeNames: [RegExp, string][] = [
+  [/skin: 'bs'/, 'skin: \'nv\''],
+  [/([/.])bootstrap(?=['.])/g, '$1native'],
+  [/\bbro-bs-/g, 'bro-nv-'],
+  [/ class="(?:form-label|form-control|invalid-feedback d-block)"/g, '']
+];
+
 /**
  * The files of an example for the page of a skin. The code of Vanilla JS is written with the skin Bootstrap, and the
- * skin HTML has the same one with its own name and package.
+ * skin HTML has the same one with its own names and without the classes of Bootstrap.
  * @param example - the example
  * @param skin - the skin of the page
  */
 export function exampleFiles(example: BroDocExample, skin: BroSkin): BroDocFile[] {
   const files = example.files[skinFramework[skin]];
 
-  return (skin === 'nv') ? files.map(file => ({...file, code: file.code.replace('skin: \'bs\'', 'skin: \'nv\'').replace(/([/.])bootstrap(?=['.])/g, '$1native')})) : files;
+  return (skin === 'nv') ? files.map(file => ({...file, code: nativeNames.reduce((code, [pattern, name]) => code.replace(pattern, name), file.code)})) : files;
+}
+
+/**
+ * A file of code of a page for the page of a skin: a file that is the same in every skin but for its name takes the name
+ * of the skin.
+ * @param file - the file, with the skin mat in its code
+ * @param skin - the skin of the page
+ */
+export function skinFile(file: BroDocFile, skin: BroSkin): BroDocFile {
+  return file.anySkin ? {...file, code: file.code.replace('skin: \'mat\'', `skin: '${skin}'`)} : file;
 }

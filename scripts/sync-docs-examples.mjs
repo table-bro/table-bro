@@ -19,6 +19,8 @@ const {values: {check, samples, target, types}} = parseArgs({options: {
 
 /** The files of an example in the order of its tabs: the components, the data and the config, their elements, the server, the setup of the skin. */
 const order = file => ['orders.ts', 'employees.ts', 'app-avatar.ts', 'queries.ts', 'api.ts', 'skin.ts', 'app.config.ts'].indexOf(file) + 1;
+/** The name of a file for the order of the components: a component of a framework before its element, as AddressForm.vue before address-form.ts. */
+const nameOf = file => `${path.parse(file).name.replaceAll('-', '').toLowerCase()} ${path.extname(file) === '.ts'}`;
 
 const escape = code => code.replace(/\\/g, '\\\\').replace(/`/g, '\\`').replace(/\$\{/g, '\\${');
 const examples = [...new Set(frameworks.flatMap(framework => fs.readdirSync(path.join(samples, framework, 'src'), {withFileTypes: true}).filter(entry => entry.isDirectory()).map(entry => entry.name)))].sort();
@@ -32,7 +34,7 @@ for (const example of examples) {
       throw new Error(`samples/docs/${framework} has no example ${example}`);
     }
 
-    const files = fs.readdirSync(folder).sort((a, b) => order(a) - order(b) || a.localeCompare(b))
+    const files = fs.readdirSync(folder).sort((a, b) => order(a) - order(b) || nameOf(a).localeCompare(nameOf(b)))
       .map(file => `    {file: '${file}', language: '${path.extname(file).slice(1)}', code: \`${escape(fs.readFileSync(path.join(folder, file), 'utf8'))}\`}`);
 
     return `  ${framework}: [\n${files.join(',\n')}\n  ]`;
