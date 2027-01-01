@@ -57,6 +57,62 @@ export class OrdersComponent {
 
   filter = signal<OrderFilters | undefined>(undefined);
 }
+`, bootstrap: `import {ChangeDetectionStrategy, Component, CUSTOM_ELEMENTS_SCHEMA, signal} from '@angular/core';
+
+import {TableBroNg}                                                  from '@table-bro/angular';
+import {type BroCol, type BroConfig, events, matchesFilterCondition} from '@table-bro/core';
+
+import type {Order, OrderFilters} from './orders';
+import {OrderFiltersComponent}    from './order-filters.component';
+
+@Component({
+  selector: 'app-orders',
+  template: \`
+    <table-bro-filter-drawer-container skin="bs">
+      <table-bro-ng [cols]="cols()" [rows]="rows()" [conf]="conf()"
+                    [filter]="filter()"></table-bro-ng>
+      <app-order-filters slot="filters" (changeFilters)="filter.set($event)"></app-order-filters>
+    </table-bro-filter-drawer-container>\`,
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  // The container of the drawer is an element of the core
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
+  imports: [
+    TableBroNg,
+
+    OrderFiltersComponent
+  ]
+})
+export class OrdersComponent {
+  cols = signal<BroCol<Order>[]>([
+    {title: 'Description', name: 'description'},
+    {title: 'Price', name: 'price', dataType: 'number', className: 'bro-col_text-right'}
+  ]);
+
+  rows = signal<Order[]>([
+    {id: 1, description: 'Ergonomic Steel Chair', price: 80},
+    {id: 2, description: 'Handcrafted Wooden Table', price: 57},
+    {id: 3, description: 'Sleek Granite Lamp', price: 13}
+  ]);
+
+  conf = signal<BroConfig<Order>>({
+    skin: 'bs',
+    toolbarTitle: 'Orders',
+    components: {
+      toolbarMain: {
+        buttons: [
+          // The button that opens the drawer
+          {buttonTitle: 'Filters', eventType: events.filtersToggleEvent}
+        ]
+      }
+    },
+    // Local mode: your rule for the rows. In the server mode the filters come in \`query.filter\` of the load event
+    filtersTransform: (rows: Order[], filters: OrderFilters) => rows.filter(row => {
+      return matchesFilterCondition(row.price, {gte: filters.priceFrom, lte: filters.priceTo});
+    })
+  });
+
+  filter = signal<OrderFilters | undefined>(undefined);
+}
 `},
     {file: 'order-filters.component.ts', language: 'ts', code: `import {ChangeDetectionStrategy, Component, inject, output} from '@angular/core';
 import {takeUntilDestroyed}                                 from '@angular/core/rxjs-interop';
@@ -91,6 +147,39 @@ import type {OrderFilters} from './orders';
     MatButtonModule,
     MatFormFieldModule,
     MatInputModule
+  ]
+})
+export class OrderFiltersComponent {
+  changeFilters = output<OrderFilters>();
+
+  form = inject(FormBuilder).group({
+    priceFrom: <number | null>null,
+    priceTo: <number | null>null
+  });
+
+  constructor() {
+    this.form.valueChanges.pipe(takeUntilDestroyed()).subscribe(({priceFrom, priceTo}) => {
+      this.changeFilters.emit({priceFrom: priceFrom ?? undefined, priceTo: priceTo ?? undefined});
+    });
+  }
+}
+`, bootstrap: `import {ChangeDetectionStrategy, Component, inject, output} from '@angular/core';
+import {takeUntilDestroyed}                                 from '@angular/core/rxjs-interop';
+import {FormBuilder, ReactiveFormsModule}                   from '@angular/forms';
+
+import type {OrderFilters} from './orders';
+
+@Component({
+  selector: 'app-order-filters',
+  template: \`
+    <form [formGroup]="form">
+      <p><label>Price from <input type="number" class="form-control" formControlName="priceFrom" name="priceFrom"></label></p>
+      <p><label>Price to <input type="number" class="form-control" formControlName="priceTo" name="priceTo"></label></p>
+      <button type="button" (click)="form.reset()">Clear</button>
+    </form>\`,
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [
+    ReactiveFormsModule
   ]
 })
 export class OrderFiltersComponent {
@@ -157,6 +246,33 @@ export function OrderFiltersForm({onFilters}: {onFilters: (filters: OrderFilters
       <TextField fullWidth margin="dense" type="number" name="priceTo" label="Price to" value={to} onChange={({target}) => change(from, target.value)} />
       <Button onClick={() => change('', '')}>Clear</Button>
     </>
+  );
+}
+`, bootstrap: `import {useRef} from 'react';
+
+import type {OrderFilters} from './orders';
+
+export function OrderFiltersForm({onFilters}: {onFilters: (filters: OrderFilters) => void}) {
+  const form = useRef<HTMLFormElement>(null);
+
+  // A cleared field goes as an empty value
+  function change() {
+    const {priceFrom, priceTo} = Object.fromEntries(new FormData(form.current!));
+
+    onFilters({priceFrom: priceFrom ? Number(priceFrom) : undefined, priceTo: priceTo ? Number(priceTo) : undefined});
+  }
+
+  function clear() {
+    form.current!.reset();
+    change();
+  }
+
+  return (
+    <form ref={form} onInput={change}>
+      <p><label>Price from <input type="number" name="priceFrom" className="form-control" /></label></p>
+      <p><label>Price to <input type="number" name="priceTo" className="form-control" /></label></p>
+      <button type="button" onClick={clear}>Clear</button>
+    </form>
   );
 }
 `},
@@ -273,6 +389,31 @@ export function OrderFiltersForm(props: {onFilters: (filters: OrderFilters) => v
     </>
   );
 }
+`, bootstrap: `import type {OrderFilters} from './orders';
+
+export function OrderFiltersForm(props: {onFilters: (filters: OrderFilters) => void}) {
+  let form!: HTMLFormElement;
+
+  // A cleared field goes as an empty value
+  function change() {
+    const {priceFrom, priceTo} = Object.fromEntries(new FormData(form));
+
+    props.onFilters({priceFrom: priceFrom ? Number(priceFrom) : undefined, priceTo: priceTo ? Number(priceTo) : undefined});
+  }
+
+  function clear() {
+    form.reset();
+    change();
+  }
+
+  return (
+    <form ref={form} onInput={change}>
+      <p><label>Price from <input type="number" name="priceFrom" class="form-control" /></label></p>
+      <p><label>Price to <input type="number" name="priceTo" class="form-control" /></label></p>
+      <button type="button" onClick={clear}>Clear</button>
+    </form>
+  );
+}
 `},
     {file: 'OrdersTable.tsx', language: 'tsx', code: `import {onMount} from 'solid-js';
 
@@ -384,6 +525,29 @@ defineTableBroFilterDrawerContainer();
   <TextField label="Price to" name="priceTo" inputmode="numeric" bind:value={to} />
   <Button variant="text" onclick={clear}>Clear</Button>
 </form>
+`, bootstrap: `<script lang="ts">
+  import type {OrderFilters} from './orders';
+
+  const {onFilters}: {onFilters: (filters: OrderFilters) => void} = $props();
+
+  let from = $state<number | null>(null);
+  let to = $state<number | null>(null);
+
+  // A cleared field goes as an empty value
+  const change = () => onFilters({priceFrom: from ?? undefined, priceTo: to ?? undefined});
+
+  function clear() {
+    from = null;
+    to = null;
+    change();
+  }
+</script>
+
+<form oninput={change}>
+  <p><label>Price from <input type="number" name="priceFrom" class="form-control" bind:value={from}></label></p>
+  <p><label>Price to <input type="number" name="priceTo" class="form-control" bind:value={to}></label></p>
+  <button type="button" onclick={clear}>Clear</button>
+</form>
 `},
     {file: 'OrdersTable.svelte', language: 'svelte', code: `<script lang="ts">
   import {onMount} from 'svelte';
@@ -481,6 +645,33 @@ function clear() {
   <VTextField type="number" name="priceFrom" label="Price from" v-model="from" @update:model-value="change" />
   <VTextField type="number" name="priceTo" label="Price to" v-model="to" @update:model-value="change" />
   <VBtn variant="text" @click="clear">Clear</VBtn>
+</template>
+`, bootstrap: `<script setup lang="ts">
+import {ref} from 'vue';
+
+import type {OrderFilters} from './orders';
+
+const emit = defineEmits<{filters: [filters: OrderFilters]}>();
+
+const from = ref('');
+const to = ref('');
+
+// A cleared field goes as an empty value
+const change = () => emit('filters', {priceFrom: from.value ? Number(from.value) : undefined, priceTo: to.value ? Number(to.value) : undefined});
+
+function clear() {
+  from.value = '';
+  to.value = '';
+  change();
+}
+</script>
+
+<template>
+  <form @input="change">
+    <p><label>Price from <input type="number" name="priceFrom" class="form-control" v-model="from"></label></p>
+    <p><label>Price to <input type="number" name="priceTo" class="form-control" v-model="to"></label></p>
+    <button type="button" @click="clear">Clear</button>
+  </form>
 </template>
 `},
     {file: 'OrdersTable.vue', language: 'vue', code: `<script setup lang="ts">

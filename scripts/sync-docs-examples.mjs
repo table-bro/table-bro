@@ -1,6 +1,6 @@
 // Writes the code of the examples of Docs for each framework into packages/mcp/src/docs/examples/<example>.ts, from the
 // projects of samples/docs, which npm run build:samples compiles: the files of samples/docs/<framework>/src/<example>,
-// the component first. Run after a change of these files; --check only
+// the component first, with the code of its folder bootstrap for the skins without a framework. Run after a change of these files; --check only
 // tells whether the modules are the ones of the files, and fails when they are not. The site runs it for its examples of
 // the paid modules, with --samples, --target and --types of its own.
 import fs          from 'node:fs';
@@ -34,8 +34,14 @@ for (const example of examples) {
       throw new Error(`samples/docs/${framework} has no example ${example}`);
     }
 
-    const files = fs.readdirSync(folder).sort((a, b) => order(a) - order(b) || nameOf(a).localeCompare(nameOf(b)))
-      .map(file => `    {file: '${file}', language: '${path.extname(file).slice(1)}', code: \`${escape(fs.readFileSync(path.join(folder, file), 'utf8'))}\`}`);
+    const read = file => escape(fs.readFileSync(path.join(folder, file), 'utf8'));
+    const names = fs.readdirSync(folder, {withFileTypes: true}).filter(entry => entry.isFile()).map(entry => entry.name);
+    const files = names.sort((a, b) => order(a) - order(b) || nameOf(a).localeCompare(nameOf(b))).map(file => {
+      // The code of a file with the skin Bootstrap is in the folder bootstrap, next to the files that both have
+      const bootstrap = fs.existsSync(path.join(folder, 'bootstrap', file)) ? `, bootstrap: \`${read(`bootstrap/${file}`).replaceAll('from \'../', 'from \'./')}\`` : '';
+
+      return `    {file: '${file}', language: '${path.extname(file).slice(1)}', code: \`${read(file)}\`${bootstrap}}`;
+    });
 
     return `  ${framework}: [\n${files.join(',\n')}\n  ]`;
   });
