@@ -25,6 +25,8 @@ The selection is tree-shakeable: in an ESM build its code is not part of your bu
 
 The server mode has the same inputs and outputs, and needs a stable \`id\` of each row. The selection stays while the user goes to another page, sorts or searches, and through a loading and a failure. **Select all** selects the loaded rows: the table does not know the other ones.
 
+The toolbar of the selection takes your own buttons and menus for any action, as Archive, Export or Assign: add them to \`conf.components.toolbarSelection.buttons\`. A click sends your \`eventType\` with the selected rows, and your code does the rest.
+
 <!-- table-row-selection-server code -->
 {{multi-row-selection_server.ts}}
 
