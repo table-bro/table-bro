@@ -2,8 +2,11 @@ import type {BroSkin} from '@table-bro/core';
 
 import type {BroDocFile} from './pages.js';
 
+/** The frameworks of the code of an example. */
+export const docFrameworks = <const>['angular', 'react', 'solid', 'svelte', 'vue', 'vanilla'];
+
 /** The framework of the code of an example. */
-export type BroDocFramework = 'angular' | 'react' | 'solid' | 'svelte' | 'vue' | 'vanilla';
+export type BroDocFramework = typeof docFrameworks[number];
 
 /** The files of an example in each framework, from samples/docs: the component is the first one. */
 export type BroDocExampleFiles = Record<BroDocFramework, BroDocFile[]>;
@@ -18,6 +21,11 @@ export interface BroDocExample {
 /** The framework of the code on the pages of a skin: the one of its component library. */
 export const skinFramework: Record<BroSkin, BroDocFramework> = {
   mat: 'angular', mui: 'react', suid: 'solid', 'm3-svelte': 'svelte', vuetify: 'vue', bs: 'vanilla', nv: 'vanilla'
+};
+
+/** The skin of the code of a framework: the one of its component library, and Bootstrap in Vanilla JS. */
+export const frameworkSkin: Record<BroDocFramework, BroSkin> = {
+  angular: 'mat', react: 'mui', solid: 'suid', svelte: 'm3-svelte', vue: 'vuetify', vanilla: 'bs'
 };
 
 /** The names of the frameworks. */

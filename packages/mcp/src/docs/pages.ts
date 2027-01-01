@@ -1,13 +1,13 @@
-import type {BroDocExample}  from './examples.js';
-import {accessibilityPages}  from './pages/accessibility/index.js';
-import {basicsPages}         from './pages/basics/index.js';
-import {designPages}         from './pages/design/index.js';
-import {detailsPages}        from './pages/details/index.js';
-import {filteringPages}      from './pages/filtering/index.js';
-import {frameworksPages}     from './pages/frameworks/index.js';
-import {gettingStartedPages} from './pages/getting-started/index.js';
-import {selectionPages}      from './pages/selection/index.js';
-import {ssrPages}            from './pages/ssr/index.js';
+import {type BroDocExample, type BroDocFramework, frameworkSkin, skinFile} from './examples.js';
+import {accessibilityPages}                                                from './pages/accessibility/index.js';
+import {basicsPages}                                                       from './pages/basics/index.js';
+import {designPages}                                                       from './pages/design/index.js';
+import {detailsPages}                                                      from './pages/details/index.js';
+import {filteringPages}                                                    from './pages/filtering/index.js';
+import {frameworksPages}                                                   from './pages/frameworks/index.js';
+import {gettingStartedPages}                                               from './pages/getting-started/index.js';
+import {selectionPages}                                                    from './pages/selection/index.js';
+import {ssrPages}                                                          from './pages/ssr/index.js';
 
 /** A file of code of a page of Docs, which the text of the page shows. */
 export interface BroDocFile {
@@ -43,8 +43,12 @@ export interface BroDocPage {
 /** The pages of Docs, in the order of reading. Island Details have their own pages on the site, apart from this package. */
 export const docPages: BroDocPage[] = [...gettingStartedPages, ...basicsPages, ...designPages, ...detailsPages, ...filteringPages, ...selectionPages, ...frameworksPages, ...ssrPages, ...accessibilityPages];
 
-/** The text of a page as Markdown: without the marks of its parts, with its files of code in code blocks. */
-export function docPageMarkdown(page: BroDocPage): string {
+/**
+ * The text of a page as Markdown: without the marks of its parts, with its files of code in code blocks.
+ * @param page - the page
+ * @param framework - the framework of the code of its examples
+ */
+export function docPageMarkdown(page: BroDocPage, framework: BroDocFramework = 'angular'): string {
   const codeBlock = ({file, language, code}: BroDocFile, indent = ''): string =>
     `${indent}${file}:\n\n${indent}\`\`\`${language}\n${code.trimEnd().replace(/^(?=.)/gm, indent)}\n${indent}\`\`\``;
 
@@ -53,6 +57,6 @@ export function docPageMarkdown(page: BroDocPage): string {
     .replace(/^( *)\{\{(.+)\}\}$/gm, (line: string, indent: string, name: string) => {
       const example = page.examples?.find(item => name === `example:${item.name}`);
 
-      return example ? example.files.angular.map(file => codeBlock(file, indent)).join('\n\n') : codeBlock(page.files.find(({file}) => file === name)!, indent);
+      return example ? example.files[framework].map(file => codeBlock(file, indent)).join('\n\n') : codeBlock(skinFile(page.files.find(({file}) => file === name)!, frameworkSkin[framework]), indent);
     });
 }

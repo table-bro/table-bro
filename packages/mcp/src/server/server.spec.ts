@@ -105,11 +105,18 @@ const angularProject = {
 };
 
 describe('inspectProject', () => {
+  it('names the framework of the code of Docs for the project', () => {
+    const frameworks = ['react', 'preact', 'solid-js', 'svelte', 'vue', 'bootstrap'].map(name => inspectProject(project({'package.json': JSON.stringify({dependencies: {[name]: '^1.0.0'}})})).docsFramework);
+
+    expect(frameworks).toEqual(['react', 'react', 'solid', 'svelte', 'vue', 'vanilla']);
+  });
+
   it('profiles a project and tells the problems of its setup', () => {
     const profile = inspectProject(project(angularProject));
 
     expect(profile.tableBro.version).toBe(`^${tableBroVersion}`);
     expect(profile.framework).toEqual({name: 'angular', version: '^20.1.4'});
+    expect(profile.docsFramework).toBe('angular');
     expect(profile.skins).toEqual({registered: ['mat'], where: ['src/app/app.config.ts']});
     expect(profile.customElements).toEqual([{tag: 'bro-cell-order-status', file: 'src/app/orders/orders.component.ts'}]);
     expect(profile.tables).toEqual(['src/app/orders/orders.component.ts']);

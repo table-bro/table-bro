@@ -4,6 +4,7 @@ import {McpServer} from '@modelcontextprotocol/sdk/server/mcp.js';
 import * as z      from 'zod/v4';
 
 import {allTopics, getDocs, getStarted, serverInstructions}                              from '../docs/docs.js';
+import {docFrameworks}                                                                   from '../docs/examples.js';
 import type {BroMcpExtension}                                                            from '../extension.js';
 import {generateCode}                                                                    from '../generate/generate-code.js';
 import {scaffoldComponent}                                                               from '../generate/scaffold.js';
@@ -37,6 +38,7 @@ const profile = {
   folder: z.string(),
   tableBro: z.object({version: z.string().nullable(), packages: z.record(z.string(), z.string()), extensions: z.array(z.string())}),
   framework: z.object({name: z.enum(['angular', 'none']), version: z.string().nullable()}),
+  docsFramework: z.enum(docFrameworks),
   ui: z.object({material: z.string().nullable(), bootstrap: z.string().nullable()}),
   skins: z.object({registered: z.array(z.enum(['mat', 'mui', 'suid', 'm3-svelte', 'vuetify', 'bs', 'nv'])), where: z.array(z.string())}),
   styles: z.array(z.string()),
@@ -133,19 +135,20 @@ export function createServer(root: string, extensions: BroMcpExtension[] = []): 
     title: 'The reference of Table, Bro',
     description: 'Returns one topic of the reference or one page of Docs with its code by its name, the two topics that match a query best, or all topics with their summaries. '
       + 'Use it for questions about the API and for changes of an existing table; get_started already gives the topics basics and workflow. '
-      + 'Example: {"topic": "server-mode"} or {"query": "row height"}',
+      + 'Example: {"topic": "server-mode"}, {"query": "row height"} or {"topic": "selection/row-context-menu", "framework": "react"}',
     inputSchema: {
       topic: z.enum(<[string, ...string[]]>allTopics(extensions).map(topic => topic.name)).optional(),
-      query: z.string().optional().describe('The words to search the topics for, as row height; without topic')
+      query: z.string().optional().describe('The words to search the topics for, as row height; without topic'),
+      framework: z.enum(docFrameworks).optional().describe('The framework of the code on the pages of Docs, each with the skin of its component library: react for Preact too, vanilla for a page without a framework. docsFramework of inspect_project. Without it the code is in Angular')
     },
     annotations: readOnly
-  }, ({topic, query}) => text(getDocs({topic, query}, extensions)));
+  }, ({topic, query, framework}) => text(getDocs({topic, query, framework}, extensions)));
 
   server.registerTool('inspect_project', {
     title: 'Inspect the project',
     description: 'Profiles the project: the packages of Table, Bro and their version, the framework, the registered skins, the CSS, the custom elements, the tables, '
       + 'and the problems of the setup with their fixes. Call it once before you add code to a project, and when a table does not render. '
-      + 'Pass skins.registered as the skin and framework.name as the target of the other tools. Not for questions about the API. '
+      + 'Pass skins.registered as the skin and framework.name as the target of the other tools, and docsFramework as the framework of get_docs. Not for questions about the API. '
       + 'Each list keeps its first 20 items; omitted counts the rest. It reads the project as text and writes nothing. Example: {}',
     inputSchema: {path: z.string().optional().describe('The root of the project. Without it, the first root of the workspace that the client gives, else the folder where the server was started')},
     outputSchema: profile,

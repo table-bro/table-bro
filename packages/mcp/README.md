@@ -21,7 +21,7 @@ The setup for the other agents is [below](#setup). Docs: [MCP server](https://ta
 | Tool | What it gives |
 | --- | --- |
 | `get_started` | How Table, Bro works, the order of the tools and a minimal table for your target and skin, once a session |
-| `get_docs` | A topic of the reference or a page of Docs with its code, the topics of a query, or the list of the topics |
+| `get_docs` | A topic of the reference or a page of Docs with its code in your framework, the topics of a query, or the list of the topics |
 | `inspect_project` | The packages, the skins, the CSS, the elements and the tables of the project, and the problems of its setup with their fixes |
 | `validate_spec` | Every error and warning of a table spec, with its path and its fix |
 | `generate_code` | The files of a new table from a spec or a built-in spec, the setup of the project and what to finish by hand |

@@ -2,10 +2,11 @@ import fs from 'node:fs';
 
 import {describe, expect, it} from 'vitest';
 
-import {cssVariables}        from '../spec/css-variables.js';
-import {tableBroVersion}     from '../version.js';
-import {getDocs, getStarted} from './docs.js';
-import {topics}              from './topics.js';
+import {cssVariables}                 from '../spec/css-variables.js';
+import {tableBroVersion}              from '../version.js';
+import {getDocs, getStarted}          from './docs.js';
+import {docFrameworks, frameworkSkin} from './examples.js';
+import {topics}                       from './topics.js';
 
 describe('the reference', () => {
   it('describes the version of the package', () => {
@@ -37,6 +38,21 @@ describe('the reference', () => {
     expect(getDocs({query: 'register skin'})).toMatch(/^_[^\n]+_\n\n# The setup of a project\n/);
   });
 
+  it('gives the code of a page of Docs in the framework of a project', () => {
+    const topic = 'filtering/toolbar-with-search';
+
+    expect(getDocs({topic, framework: 'angular'})).toBe(getDocs({topic}));
+    expect(getDocs({topic})).toContain('provideTableBroMatSkin(withToolbarMenu())');
+
+    docFrameworks.filter(framework => framework !== 'angular').forEach(framework => {
+      const text = getDocs({topic, framework});
+
+      // The code of the example and the config after it, both in the skin of the framework
+      expect(text.match(/skin: '[\w-]+'/g)).toEqual(Array(2).fill(`skin: '${frameworkSkin[framework]}'`));
+      expect(text).not.toContain('@angular/');
+    });
+  });
+
   it('gives a minimal table for the target and the skin of a project', () => {
     const angular = getStarted({target: 'angular', skin: 'mat'});
 
@@ -61,7 +77,7 @@ describe('the reference', () => {
 
   it('names no paid module', () => {
     // The island space is a variable of the core: the Filter Drawer stands this far from the table
-    const texts = [getStarted(), ...topics.map(topic => topic.text())].join('\n').replaceAll('--bro-island-space-size', '');
+    const texts = [getStarted(), ...docFrameworks.flatMap(framework => topics.map(topic => topic.text(framework)))].join('\n').replaceAll('--bro-island-space-size', '');
 
     expect(texts).not.toMatch(/island|rowDetailsIsland|table-bro-extended/i);
   });

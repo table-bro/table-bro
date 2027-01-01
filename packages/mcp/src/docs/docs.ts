@@ -4,6 +4,7 @@ import {type BroTarget, setupText} from '../generate/setup.js';
 import {builtinSpecs}              from '../spec/builtin-specs.js';
 import type {BroSpecSkin}          from '../spec/spec.js';
 import {tableBroVersion}           from '../version.js';
+import type {BroDocFramework}      from './examples.js';
 import {type BroDocTopic, topics}  from './topics.js';
 
 /** The short text the MCP server gives a client when it connects. */
@@ -40,8 +41,8 @@ export function getStarted(options: {target?: BroTarget; skin?: BroSpecSkin} = {
   ].join('\n\n');
 }
 
-/** One topic of the reference, the topics that match a query, or the list of the topics. */
-export function getDocs(request: {topic?: string; query?: string} = {}, extensions: BroMcpExtension[] = []): string {
+/** One topic of the reference, the topics that match a query, or the list of the topics. The pages of Docs give their code in the framework. */
+export function getDocs(request: {topic?: string; query?: string; framework?: BroDocFramework} = {}, extensions: BroMcpExtension[] = []): string {
   const all = allTopics(extensions);
 
   if (request.topic) {
@@ -51,14 +52,14 @@ export function getDocs(request: {topic?: string; query?: string} = {}, extensio
       return `${header(extensions)}No topic ${request.topic}. The topics:\n\n${topicList(extensions)}`;
     }
 
-    return `${header(extensions)}# ${topic.title}\n\n${topic.text().trim()}`;
+    return `${header(extensions)}# ${topic.title}\n\n${topic.text(request.framework).trim()}`;
   }
 
   if (request.query) {
     const found = search(all, request.query).slice(0, 2);
 
     if (found.length) {
-      return header(extensions) + found.map(topic => `# ${topic.title}\n\n${topic.text().trim()}`).join('\n\n');
+      return header(extensions) + found.map(topic => `# ${topic.title}\n\n${topic.text(request.framework).trim()}`).join('\n\n');
     }
 
     return `${header(extensions)}Nothing found for "${request.query}". The topics:\n\n${topicList(extensions)}`;

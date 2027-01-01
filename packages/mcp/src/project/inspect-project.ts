@@ -1,8 +1,9 @@
 import fs   from 'node:fs';
 import path from 'node:path';
 
-import type {BroSpecSkin} from '../spec/spec.js';
-import {tableBroVersion}  from '../version.js';
+import type {BroDocFramework} from '../docs/examples.js';
+import type {BroSpecSkin}     from '../spec/spec.js';
+import {tableBroVersion}      from '../version.js';
 
 export interface BroProjectProblem {
   code: string;
@@ -24,6 +25,8 @@ export interface BroProjectProfile {
     extensions: string[];
   };
   framework: {name: 'angular' | 'none'; version: string | null};
+  /** The framework of the code of get_docs for the project: react for Preact too, vanilla without a framework. */
+  docsFramework: BroDocFramework;
   ui: {material: string | null; bootstrap: string | null};
   skins: {registered: BroSpecSkin[]; where: string[]};
   styles: string[];
@@ -51,6 +54,9 @@ interface BroAngularJson {
 }
 
 const tableBroPackages = ['@table-bro/core', '@table-bro/angular', '@table-bro/angular-material', '@table-bro/bootstrap', '@table-bro/native'];
+
+/** The packages of the frameworks with the code of Docs in them. */
+const docsFrameworks: [string, BroDocFramework][] = [['@angular/core', 'angular'], ['react', 'react'], ['preact', 'react'], ['solid-js', 'solid'], ['svelte', 'svelte'], ['vue', 'vue']];
 
 /** The tags of the elements of the skins and of the core: a column may name them without a definition of the project. */
 const readyTags = /^bro-(mat|bs|nv)-|^bro-(switch|button|details-button|paginator|sort-header|text-ellipsis|toolbar|toolbar-main)$/;
@@ -86,6 +92,7 @@ export function inspectProject(root: string): BroProjectProfile {
     folder: root,
     tableBro: {version: version('@table-bro/core'), packages, extensions: findExtensions(root).map(extension => extension.name)},
     framework: version('@angular/core') ? {name: 'angular', version: version('@angular/core')} : {name: 'none', version: null},
+    docsFramework: docsFrameworks.find(([name]) => version(name))?.[1] ?? 'vanilla',
     ui: {material: version('@angular/material'), bootstrap: version('bootstrap')},
     skins: {registered: [], where: []},
     styles: angularStyles(root),

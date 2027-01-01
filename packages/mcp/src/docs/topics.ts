@@ -5,13 +5,15 @@ import {cssVariables, excludedCssVariables}                                     
 import {specSchema}                                                                    from '../spec/schema.js';
 import {type BroSkinConfigShape, skinCallbacks, skinConfigShape, skinElementContracts} from '../spec/skin-config.js';
 import type {BroSpecSkin}                                                              from '../spec/spec.js';
+import type {BroDocFramework}                                                          from './examples.js';
 import {docPageMarkdown, docPages}                                                     from './pages.js';
 
 export interface BroDocTopic {
   name: string;
   title: string;
   summary: string;
-  text: () => string;
+  /** The text as Markdown: a page of Docs gives its code in the framework, in Angular without it. */
+  text: (framework?: BroDocFramework) => string;
 }
 
 const pairs: [BroTarget, BroSpecSkin][] = [['angular', 'mat'], ['angular', 'bs'], ['angular', 'nv'], ['vanilla', 'mui'], ['vanilla', 'suid'], ['vanilla', 'm3-svelte'], ['vanilla', 'vuetify'], ['vanilla', 'bs'], ['vanilla', 'nv']];
@@ -417,7 +419,7 @@ The wrapper creates the table outside of the Angular zone; its outputs emit insi
   },
   // The pages of Docs on table-bro.com, from the same source as the site; the topic ssr above stands for the overview of
   // Server-side rendering
-  ...docPages.filter(page => page.path !== 'ssr').map(page => ({name: page.path, title: page.name, summary: `The page of Docs ${page.name}, with its code`, text: () => docPageMarkdown(page)}))
+  ...docPages.filter(page => page.path !== 'ssr').map(page => ({name: page.path, title: page.name, summary: `The page of Docs ${page.name}, with its code`, text: (framework?: BroDocFramework) => docPageMarkdown(page, framework)}))
 ];
 
 /** The fields of a JSON Schema that its lines show. */
